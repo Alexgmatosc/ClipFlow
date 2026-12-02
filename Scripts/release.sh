@@ -48,6 +48,7 @@ if [[ ! -d "${BUILT_APP}" ]]; then
 fi
 
 cp -R "${BUILT_APP}" "${APP_PATH}"
+rm -rf "${BUILD_DIR}"
 
 echo "==> [3/7] Signing ClipFlow.app (ad-hoc)..."
 codesign --force --deep --sign - "${APP_PATH}"

@@ -238,6 +238,7 @@ final class UpdateService {
             rm -rf "$1"
             mv "$2" "$1"
             xattr -dr com.apple.quarantine "$1" 2>/dev/null || true
+            tccutil reset Accessibility \(AppConstants.bundleID) 2>/dev/null || true
             rm -rf "$3"
             open "$1"
             """

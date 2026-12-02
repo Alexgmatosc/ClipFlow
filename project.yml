@@ -35,6 +35,8 @@ targets:
       path: ClipFlow/Info.plist
       properties:
         LSUIElement: true
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.clipflow.app
