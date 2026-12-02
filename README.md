@@ -62,5 +62,5 @@ Antes de generar un paquete de distribución con `Scripts/release.sh`:
 3. Ejecuta el script de release (corre tests, compila Universal Binary `arm64 + x86_64`, firma ad-hoc, empaqueta `dist/ClipFlow.zip` y genera `dist/Casks/clipflow.rb`):
 
 ```bash
-./Scripts/release.sh 1.0.0
+./Scripts/release.sh 0.4.1
 ```

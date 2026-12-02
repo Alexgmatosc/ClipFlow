@@ -81,8 +81,32 @@ struct FullClipboardView: View {
                 )
                 .allowsHitTesting(false)
 
-            HStack(spacing: 2) {
+            HStack(spacing: 0) {
+                Button(action: onClose) {
+                    ZStack {
+                        Circle()
+                            .fill(Color(red: 1.0, green: 0.373, blue: 0.341))
+                            .frame(width: 12, height: 12)
+                            .overlay(
+                                Circle()
+                                    .strokeBorder(Color.black.opacity(0.18), lineWidth: 0.5)
+                            )
+
+                        if isCloseBtnHovered {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 6.5, weight: .bold))
+                                .foregroundStyle(Color.black.opacity(0.55))
+                        }
+                    }
+                    .frame(width: 20, height: 20)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Cerrar (Esc)")
+                .onHover { isCloseBtnHovered = $0 }
+
                 Spacer()
+
                 Button(action: onToggleViewMode) {
                     Image(systemName: "rectangle.compress.vertical")
                         .font(.system(size: 12.5, weight: .medium))
@@ -97,21 +121,6 @@ struct FullClipboardView: View {
                 .buttonStyle(.plain)
                 .help("Vista Compacta (Tab)")
                 .onHover { isCompactBtnHovered = $0 }
-
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(isCloseBtnHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
-                        .frame(width: 22, height: 22)
-                        .background(
-                            isCloseBtnHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        )
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help("Cerrar (Esc)")
-                .onHover { isCloseBtnHovered = $0 }
             }
             .padding(.horizontal, 8)
         }

@@ -121,7 +121,7 @@ final class UpdateService {
     private var initialCheckTask: Task<Void, Never>?
 
     init(
-        currentVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0",
+        currentVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0",
         fetcher: ReleaseFetching = GitHubReleaseFetcher(),
         checkInterval: TimeInterval = AppConstants.updateCheckInterval
     ) {
