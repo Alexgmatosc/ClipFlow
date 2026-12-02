@@ -71,7 +71,7 @@ cask "clipflow" do
   desc "Gestor nativo de historial de portapapeles para macOS"
   homepage "https://github.com/${GITHUB_REPO}"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "ClipFlow.app"
 

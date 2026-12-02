@@ -15,6 +15,7 @@ final class AppCoordinator {
     let viewModel: PanelViewModel
     let panelController: FloatingPanelController
     let hotkeyManager: HotkeyManager
+    let updateService: UpdateService
 
     var isPaused: Bool {
         didSet {
@@ -111,6 +112,7 @@ final class AppCoordinator {
         let panelController = FloatingPanelController(workspace: workspace)
         self.panelController = panelController
         self.hotkeyManager = HotkeyManager()
+        self.updateService = UpdateService()
 
         configurePanel()
     }
@@ -127,6 +129,7 @@ final class AppCoordinator {
             viewModel.refreshAccessibilityStatus()
             observeAccessibilityChanges()
             monitor.start()
+            updateService.startPeriodicChecks()
             hotkeyManager.register { [weak self] in
                 self?.togglePanel()
             }
@@ -138,10 +141,28 @@ final class AppCoordinator {
             DistributedNotificationCenter.default().removeObserver(accessibilityObserver)
             self.accessibilityObserver = nil
         }
+        updateService.stop()
         monitor.stop()
         hotkeyManager.unregister()
         panelController.hide()
         isStarted = false
+    }
+
+    func checkForUpdatesManually() {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let release = await self.updateService.checkForUpdates(manual: true)
+            if release != nil {
+                if !self.panelController.isVisible {
+                    self.openPanel(mode: self.defaultViewMode)
+                }
+            } else {
+                if !self.panelController.isVisible {
+                    self.openPanel(mode: self.defaultViewMode)
+                }
+                self.viewModel.showToast("ClipFlow está actualizado", isWarning: false)
+            }
+        }
     }
 
     private func observeAccessibilityChanges() {
@@ -313,6 +334,7 @@ private struct PanelHostContainerView: View {
     var body: some View {
         PanelRootView(
             viewModel: coordinator.viewModel,
+            updateService: coordinator.updateService,
             focusTrigger: coordinator.focusTrigger,
             onPasteItem: { item, asPlainText in
                 let previousApp = coordinator.panelController.previousApp

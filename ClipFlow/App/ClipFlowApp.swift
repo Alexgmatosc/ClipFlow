@@ -30,6 +30,19 @@ struct ClipFlowApp: App {
 
             Divider()
 
+            Button(
+                coordinator.updateService.availableRelease.map { "Actualizar a v\($0.version)…" }
+                    ?? "Buscar actualizaciones…"
+            ) {
+                if coordinator.updateService.availableRelease != nil {
+                    Task { @MainActor in
+                        await coordinator.updateService.installAvailableUpdate()
+                    }
+                } else {
+                    coordinator.checkForUpdatesManually()
+                }
+            }
+
             SettingsLink {
                 Text("Ajustes…")
             }

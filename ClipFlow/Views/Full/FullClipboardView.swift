@@ -3,6 +3,7 @@ import SwiftUI
 struct FullClipboardView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var viewModel: PanelViewModel
+    var updateService: UpdateService?
     let items: [ClipboardItem]
     let onToggleViewMode: () -> Void
     let onPasteItem: (ClipboardItem, Bool) -> Void
@@ -20,6 +21,21 @@ struct FullClipboardView: View {
         VStack(spacing: 0) {
             if !viewModel.hasAccessibilityPermission {
                 AccessibilityBannerView(onOpenSettings: onOpenAccessibilitySettings)
+            }
+
+            if let updateService, updateService.shouldShowBanner, let release = updateService.availableRelease {
+                UpdateBannerView(
+                    version: release.version,
+                    isUpdating: updateService.isUpdating,
+                    onUpdate: {
+                        Task { @MainActor in
+                            await updateService.installAvailableUpdate()
+                        }
+                    },
+                    onDismiss: {
+                        updateService.dismissBanner()
+                    }
+                )
             }
 
             topChrome

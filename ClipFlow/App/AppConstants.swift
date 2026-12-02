@@ -3,6 +3,9 @@ import Foundation
 enum AppConstants {
     static let bundleID = "com.clipflow.app"
     static let appName = "ClipFlow"
+    static let githubRepo = "Alexgmatosc/ClipFlow"
+    static let latestReleaseAPIURL = URL(string: "https://api.github.com/repos/Alexgmatosc/ClipFlow/releases/latest")!
+    static let updateCheckInterval: TimeInterval = 4 * 60 * 60 // 4 hours
 
     /// 5 MB limit for text clipboard entries.
     static let maxTextBytes = 5 * 1024 * 1024

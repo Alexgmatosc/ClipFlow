@@ -4,6 +4,7 @@ import SwiftUI
 struct CompactClipboardView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var viewModel: PanelViewModel
+    var updateService: UpdateService?
     let items: [ClipboardItem]
     let focusTrigger: UUID
     let onToggleViewMode: () -> Void
@@ -25,6 +26,21 @@ struct CompactClipboardView: View {
         VStack(spacing: 0) {
             if !viewModel.hasAccessibilityPermission {
                 AccessibilityBannerView(onOpenSettings: onOpenAccessibilitySettings)
+            }
+
+            if let updateService, updateService.shouldShowBanner, let release = updateService.availableRelease {
+                UpdateBannerView(
+                    version: release.version,
+                    isUpdating: updateService.isUpdating,
+                    onUpdate: {
+                        Task { @MainActor in
+                            await updateService.installAvailableUpdate()
+                        }
+                    },
+                    onDismiss: {
+                        updateService.dismissBanner()
+                    }
+                )
             }
 
             compactHeader

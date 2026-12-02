@@ -4,6 +4,7 @@ import SwiftUI
 
 struct PanelRootView: View {
     @Bindable var viewModel: PanelViewModel
+    var updateService: UpdateService?
     @Query(sort: [SortDescriptor(\ClipboardItem.lastUsedAt, order: .reverse)])
     private var items: [ClipboardItem]
 
@@ -19,6 +20,7 @@ struct PanelRootView: View {
                 case .full:
                     FullClipboardView(
                         viewModel: viewModel,
+                        updateService: updateService,
                         items: items,
                         onToggleViewMode: {
                             viewModel.toggleViewMode(availableItems: items)
@@ -30,6 +32,7 @@ struct PanelRootView: View {
                 case .compact:
                     CompactClipboardView(
                         viewModel: viewModel,
+                        updateService: updateService,
                         items: items,
                         focusTrigger: focusTrigger,
                         onToggleViewMode: {
