@@ -1,0 +1,190 @@
+import AppKit
+import Foundation
+import SwiftData
+import Testing
+@testable import ClipFlow
+
+@MainActor
+@Suite("Clipboard Monitor Tests")
+struct ClipboardMonitorTests {
+    @MainActor
+    private struct TestHarness {
+        let pasteboard: MockPasteboard
+        let workspace: MockWorkspace
+        let container: ModelContainer
+        let context: ModelContext
+        let tempDir: URL
+        let imageStorage: ImageStorageManager
+        let monitor: ClipboardMonitor
+        let userDefaults: UserDefaults
+        let suiteName: String
+
+        init() throws {
+            pasteboard = MockPasteboard()
+            workspace = MockWorkspace()
+            let schema = Schema([ClipboardItem.self])
+            let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+            container = try ModelContainer(for: schema, configurations: [config])
+            context = ModelContext(container)
+
+            tempDir = FileManager.default.temporaryDirectory
+                .appendingPathComponent("ClipFlowMonitorTests-\(UUID().uuidString)", isDirectory: true)
+            imageStorage = ImageStorageManager(directoryURL: tempDir)
+
+            suiteName = "com.clipflow.monitor.tests.\(UUID().uuidString)"
+            userDefaults = UserDefaults(suiteName: suiteName)!
+            monitor = ClipboardMonitor(
+                pasteboard: pasteboard,
+                workspace: workspace,
+                modelContext: context,
+                imageStorage: imageStorage,
+                userDefaults: userDefaults
+            )
+        }
+
+        func fetchSortedByLastUsed() throws -> [ClipboardItem] {
+            try context.fetch(
+                FetchDescriptor<ClipboardItem>(
+                    sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]
+                )
+            )
+        }
+
+        func cleanup() {
+            try? FileManager.default.removeItem(at: tempDir)
+            userDefaults.removePersistentDomain(forName: suiteName)
+        }
+    }
+
+    private static func makeValidPNGData(width: Int = 12, height: Int = 12) -> Data {
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: width,
+            pixelsHigh: height,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        )!
+        return rep.representation(using: .png, properties: [:])!
+    }
+
+    @Test("Deduplicates A, B, A leaving 2 items with A promoted to top")
+    func deduplicationPromotesMostRecent() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        harness.pasteboard.simulateCopy(strings: [.string: "A"])
+        await harness.monitor.pollOnce()
+        try await Task.sleep(for: .milliseconds(15))
+
+        harness.pasteboard.simulateCopy(strings: [.string: "B"])
+        await harness.monitor.pollOnce()
+        try await Task.sleep(for: .milliseconds(15))
+
+        harness.pasteboard.simulateCopy(strings: [.string: "A"])
+        await harness.monitor.pollOnce()
+
+        let items = try harness.fetchSortedByLastUsed()
+        #expect(items.count == 2)
+        #expect(items[0].textContent == "A")
+        #expect(items[1].textContent == "B")
+        #expect(items[0].lastUsedAt > items[1].lastUsedAt)
+    }
+
+    @Test("clearUnpinned preserves 100% of pinned items and removes all unpinned")
+    func clearUnpinnedPreservesPinned() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        for value in ["One", "Two", "Three", "Four"] {
+            harness.pasteboard.simulateCopy(strings: [.string: value])
+            await harness.monitor.pollOnce()
+        }
+
+        let all = try harness.fetchSortedByLastUsed()
+        harness.monitor.togglePin(all[0])
+        harness.monitor.togglePin(all[2])
+
+        harness.monitor.clearUnpinned()
+
+        let remaining = try harness.fetchSortedByLastUsed()
+        #expect(remaining.count == 2)
+        #expect(remaining.allSatisfy { $0.isPinned })
+    }
+
+    @Test("Automatic pruning respects pinned items and retains newest unpinned up to limit")
+    func automaticPruningRespectsPinnedItems() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        harness.monitor.historyLimit = 5
+
+        // Add 2 items and pin them
+        for pinnedValue in ["Pinned-1", "Pinned-2"] {
+            harness.pasteboard.simulateCopy(strings: [.string: pinnedValue])
+            await harness.monitor.pollOnce()
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        for item in try harness.fetchSortedByLastUsed() {
+            harness.monitor.togglePin(item)
+        }
+
+        // Insert 8 unpinned items
+        for index in 1...8 {
+            harness.pasteboard.simulateCopy(strings: [.string: "Unpinned-\(index)"])
+            await harness.monitor.pollOnce()
+            try await Task.sleep(for: .milliseconds(5))
+        }
+
+        let remaining = try harness.fetchSortedByLastUsed()
+        let pinned = remaining.filter(\.isPinned)
+        let unpinned = remaining.filter { !$0.isPinned }
+
+        #expect(pinned.count == 2)
+        #expect(unpinned.count == 5)
+        let unpinnedTexts = Set(unpinned.compactMap(\.textContent))
+        #expect(unpinnedTexts == Set(["Unpinned-4", "Unpinned-5", "Unpinned-6", "Unpinned-7", "Unpinned-8"]))
+    }
+
+    @Test("Self-originated paste changes are ignored")
+    func selfOriginatedChangesAreIgnored() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        harness.pasteboard.simulateCopy(strings: [.string: "Self pasted"])
+        harness.monitor.markNextChangeAsSelfOriginated(expectedChangeCount: harness.pasteboard.changeCount)
+        await harness.monitor.pollOnce()
+
+        #expect(try harness.fetchSortedByLastUsed().isEmpty)
+    }
+
+    @Test("Classifies URL, code, plain text, and image entries accurately")
+    func classifiesAllClipboardItemTypes() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        harness.pasteboard.simulateCopy(strings: [.string: "https://developer.apple.com/documentation/swift"])
+        await harness.monitor.pollOnce()
+
+        harness.pasteboard.simulateCopy(strings: [.string: "func greet(name: String) -> String {\n    return \"Hello \\(name)\"\n}"])
+        await harness.monitor.pollOnce()
+
+        harness.pasteboard.simulateCopy(strings: [.string: "Comprar leche y pan antes de las 7"])
+        await harness.monitor.pollOnce()
+
+        harness.pasteboard.simulateCopy(data: [.png: Self.makeValidPNGData(width: 16, height: 12)])
+        await harness.monitor.pollOnce()
+
+        let items = try harness.fetchSortedByLastUsed()
+        let types = Set(items.map(\.type))
+        #expect(types == Set([.url, .code, .text, .image]))
+
+        let imageItem = items.first(where: { $0.type == .image })
+        #expect(imageItem?.imageDimensions == "16 × 12")
+        #expect(imageItem?.imageFilename != nil)
+    }
+}

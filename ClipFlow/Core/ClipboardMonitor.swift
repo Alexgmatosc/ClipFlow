@@ -1,0 +1,320 @@
+import AppKit
+import CryptoKit
+import Foundation
+import SwiftData
+import os
+
+@MainActor
+final class ClipboardMonitor {
+    var isPaused: Bool = false
+    var historyLimit: Int {
+        didSet {
+            userDefaults.set(historyLimit, forKey: AppConstants.UserDefaultsKeys.historyLimit)
+            pruneIfNeeded()
+        }
+    }
+    var ignoredBundleIDs: Set<String> {
+        didSet {
+            userDefaults.set(Array(ignoredBundleIDs).sorted(), forKey: AppConstants.UserDefaultsKeys.ignoredBundleIDs)
+        }
+    }
+
+    var onHistoryChanged: (() -> Void)?
+
+    private let pasteboard: PasteboardProviding
+    private let workspace: WorkspaceProviding
+    private let modelContext: ModelContext
+    private let imageStorage: ImageStorageManager
+    private let userDefaults: UserDefaults
+    private let logger = Logger(subsystem: AppConstants.bundleID, category: "ClipboardMonitor")
+
+    private var lastChangeCount: Int
+    private var ignoredChangeCount: Int?
+    private var timer: Timer?
+
+    init(
+        pasteboard: PasteboardProviding,
+        workspace: WorkspaceProviding,
+        modelContext: ModelContext,
+        imageStorage: ImageStorageManager,
+        userDefaults: UserDefaults = .standard
+    ) {
+        self.pasteboard = pasteboard
+        self.workspace = workspace
+        self.modelContext = modelContext
+        self.imageStorage = imageStorage
+        self.userDefaults = userDefaults
+
+        self.lastChangeCount = pasteboard.changeCount
+
+        let storedLimit = userDefaults.integer(forKey: AppConstants.UserDefaultsKeys.historyLimit)
+        self.historyLimit = storedLimit > 0 ? storedLimit : AppConstants.defaultHistoryLimit
+
+        if let storedIgnored = userDefaults.stringArray(forKey: AppConstants.UserDefaultsKeys.ignoredBundleIDs) {
+            self.ignoredBundleIDs = Set(storedIgnored)
+        } else {
+            self.ignoredBundleIDs = AppConstants.defaultIgnoredBundleIDs
+        }
+    }
+
+    func start() {
+        guard timer == nil else { return }
+        let newTimer = Timer(
+            timeInterval: AppConstants.pollingInterval,
+            repeats: true
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                await self?.pollOnce()
+            }
+        }
+        newTimer.tolerance = AppConstants.pollingTolerance
+        RunLoop.main.add(newTimer, forMode: .common)
+        timer = newTimer
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    func markNextChangeAsSelfOriginated(expectedChangeCount: Int) {
+        ignoredChangeCount = expectedChangeCount
+    }
+
+    func pollOnce() async {
+        let currentChangeCount = pasteboard.changeCount
+        guard currentChangeCount != lastChangeCount else {
+            return
+        }
+        lastChangeCount = currentChangeCount
+
+        if isPaused {
+            return
+        }
+
+        if ignoredChangeCount == currentChangeCount {
+            ignoredChangeCount = nil
+            return
+        }
+
+        let types = pasteboard.types
+        guard !types.isEmpty else { return }
+
+        // 1. Privacy filter: reject sensitive pasteboard types (password managers, concealed/transient).
+        let typeStrings = Set(types.map(\.rawValue))
+        if !typeStrings.isDisjoint(with: AppConstants.sensitivePasteboardTypes) {
+            return
+        }
+
+        // 2. Finder filter: reject file URL copies BEFORE reading image/text representations.
+        if types.contains(.fileURL) {
+            return
+        }
+
+        // 3. App blacklist filter.
+        let appInfo = workspace.frontmostAppInfo
+        if let bundleID = appInfo?.bundleID, ignoredBundleIDs.contains(bundleID) {
+            return
+        }
+
+        // 4. Extract raw candidate on MainActor, then hash & process off MainActor.
+        let textCandidate = pasteboard.string(forType: .string)
+        let hasUsableText = textCandidate.map { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? false
+        let imageCandidate: Data? = hasUsableText
+            ? nil
+            : (pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff))
+
+        guard hasUsableText || imageCandidate != nil else {
+            return
+        }
+
+        let storage = imageStorage
+        let sourceName = appInfo?.name
+        let sourceBundleID = appInfo?.bundleID
+        let capturedAt = Date()
+
+        let payload: CapturedClipboardPayload? = await Task.detached(priority: .utility) {
+            if let text = textCandidate, hasUsableText {
+                let utf8Data = Data(text.utf8)
+                guard utf8Data.count <= AppConstants.maxTextBytes else {
+                    return nil
+                }
+                let hash = Self.sha256Hex(of: utf8Data)
+                let type = ClipboardClassifier.classify(text: text)
+                return CapturedClipboardPayload(
+                    contentHash: hash,
+                    type: type,
+                    textContent: text,
+                    imageFilename: nil,
+                    imageDimensions: nil,
+                    sourceAppName: sourceName,
+                    sourceAppBundleID: sourceBundleID,
+                    capturedAt: capturedAt
+                )
+            }
+
+            if let imageData = imageCandidate {
+                guard imageData.count <= AppConstants.maxImageBytes else {
+                    return nil
+                }
+                let hash = Self.sha256Hex(of: imageData)
+                do {
+                    let saved = try storage.saveImage(data: imageData)
+                    return CapturedClipboardPayload(
+                        contentHash: hash,
+                        type: .image,
+                        textContent: nil,
+                        imageFilename: saved.filename,
+                        imageDimensions: saved.dimensions,
+                        sourceAppName: sourceName,
+                        sourceAppBundleID: sourceBundleID,
+                        capturedAt: capturedAt
+                    )
+                } catch {
+                    return nil
+                }
+            }
+
+            return nil
+        }.value
+
+        guard let payload else { return }
+        persist(payload: payload)
+    }
+
+    func persist(payload: CapturedClipboardPayload) {
+        let targetHash = payload.contentHash
+        let descriptor = FetchDescriptor<ClipboardItem>(
+            predicate: #Predicate<ClipboardItem> { $0.contentHash == targetHash }
+        )
+
+        do {
+            let existing = try modelContext.fetch(descriptor)
+            if let match = existing.first {
+                match.lastUsedAt = payload.capturedAt
+                // If an image duplicate was saved temporarily, remove the extra file.
+                if let tempFilename = payload.imageFilename, tempFilename != match.imageFilename {
+                    imageStorage.deleteImage(filename: tempFilename)
+                }
+            } else {
+                let item = ClipboardItem(
+                    contentHash: payload.contentHash,
+                    type: payload.type,
+                    textContent: payload.textContent,
+                    imageFilename: payload.imageFilename,
+                    imageDimensions: payload.imageDimensions,
+                    sourceAppName: payload.sourceAppName,
+                    sourceAppBundleID: payload.sourceAppBundleID,
+                    isPinned: false,
+                    createdAt: payload.capturedAt,
+                    lastUsedAt: payload.capturedAt
+                )
+                modelContext.insert(item)
+            }
+
+            try modelContext.save()
+            pruneIfNeeded()
+            onHistoryChanged?()
+        } catch {
+            if let filename = payload.imageFilename {
+                imageStorage.deleteImage(filename: filename)
+            }
+            logger.error("Failed to persist clipboard entry")
+        }
+    }
+
+    func pruneIfNeeded() {
+        let descriptor = FetchDescriptor<ClipboardItem>(
+            predicate: #Predicate<ClipboardItem> { $0.isPinned == false },
+            sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]
+        )
+
+        do {
+            let unpinned = try modelContext.fetch(descriptor)
+            guard unpinned.count > historyLimit else { return }
+
+            let itemsToRemove = unpinned.dropFirst(historyLimit)
+            for item in itemsToRemove {
+                if let filename = item.imageFilename {
+                    imageStorage.deleteImage(filename: filename)
+                }
+                modelContext.delete(item)
+            }
+            try modelContext.save()
+        } catch {
+            logger.error("Failed to prune clipboard history")
+        }
+    }
+
+    func clearUnpinned() {
+        let descriptor = FetchDescriptor<ClipboardItem>(
+            predicate: #Predicate<ClipboardItem> { $0.isPinned == false }
+        )
+
+        do {
+            let unpinned = try modelContext.fetch(descriptor)
+            for item in unpinned {
+                if let filename = item.imageFilename {
+                    imageStorage.deleteImage(filename: filename)
+                }
+                modelContext.delete(item)
+            }
+            try modelContext.save()
+            onHistoryChanged?()
+        } catch {
+            logger.error("Failed to clear unpinned clipboard items")
+        }
+    }
+
+    func clearAll() {
+        let descriptor = FetchDescriptor<ClipboardItem>()
+        do {
+            let allItems = try modelContext.fetch(descriptor)
+            for item in allItems {
+                if let filename = item.imageFilename {
+                    imageStorage.deleteImage(filename: filename)
+                }
+                modelContext.delete(item)
+            }
+            try modelContext.save()
+            onHistoryChanged?()
+        } catch {
+            logger.error("Failed to clear all clipboard items")
+        }
+    }
+
+    func deleteItem(_ item: ClipboardItem) {
+        if let filename = item.imageFilename {
+            imageStorage.deleteImage(filename: filename)
+        }
+        modelContext.delete(item)
+        do {
+            try modelContext.save()
+            onHistoryChanged?()
+        } catch {
+            logger.error("Failed to delete clipboard item")
+        }
+    }
+
+    func togglePin(_ item: ClipboardItem) {
+        item.isPinned.toggle()
+        do {
+            try modelContext.save()
+            onHistoryChanged?()
+        } catch {
+            logger.error("Failed to toggle pin state")
+        }
+    }
+
+    func cleanupOrphanedImagesOnLaunch() {
+        let descriptor = FetchDescriptor<ClipboardItem>()
+        guard let items = try? modelContext.fetch(descriptor) else { return }
+        let validFilenames = Set(items.compactMap(\.imageFilename))
+        imageStorage.cleanupOrphanedImages(validFilenames: validFilenames)
+    }
+
+    private nonisolated static func sha256Hex(of data: Data) -> String {
+        let digest = SHA256.hash(data: data)
+        return digest.map { String(format: "%02x", $0) }.joined()
+    }
+}
