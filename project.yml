@@ -1,0 +1,68 @@
+name: ClipFlow
+options:
+  bundleIdPrefix: com.clipflow
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "16.0"
+
+packages:
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    from: 2.0.0
+
+settings:
+  base:
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ARCHS: "$(ARCHS_STANDARD)"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_APP_SANDBOX: NO
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  ClipFlow:
+    type: application
+    platform: macOS
+    sources:
+      - path: ClipFlow
+        excludes:
+          - "**/*.md"
+    info:
+      path: ClipFlow/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.clipflow.app
+        INFOPLIST_FILE: ClipFlow/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES
+        ENABLE_APP_SANDBOX: NO
+        CODE_SIGN_ENTITLEMENTS: ""
+    dependencies:
+      - package: KeyboardShortcuts
+
+  ClipFlowTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: ClipFlowTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.clipflow.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_APP_SANDBOX: NO
+    dependencies:
+      - target: ClipFlow
+
+schemes:
+  ClipFlow:
+    build:
+      targets:
+        ClipFlow: all
+        ClipFlowTests: [test]
+    test:
+      targets:
+        - name: ClipFlowTests
