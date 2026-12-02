@@ -1,7 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// 1:1 SwiftUI mapping of all `--swiftui-*` tokens from `docs/design/clipflow_macos_ui.html`.
+/// 1:1 SwiftUI mapping of all `--swiftui-*` tokens from `docs/design/clipflow_macos_ui.html`,
+/// with explicit Light/Dark adaptation for crisp readability on non-activating NSPanels.
 enum DesignTokens {
     enum Radius {
         static let panel: CGFloat = 14
@@ -38,11 +39,51 @@ enum DesignTokens {
         static let destructive = Color.red
         static let destructiveHoverBg = Color.red.opacity(0.12)
         static let success = Color.green
-        static let hairlineLight = Color.white.opacity(0.65)
+        static let hairlineLight = Color.white.opacity(0.75)
         static let hairlineDark = Color.white.opacity(0.16)
-        static let outerBorder = Color.primary.opacity(0.11)
+        static let outerBorder = Color.primary.opacity(0.12)
         static let codeBg = Color.primary.opacity(0.055)
         static let dimensionsBadgeBg = Color.black.opacity(0.65)
+
+        static func panelTint(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color(white: 0.12).opacity(0.35) : Color.white.opacity(0.58)
+        }
+
+        static func cardBackground(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.075) : Color.white.opacity(0.82)
+        }
+
+        static func cardHoverBackground(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.13) : Color.white.opacity(0.96)
+        }
+
+        static func selectedBackground(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.accentColor.opacity(0.24) : Color.accentColor.opacity(0.14)
+        }
+
+        static func cardBorder(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.11) : Color.black.opacity(0.09)
+        }
+
+        static func searchBackground(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.055)
+        }
+
+        static func controlSubtleFill(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.09) : Color.black.opacity(0.055)
+        }
+
+        static func codeBackground(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.black.opacity(0.32) : Color.black.opacity(0.05)
+        }
+
+        static func outerBorder(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.black.opacity(0.45) : Color.black.opacity(0.14)
+        }
+
+        static func hairline(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? hairlineDark : hairlineLight
+        }
     }
 
     enum Materials {

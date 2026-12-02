@@ -32,6 +32,7 @@ struct EmojiPickerView: View {
 }
 
 struct PickerCellButton: View {
+    @Environment(\.colorScheme) private var colorScheme
     let character: String
     let keywords: String
     let font: Font
@@ -48,13 +49,17 @@ struct PickerCellButton: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: DesignTokens.Dimensions.pickerCellHeight)
                 .background(
-                    (isSelected || isHovered) ? DesignTokens.Colors.selectedBg : DesignTokens.Colors.cardBg,
+                    (isSelected || isHovered)
+                        ? DesignTokens.Colors.selectedBackground(for: colorScheme)
+                        : DesignTokens.Colors.cardBackground(for: colorScheme),
                     in: RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
                         .strokeBorder(
-                            (isSelected || isHovered) ? DesignTokens.Colors.accent : DesignTokens.Colors.separator,
+                            (isSelected || isHovered)
+                                ? DesignTokens.Colors.accent
+                                : DesignTokens.Colors.cardBorder(for: colorScheme),
                             lineWidth: isSelected ? 1 : 0.5
                         )
                 )

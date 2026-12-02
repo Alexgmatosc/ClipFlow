@@ -107,6 +107,7 @@ final class FloatingPanelController {
         )
 
         panel.setFrame(targetFrame, display: true)
+        panel.invalidateShadow()
         panel.orderFrontRegardless()
         panel.makeKey()
         installEventMonitors()

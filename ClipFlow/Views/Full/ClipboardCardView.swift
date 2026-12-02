@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 struct ClipboardCardView: View {
+    @Environment(\.colorScheme) private var colorScheme
     let item: ClipboardItem
     let isSelected: Bool
     let imageStorage: ImageStorageManager?
@@ -103,9 +104,14 @@ struct ClipboardCardView: View {
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
                 .strokeBorder(
-                    isSelected ? DesignTokens.Colors.accent : DesignTokens.Colors.separator,
+                    isSelected ? DesignTokens.Colors.accent : DesignTokens.Colors.cardBorder(for: colorScheme),
                     lineWidth: isSelected ? 1 : 0.5
                 )
+        )
+        .shadow(
+            color: colorScheme == .light ? Color.black.opacity(0.04) : .clear,
+            radius: 2,
+            y: 1
         )
         .contentShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous))
         .onHover { hovering in
@@ -118,12 +124,12 @@ struct ClipboardCardView: View {
 
     private var backgroundColor: Color {
         if isSelected {
-            return DesignTokens.Colors.selectedBg
+            return DesignTokens.Colors.selectedBackground(for: colorScheme)
         }
         if isHovered {
-            return DesignTokens.Colors.controlBg
+            return DesignTokens.Colors.cardHoverBackground(for: colorScheme)
         }
-        return DesignTokens.Colors.cardBg
+        return DesignTokens.Colors.cardBackground(for: colorScheme)
     }
 
     @ViewBuilder
@@ -138,7 +144,7 @@ struct ClipboardCardView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
                 .background(
-                    DesignTokens.Colors.codeBg,
+                    DesignTokens.Colors.codeBackground(for: colorScheme),
                     in: RoundedRectangle(cornerRadius: 6, style: .continuous)
                 )
 

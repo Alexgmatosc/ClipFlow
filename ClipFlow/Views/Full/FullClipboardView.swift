@@ -33,18 +33,20 @@ struct FullClipboardView: View {
             width: DesignTokens.Dimensions.fullWidth,
             height: DesignTokens.Dimensions.fullHeight
         )
-        .background(DesignTokens.Materials.panel)
+        .background {
+            ZStack {
+                VisualEffectBackground(material: .popover, blendingMode: .behindWindow)
+                DesignTokens.Colors.panelTint(for: colorScheme)
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
-                .strokeBorder(
-                    colorScheme == .dark ? DesignTokens.Colors.hairlineDark : DesignTokens.Colors.hairlineLight,
-                    lineWidth: 0.5
-                )
+                .strokeBorder(DesignTokens.Colors.hairline(for: colorScheme), lineWidth: 0.75)
         )
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
-                .strokeBorder(DesignTokens.Colors.outerBorder, lineWidth: 0.5)
+                .strokeBorder(DesignTokens.Colors.outerBorder(for: colorScheme), lineWidth: 0.5)
         )
     }
 

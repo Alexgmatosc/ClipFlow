@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 struct CompactRowView: View {
+    @Environment(\.colorScheme) private var colorScheme
     let item: ClipboardItem
     let slotNumber: Int
     let isSelected: Bool
@@ -102,10 +103,10 @@ struct CompactRowView: View {
 
     private var backgroundColor: Color {
         if isSelected {
-            return DesignTokens.Colors.selectedBg
+            return DesignTokens.Colors.selectedBackground(for: colorScheme)
         }
         if isHovered {
-            return DesignTokens.Colors.cardHover
+            return DesignTokens.Colors.controlSubtleFill(for: colorScheme)
         }
         return .clear
     }
