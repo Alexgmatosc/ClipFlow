@@ -18,7 +18,7 @@ Gestor nativo de historial de portapapeles para macOS (Sonoma 14.0+ / Sequoia), 
 
 | Atajo | Acción |
 | :--- | :--- |
-| `⌘⇧V` | Abrir / cerrar ClipFlow (configurable en Ajustes) |
+| `⌥V` | Abrir / cerrar ClipFlow (configurable en Ajustes) |
 | `Tab` | Alternar entre Vista Completa y Vista Compacta |
 | `↑` / `↓` | Navegar por los resultados |
 | `Enter` | Pegar el elemento seleccionado |

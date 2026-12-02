@@ -52,12 +52,15 @@ struct FullClipboardView: View {
 
     private var topChrome: some View {
         ZStack {
+            WindowDragHandleView()
+
             Capsule()
                 .fill(DesignTokens.Colors.tertiary)
                 .frame(
                     width: DesignTokens.Dimensions.pillWidth,
                     height: DesignTokens.Dimensions.pillHeight
                 )
+                .allowsHitTesting(false)
 
             HStack {
                 Spacer()

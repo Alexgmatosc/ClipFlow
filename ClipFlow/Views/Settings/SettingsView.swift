@@ -51,7 +51,7 @@ struct SettingsView: View {
                     KeyboardShortcuts.Recorder(for: .toggleClipFlow)
                 }
 
-                Text("Si usas ⌘⇧V para pegar sin formato en Chrome, Docs o Notion, prueba ⌥⌘V.")
+                Text("Por defecto usa ⌥V. Puedes cambiarlo por cualquier combinación que prefieras.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

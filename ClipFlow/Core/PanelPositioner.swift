@@ -18,10 +18,9 @@ enum PanelPositioner: Sendable {
         let rawOrigin: CGPoint
         switch mode {
         case .compact:
-            // Centered horizontally in the upper third of the visible screen (Spotlight-style).
+            // Centered horizontally and vertically in the middle of the visible screen (Spotlight-style).
             let x = screenVisibleFrame.midX - size.width / 2
-            let topOffset = screenVisibleFrame.height * 0.18
-            let y = screenVisibleFrame.maxY - topOffset - size.height
+            let y = screenVisibleFrame.midY - size.height / 2
             rawOrigin = CGPoint(x: x, y: y)
 
         case .full:

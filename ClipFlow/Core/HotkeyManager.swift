@@ -2,7 +2,7 @@ import Foundation
 import KeyboardShortcuts
 
 extension KeyboardShortcuts.Name {
-    static let toggleClipFlow = Self("toggleClipFlow", default: .init(.v, modifiers: [.command, .shift]))
+    static let toggleClipFlow = Self("toggleClipFlow", default: .init(.v, modifiers: [.option]))
 }
 
 @MainActor

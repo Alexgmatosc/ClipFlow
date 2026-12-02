@@ -18,7 +18,7 @@ struct CompactClipboardView: View {
     }
 
     private var currentShortcutLabel: String {
-        KeyboardShortcuts.getShortcut(for: .toggleClipFlow)?.description ?? "⌘⇧V"
+        KeyboardShortcuts.getShortcut(for: .toggleClipFlow)?.description ?? "⌥V"
     }
 
     var body: some View {

@@ -57,8 +57,8 @@ struct PanelPositionerTests {
         #expect(abs(compactFrame.midX - leftScreen.midX) < 1)
     }
 
-    @Test("Compact mode is horizontally centered in the upper third of visibleFrame")
-    func compactModeCenteredInUpperThird() {
+    @Test("Compact mode is centered horizontally and vertically on visibleFrame")
+    func compactModeCenteredOnScreen() {
         let frame = PanelPositioner.frame(
             panelSize: compactSize,
             mode: .compact,
@@ -68,8 +68,6 @@ struct PanelPositionerTests {
 
         #expect(mainScreen.contains(frame))
         #expect(abs(frame.midX - mainScreen.midX) < 1)
-        // Top of compact panel should be in the upper third (between 66% and 100% of screen height in Cocoa coords)
-        #expect(frame.maxY >= mainScreen.minY + mainScreen.height * 0.66)
-        #expect(frame.maxY <= mainScreen.maxY - PanelPositioner.defaultMargin)
+        #expect(abs(frame.midY - mainScreen.midY) < 1)
     }
 }
