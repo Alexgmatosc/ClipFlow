@@ -1,0 +1,246 @@
+import SwiftUI
+
+struct FullClipboardView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Bindable var viewModel: PanelViewModel
+    let items: [ClipboardItem]
+    let onToggleViewMode: () -> Void
+    let onPasteItem: (ClipboardItem, Bool) -> Void
+    let onPasteCharacter: (String) -> Void
+    let onOpenAccessibilitySettings: () -> Void
+
+    @FocusState private var isSearchFocused: Bool
+    @State private var isClearAllHovered = false
+
+    private var visibleItems: [ClipboardItem] {
+        viewModel.filteredItems(from: items)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !viewModel.hasAccessibilityPermission {
+                AccessibilityBannerView(onOpenSettings: onOpenAccessibilitySettings)
+            }
+
+            topChrome
+            tabBar
+            Divider()
+            sectionHeader
+            searchBar
+            scrollContent
+        }
+        .frame(
+            width: DesignTokens.Dimensions.fullWidth,
+            height: DesignTokens.Dimensions.fullHeight
+        )
+        .background(DesignTokens.Materials.panel)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
+                .strokeBorder(
+                    colorScheme == .dark ? DesignTokens.Colors.hairlineDark : DesignTokens.Colors.hairlineLight,
+                    lineWidth: 0.5
+                )
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
+                .strokeBorder(DesignTokens.Colors.outerBorder, lineWidth: 0.5)
+        )
+    }
+
+    private var topChrome: some View {
+        ZStack {
+            Capsule()
+                .fill(DesignTokens.Colors.tertiary)
+                .frame(
+                    width: DesignTokens.Dimensions.pillWidth,
+                    height: DesignTokens.Dimensions.pillHeight
+                )
+
+            HStack {
+                Spacer()
+                Button(action: onToggleViewMode) {
+                    Image(systemName: "rectangle.compress.vertical")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(DesignTokens.Colors.secondary)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Vista Compacta (Tab)")
+            }
+            .padding(.horizontal, 8)
+        }
+        .frame(height: 26)
+    }
+
+    private var tabBar: some View {
+        HStack(spacing: 2) {
+            ForEach(FullViewTab.allCases) { tab in
+                let isActive = viewModel.activeTab == tab
+                Button {
+                    viewModel.selectTab(tab)
+                } label: {
+                    ZStack(alignment: .bottom) {
+                        Image(systemName: tab.sfSymbol(isActive: isActive))
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(isActive ? DesignTokens.Colors.accent : DesignTokens.Colors.secondary)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 30)
+                            .background(
+                                isActive ? DesignTokens.Colors.selectedBg : Color.clear,
+                                in: RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
+                            )
+
+                        if isActive {
+                            Capsule()
+                                .fill(DesignTokens.Colors.accent)
+                                .frame(width: 20, height: 2.5)
+                                .offset(y: 4)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .help(tab.label)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, 2)
+        .padding(.bottom, 6)
+    }
+
+    private var sectionHeader: some View {
+        HStack(spacing: 8) {
+            Text(viewModel.activeTab.sectionTitle)
+                .font(DesignTokens.Typography.sectionTitle)
+                .foregroundStyle(DesignTokens.Colors.primary)
+
+            Spacer()
+
+            if !viewModel.isPickerTab {
+                Button {
+                    viewModel.clearUnpinned()
+                } label: {
+                    Text("Borrar todo")
+                        .font(DesignTokens.Typography.clearAll)
+                        .foregroundStyle(
+                            isClearAllHovered ? DesignTokens.Colors.destructive : DesignTokens.Colors.secondary
+                        )
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3.5)
+                        .background(
+                            isClearAllHovered ? DesignTokens.Colors.destructiveHoverBg : DesignTokens.Colors.cardHover,
+                            in: Capsule()
+                        )
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(
+                                    isClearAllHovered ? DesignTokens.Colors.destructive.opacity(0.25) : DesignTokens.Colors.separator,
+                                    lineWidth: 0.5
+                                )
+                        )
+                }
+                .buttonStyle(.plain)
+                .onHover { isClearAllHovered = $0 }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+    }
+
+    private var searchBar: some View {
+        SearchFieldView(
+            text: $viewModel.searchQuery,
+            placeholder: viewModel.activeTab.searchPlaceholder,
+            font: DesignTokens.Typography.searchFull,
+            iconSize: 12.5,
+            isFramed: true,
+            isFocused: $isSearchFocused,
+            onClear: { viewModel.clearSearch() }
+        )
+        .padding(.horizontal, 12)
+        .padding(.top, 2)
+        .padding(.bottom, 8)
+    }
+
+    private var scrollContent: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                Group {
+                    if viewModel.activeTab == .emojis {
+                        EmojiPickerView(
+                            entries: viewModel.filteredPickerEntries(),
+                            selectedIndex: viewModel.selectedIndex,
+                            onHoverIndex: { viewModel.selectedIndex = $0 },
+                            onSelect: { onPasteCharacter($0) }
+                        )
+                    } else if viewModel.activeTab == .symbols {
+                        SymbolPickerView(
+                            entries: viewModel.filteredPickerEntries(),
+                            selectedIndex: viewModel.selectedIndex,
+                            onHoverIndex: { viewModel.selectedIndex = $0 },
+                            onSelect: { onPasteCharacter($0) }
+                        )
+                    } else if visibleItems.isEmpty {
+                        EmptyStateView(
+                            title: emptyTitle,
+                            subtitle: emptySubtitle
+                        )
+                    } else {
+                        LazyVStack(spacing: 8) {
+                            ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
+                                ClipboardCardView(
+                                    item: item,
+                                    isSelected: index == viewModel.selectedIndex,
+                                    imageStorage: viewModel.imageStorage,
+                                    onPaste: { onPasteItem(item, false) },
+                                    onPastePlainText: { onPasteItem(item, true) },
+                                    onTogglePin: {
+                                        let nextCount = viewModel.activeTab == .pinned
+                                            ? max(0, visibleItems.count - 1)
+                                            : visibleItems.count
+                                        viewModel.togglePin(item, totalCountAfter: nextCount)
+                                    },
+                                    onDelete: {
+                                        viewModel.deleteItem(item, totalCountAfter: max(0, visibleItems.count - 1))
+                                    }
+                                )
+                                .id(index)
+                                .onHover { hovering in
+                                    if hovering {
+                                        viewModel.selectedIndex = index
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 2)
+                .padding(.bottom, 12)
+            }
+            .scrollIndicators(.automatic)
+            .onChange(of: viewModel.selectedIndex) { _, newValue in
+                withAnimation(.easeOut(duration: 0.12)) {
+                    proxy.scrollTo(newValue, anchor: .center)
+                }
+            }
+        }
+    }
+
+    private var emptyTitle: String {
+        switch viewModel.activeTab {
+        case .pinned: return "Sin elementos fijados"
+        case .images: return "Sin imágenes guardadas"
+        default: return "Historial vacío"
+        }
+    }
+
+    private var emptySubtitle: String {
+        if !viewModel.searchQuery.isEmpty {
+            return "No se encontraron coincidencias para tu filtro."
+        }
+        return "Copia texto, código o imágenes para verlos aquí."
+    }
+}

@@ -1,0 +1,71 @@
+import SwiftUI
+
+struct EmojiPickerView: View {
+    let entries: [PickerEntry]
+    let selectedIndex: Int
+    let onHoverIndex: (Int) -> Void
+    let onSelect: (String) -> Void
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+
+    var body: some View {
+        if entries.isEmpty {
+            EmptyStateView(
+                title: "Sin coincidencias",
+                subtitle: "Prueba con otro término de búsqueda."
+            )
+        } else {
+            LazyVGrid(columns: columns, spacing: 4) {
+                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                    PickerCellButton(
+                        character: entry.char,
+                        keywords: entry.keywords,
+                        font: DesignTokens.Typography.emojiCell,
+                        isSelected: index == selectedIndex,
+                        onHover: { onHoverIndex(index) },
+                        onTap: { onSelect(entry.char) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+struct PickerCellButton: View {
+    let character: String
+    let keywords: String
+    let font: Font
+    let isSelected: Bool
+    let onHover: () -> Void
+    let onTap: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: onTap) {
+            Text(character)
+                .font(font)
+                .frame(maxWidth: .infinity)
+                .frame(height: DesignTokens.Dimensions.pickerCellHeight)
+                .background(
+                    (isSelected || isHovered) ? DesignTokens.Colors.selectedBg : DesignTokens.Colors.cardBg,
+                    in: RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
+                        .strokeBorder(
+                            (isSelected || isHovered) ? DesignTokens.Colors.accent : DesignTokens.Colors.separator,
+                            lineWidth: isSelected ? 1 : 0.5
+                        )
+                )
+        }
+        .buttonStyle(.plain)
+        .help(keywords)
+        .onHover { hovering in
+            isHovered = hovering
+            if hovering {
+                onHover()
+            }
+        }
+    }
+}

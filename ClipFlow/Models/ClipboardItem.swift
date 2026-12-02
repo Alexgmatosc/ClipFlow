@@ -20,6 +20,42 @@ final class ClipboardItem {
         set { typeRaw = newValue.rawValue }
     }
 
+    var sfSymbolName: String {
+        switch type {
+        case .url: return "link"
+        case .code: return "chevron.left.forwardslash.chevron.right"
+        case .image: return "photo"
+        case .text: return "text.alignleft"
+        }
+    }
+
+    var displayText: String {
+        if let textContent, !textContent.isEmpty {
+            return textContent
+        }
+        if type == .image {
+            return imageFilename ?? "Imagen"
+        }
+        return ""
+    }
+
+    var singleLinePreview: String {
+        displayText
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+
+    func relativeTimeLabel(now: Date = Date()) -> String {
+        let diffSec = max(0, Int(now.timeIntervalSince(lastUsedAt)))
+        if diffSec < 45 { return "ahora mismo" }
+        let mins = diffSec / 60
+        if mins < 60 { return "hace \(mins) min" }
+        let hours = mins / 60
+        if hours < 24 { return "hace \(hours) h" }
+        return "hace \(hours / 24) d"
+    }
+
     init(
         id: UUID = UUID(),
         contentHash: String,

@@ -1,0 +1,23 @@
+[
+  { "char": "🚀", "keywords": "cohete rocket deploy lanzamiento" },
+  { "char": "🔥", "keywords": "fuego fire hot tendencia" },
+  { "char": "✨", "keywords": "brillos sparkles magia nuevo" },
+  { "char": "💻", "keywords": "mac laptop codigo ordenador" },
+  { "char": "⚡", "keywords": "rayo rapido rendimiento fast" },
+  { "char": "📌", "keywords": "pin chincheta fijar" },
+  { "char": "📋", "keywords": "portapapeles clipboard copiar" },
+  { "char": "🎯", "keywords": "objetivo target meta" },
+  { "char": "✅", "keywords": "check ok listo verde" },
+  { "char": "🔒", "keywords": "candado seguridad privado password" },
+  { "char": "🧠", "keywords": "cerebro idea pensar" },
+  { "char": "🛠️", "keywords": "herramientas tools ajustes" },
+  { "char": "🎨", "keywords": "arte diseño paleta" },
+  { "char": "📦", "keywords": "paquete release build" },
+  { "char": "🔍", "keywords": "lupa buscar search" },
+  { "char": "💡", "keywords": "bombilla idea tip" },
+  { "char": "🎉", "keywords": "fiesta celebrar logro" },
+  { "char": "👌", "keywords": "ok perfecto bien" },
+  { "char": "🙌", "keywords": "manos arriba genial" },
+  { "char": "📁", "keywords": "carpeta archivo folder" },
+  { "char": "🧪", "keywords": "test prueba laboratorio" }
+]
