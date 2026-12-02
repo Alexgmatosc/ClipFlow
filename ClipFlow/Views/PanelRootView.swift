@@ -3,6 +3,10 @@ import SwiftData
 import SwiftUI
 
 struct PanelRootView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     @Bindable var viewModel: PanelViewModel
     var updateService: UpdateService?
     @Query(sort: [SortDescriptor(\ClipboardItem.lastUsedAt, order: .reverse)])
@@ -13,6 +17,16 @@ struct PanelRootView: View {
     let onPasteItem: (ClipboardItem, Bool) -> Void
     let onPasteCharacter: (String) -> Void
     let onOpenAccessibilitySettings: () -> Void
+
+    private var modeTransition: AnyTransition {
+        if reduceMotion {
+            return .opacity
+        }
+        return .asymmetric(
+            insertion: .opacity.combined(with: .scale(scale: 0.985)),
+            removal: .opacity
+        )
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -31,6 +45,7 @@ struct PanelRootView: View {
                         onPasteCharacter: onPasteCharacter,
                         onOpenAccessibilitySettings: onOpenAccessibilitySettings
                     )
+                    .transition(modeTransition)
                 case .compact:
                     CompactClipboardView(
                         viewModel: viewModel,
@@ -43,6 +58,7 @@ struct PanelRootView: View {
                         onPasteItem: onPasteItem,
                         onOpenAccessibilitySettings: onOpenAccessibilitySettings
                     )
+                    .transition(modeTransition)
                 }
             }
 
@@ -61,13 +77,36 @@ struct PanelRootView: View {
                 .background(DesignTokens.Materials.popover, in: Capsule())
                 .overlay(
                     Capsule()
-                        .strokeBorder(DesignTokens.Colors.outerBorder, lineWidth: 0.5)
+                        .strokeBorder(DesignTokens.Colors.outerBorder(for: colorScheme), lineWidth: 0.5)
                 )
                 .padding(.bottom, 12)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.spring(response: 0.22, dampingFraction: 0.86), value: viewModel.viewMode)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            if reduceTransparency {
+                Color(nsColor: .windowBackgroundColor)
+            } else {
+                ZStack {
+                    VisualEffectBackground(material: .popover, blendingMode: .behindWindow)
+                    DesignTokens.Colors.panelTint(for: colorScheme)
+                }
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
+                .strokeBorder(DesignTokens.Colors.hairline(for: colorScheme), lineWidth: 0.75)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
+                .strokeBorder(DesignTokens.Colors.outerBorder(for: colorScheme), lineWidth: 0.5)
+        )
+        .animation(
+            reduceMotion ? .easeInOut(duration: 0.12) : .timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.22),
+            value: viewModel.viewMode
+        )
         .animation(.easeOut(duration: 0.16), value: viewModel.toastMessage)
     }
 }

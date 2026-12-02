@@ -48,25 +48,7 @@ struct FullClipboardView: View {
             searchBar
             scrollContent
         }
-        .frame(
-            width: DesignTokens.Dimensions.fullWidth,
-            height: DesignTokens.Dimensions.fullHeight
-        )
-        .background {
-            ZStack {
-                VisualEffectBackground(material: .popover, blendingMode: .behindWindow)
-                DesignTokens.Colors.panelTint(for: colorScheme)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
-                .strokeBorder(DesignTokens.Colors.hairline(for: colorScheme), lineWidth: 0.75)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
-                .strokeBorder(DesignTokens.Colors.outerBorder(for: colorScheme), lineWidth: 0.5)
-        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private var topChrome: some View {
@@ -98,10 +80,11 @@ struct FullClipboardView: View {
                                 .foregroundStyle(Color.black.opacity(0.55))
                         }
                     }
-                    .frame(width: 20, height: 20)
+                    .frame(width: 24, height: 24)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Cerrar ventana")
                 .help("Cerrar (Esc)")
                 .onHover { isCloseBtnHovered = $0 }
 
@@ -111,7 +94,7 @@ struct FullClipboardView: View {
                     Image(systemName: "rectangle.compress.vertical")
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(isCompactBtnHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
-                        .frame(width: 22, height: 22)
+                        .frame(width: 24, height: 24)
                         .background(
                             isCompactBtnHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
                             in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -119,6 +102,7 @@ struct FullClipboardView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Cambiar a Vista Compacta")
                 .help("Vista Compacta (Tab)")
                 .onHover { isCompactBtnHovered = $0 }
             }
@@ -155,6 +139,7 @@ struct FullClipboardView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(tab.label)
                 .help(tab.label)
             }
         }

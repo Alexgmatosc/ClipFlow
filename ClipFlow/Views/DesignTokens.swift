@@ -97,7 +97,7 @@ enum DesignTokens {
         static let cardCode = Font.system(size: 11, design: .monospaced)
         static let cardURL = Font.system(size: 12)
         static let cardMeta = Font.system(size: 10.5)
-        static let cardDimensions = Font.system(size: 9.5, weight: .semibold)
+        static let cardDimensions = Font.system(size: 10, weight: .semibold)
         static let searchFull = Font.system(size: 12)
         static let searchCompact = Font.system(size: 13.5)
         static let keycap = Font.system(size: 10.5, weight: .semibold)

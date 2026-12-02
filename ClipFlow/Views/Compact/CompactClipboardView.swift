@@ -46,25 +46,11 @@ struct CompactClipboardView: View {
             compactHeader
             Divider()
             compactList
+            Spacer(minLength: 0)
             Divider()
             compactFooter
         }
-        .frame(width: DesignTokens.Dimensions.compactWidth)
-        .background {
-            ZStack {
-                VisualEffectBackground(material: .popover, blendingMode: .behindWindow)
-                DesignTokens.Colors.panelTint(for: colorScheme)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
-                .strokeBorder(DesignTokens.Colors.hairline(for: colorScheme), lineWidth: 0.75)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
-                .strokeBorder(DesignTokens.Colors.outerBorder(for: colorScheme), lineWidth: 0.5)
-        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear {
             DispatchQueue.main.async {
                 isSearchFocused = true
@@ -114,6 +100,7 @@ struct CompactClipboardView: View {
                     )
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Cambiar a Vista Completa")
             .help("Vista Completa (Tab)")
             .onHover { isExpandHovered = $0 }
         }

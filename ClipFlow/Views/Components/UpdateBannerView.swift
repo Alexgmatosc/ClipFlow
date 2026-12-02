@@ -41,10 +41,11 @@ struct UpdateBannerView: View {
                     Image(systemName: "xmark")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(DesignTokens.Colors.secondary)
-                        .frame(width: 18, height: 18)
+                        .frame(width: 20, height: 20)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Ocultar aviso de actualización")
                 .help("Ocultar aviso")
             }
         }

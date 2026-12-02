@@ -106,10 +106,25 @@ final class FloatingPanelController {
             screenVisibleFrame: visibleFrame
         )
 
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         panel.setFrame(targetFrame, display: true)
         panel.invalidateShadow()
-        panel.orderFrontRegardless()
-        panel.makeKey()
+
+        if !panel.isVisible && !reduceMotion {
+            panel.alphaValue = 0
+            panel.orderFrontRegardless()
+            panel.makeKey()
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.12
+                context.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
+                panel.animator().alphaValue = 1
+            }
+        } else {
+            panel.alphaValue = 1
+            panel.orderFrontRegardless()
+            panel.makeKey()
+        }
+
         installEventMonitors()
         onVisibilityChanged?(true)
     }
@@ -118,6 +133,7 @@ final class FloatingPanelController {
         removeEventMonitors()
         guard panel.isVisible else { return }
         panel.orderOut(nil)
+        panel.alphaValue = 1
         onVisibilityChanged?(false)
     }
 
@@ -137,7 +153,7 @@ final class FloatingPanelController {
 
         let referencePoint: CGPoint
         if mode == .full {
-            // Keep top-left anchored near current panel position when switching from compact to full
+            // Keep anchored cleanly near current horizontal center & top edge when expanding from compact
             referencePoint = CGPoint(x: panel.frame.midX, y: panel.frame.maxY)
         } else {
             referencePoint = NSEvent.mouseLocation
@@ -150,14 +166,21 @@ final class FloatingPanelController {
             screenVisibleFrame: visibleFrame
         )
 
-        if animated && panel.isVisible {
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        if animated && panel.isVisible && !reduceMotion {
             NSAnimationContext.runAnimationGroup { context in
-                context.duration = 0.16
-                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                context.duration = 0.24
+                context.timingFunction = CAMediaTimingFunction(controlPoints: 0.22, 1.0, 0.36, 1.0)
+                context.allowsImplicitAnimation = true
                 panel.animator().setFrame(targetFrame, display: true)
+            } completionHandler: { [weak self] in
+                Task { @MainActor [weak self] in
+                    self?.panel.invalidateShadow()
+                }
             }
         } else {
             panel.setFrame(targetFrame, display: true)
+            panel.invalidateShadow()
         }
     }
 
