@@ -161,4 +161,173 @@ struct PanelViewModelTests {
         #expect(remaining[0].isPinned)
         #expect(vm.selectedIndex == 0)
     }
+
+    @Test("Compact shortcuts Cmd+1..6 paste the filtered slot and ignore out-of-range slots")
+    func compactShortcutsRespectFilteredSlots() async {
+        let pasteboard = MockPasteboard()
+        let workspace = MockWorkspace()
+        let accessibility = MockAccessibilityChecker(isTrusted: true)
+        let keyPoster = MockKeyEventPoster()
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ClipFlowCompactShortcutTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let storage = ImageStorageManager(directoryURL: tempDir)
+        let suiteName = "com.clipflow.compact.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let pasteService = PasteService(
+            pasteboard: pasteboard,
+            workspace: workspace,
+            accessibilityChecker: accessibility,
+            keyEventPoster: keyPoster,
+            imageStorage: storage,
+            userDefaults: defaults,
+            pasteDelay: .zero
+        )
+        let vm = PanelViewModel(
+            pasteService: pasteService,
+            imageStorage: storage,
+            defaultViewMode: .compact
+        )
+
+        let items = [
+            ClipboardItem(contentHash: "1", type: .text, textContent: "Alpha Swift"),
+            ClipboardItem(contentHash: "2", type: .text, textContent: "Beta Python"),
+            ClipboardItem(contentHash: "3", type: .text, textContent: "Gamma Swift")
+        ]
+
+        // Apply filter -> only 2 matching items ("Alpha Swift", "Gamma Swift")
+        vm.searchQuery = "swift"
+
+        // Slot 2 should paste "Gamma Swift"
+        let result2 = await vm.pasteByShortcut(slot: 2, from: items)
+        #expect(result2 == .pasted)
+        #expect(pasteboard.string(forType: .string) == "Gamma Swift")
+
+        // Slot 3 is out of range for filtered list -> nil, no extra paste event
+        let result3 = await vm.pasteByShortcut(slot: 3, from: items)
+        #expect(result3 == nil)
+        #expect(keyPoster.recordedEvents.count == 1)
+    }
+
+    @Test("Toggling between full and compact preserves search query and clamps selection to max 6 rows")
+    func toggleViewModePreservesSearchAndClampsSelection() {
+        let vm = PanelViewModel(defaultViewMode: .full)
+        let items = (1...10).map { i in
+            ClipboardItem(contentHash: "h-\(i)", type: .text, textContent: "Nota \(i)")
+        }
+
+        vm.searchQuery = "Nota"
+        vm.selectedIndex = 8
+
+        vm.toggleViewMode(availableItems: items)
+        #expect(vm.viewMode == .compact)
+        #expect(vm.searchQuery == "Nota")
+        #expect(vm.filteredItems(from: items).count == 6)
+        #expect(vm.selectedIndex == 5)
+
+        vm.toggleViewMode(availableItems: items)
+        #expect(vm.viewMode == .full)
+        #expect(vm.searchQuery == "Nota")
+        #expect(vm.filteredItems(from: items).count == 10)
+    }
+
+    @Test("pasteSelected supports plain text vs default paste")
+    func pasteSelectedPlainTextVsNormal() async {
+        let pasteboard = MockPasteboard()
+        let workspace = MockWorkspace()
+        let accessibility = MockAccessibilityChecker(isTrusted: true)
+        let keyPoster = MockKeyEventPoster()
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ClipFlowPlainPasteTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let storage = ImageStorageManager(directoryURL: tempDir)
+        let suiteName = "com.clipflow.plainpaste.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let pasteService = PasteService(
+            pasteboard: pasteboard,
+            workspace: workspace,
+            accessibilityChecker: accessibility,
+            keyEventPoster: keyPoster,
+            imageStorage: storage,
+            userDefaults: defaults,
+            pasteDelay: .zero
+        )
+        let vm = PanelViewModel(pasteService: pasteService, imageStorage: storage)
+        let items = [ClipboardItem(contentHash: "x", type: .text, textContent: "Texto limpio")]
+
+        // Plain text paste
+        let plainResult = await vm.pasteSelected(from: items, asPlainText: true)
+        #expect(plainResult == .pasted)
+        #expect(pasteboard.types == [.string])
+        #expect(pasteboard.string(forType: .string) == "Texto limpio")
+
+        // Normal paste
+        let normalResult = await vm.pasteSelected(from: items, asPlainText: false)
+        #expect(normalResult == .pasted)
+        #expect(keyPoster.recordedEvents.count == 2)
+    }
+
+    @Test("PanelKeyboardRouter maps all navigation and shortcut keys accurately")
+    func keyboardRouterMapping() {
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 126,
+                charactersIgnoringModifiers: nil,
+                modifiers: [],
+                viewMode: .compact,
+                isPickerTab: false
+            ) == .moveUp
+        )
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 36,
+                charactersIgnoringModifiers: "\r",
+                modifiers: [.option],
+                viewMode: .full,
+                isPickerTab: false
+            ) == .pasteSelected(asPlainText: true)
+        )
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 18,
+                charactersIgnoringModifiers: "1",
+                modifiers: [.command],
+                viewMode: .compact,
+                isPickerTab: false
+            ) == .pasteShortcutSlot(1)
+        )
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 18,
+                charactersIgnoringModifiers: "1",
+                modifiers: [.command],
+                viewMode: .full,
+                isPickerTab: false
+            ) == nil
+        )
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 51,
+                charactersIgnoringModifiers: nil,
+                modifiers: [.command],
+                viewMode: .full,
+                isPickerTab: true
+            ) == nil
+        )
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 51,
+                charactersIgnoringModifiers: nil,
+                modifiers: [.command],
+                viewMode: .full,
+                isPickerTab: false
+            ) == .deleteSelected
+        )
+    }
 }

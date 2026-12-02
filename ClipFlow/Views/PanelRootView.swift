@@ -7,6 +7,7 @@ struct PanelRootView: View {
     @Query(sort: [SortDescriptor(\ClipboardItem.lastUsedAt, order: .reverse)])
     private var items: [ClipboardItem]
 
+    let focusTrigger: UUID
     let onPasteItem: (ClipboardItem, Bool) -> Void
     let onPasteCharacter: (String) -> Void
     let onOpenAccessibilitySettings: () -> Void
@@ -27,15 +28,14 @@ struct PanelRootView: View {
                         onOpenAccessibilitySettings: onOpenAccessibilitySettings
                     )
                 case .compact:
-                    // Replaced with CompactClipboardView in Phase 4
-                    FullClipboardView(
+                    CompactClipboardView(
                         viewModel: viewModel,
                         items: items,
+                        focusTrigger: focusTrigger,
                         onToggleViewMode: {
                             viewModel.toggleViewMode(availableItems: items)
                         },
                         onPasteItem: onPasteItem,
-                        onPasteCharacter: onPasteCharacter,
                         onOpenAccessibilitySettings: onOpenAccessibilitySettings
                     )
                 }
