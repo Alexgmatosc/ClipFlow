@@ -32,13 +32,13 @@ Gestor nativo de historial de portapapeles para macOS (Sonoma 14.0+ / Sequoia), 
 ### En un comando (cualquier Mac, sin Homebrew ni Xcode)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/TU_USUARIO/ClipFlow/main/Scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Alexgmatosc/ClipFlow/main/Scripts/install.sh | bash
 ```
 
 ### Con Homebrew Cask
 
 ```bash
-brew tap TU_USUARIO/clipflow && brew install --cask clipflow && open -a ClipFlow && open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+brew tap Alexgmatosc/clipflow && brew install --cask clipflow && open -a ClipFlow && open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
 ```
 
 ## Assets finales y Release
@@ -47,8 +47,7 @@ Antes de generar un paquete de distribución con `Scripts/release.sh`:
 
 1. Añade tu icono de aplicación (`1024×1024` PNG) en `ClipFlow/Assets.xcassets/AppIcon.appiconset/`.
 2. Añade tus iconos SVG *template* para la barra de menú en `Assets.xcassets` y sustituye los SF Symbols temporales en `ClipFlow/App/ClipFlowApp.swift`.
-3. Actualiza `TU_USUARIO/ClipFlow` en `Scripts/install.sh`, `Scripts/release.sh` y este `README.md`.
-4. Ejecuta el script de release (corre tests, compila Universal Binary `arm64 + x86_64`, firma ad-hoc, empaqueta `dist/ClipFlow.zip` y genera `dist/Casks/clipflow.rb`):
+3. Ejecuta el script de release (corre tests, compila Universal Binary `arm64 + x86_64`, firma ad-hoc, empaqueta `dist/ClipFlow.zip` y genera `dist/Casks/clipflow.rb`):
 
 ```bash
 ./Scripts/release.sh 1.0.0

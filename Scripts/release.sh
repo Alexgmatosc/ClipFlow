@@ -9,7 +9,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCHEME="ClipFlow"
 BUNDLE_ID="com.clipflow.app"
 VERSION="${1:-1.0.0}"
-GITHUB_REPO="${GITHUB_REPO:-TU_USUARIO/ClipFlow}"
+GITHUB_REPO="${GITHUB_REPO:-Alexgmatosc/ClipFlow}"
 
 DIST_DIR="${ROOT_DIR}/dist"
 BUILD_DIR="${ROOT_DIR}/build/release"

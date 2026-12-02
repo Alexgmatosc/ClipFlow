@@ -5,7 +5,7 @@ set -euo pipefail
 # ClipFlow — Universal macOS Installer (No Homebrew or Xcode required)
 # =============================================================================
 
-GITHUB_REPO="TU_USUARIO/ClipFlow"
+GITHUB_REPO="Alexgmatosc/ClipFlow"
 BUNDLE_ID="com.clipflow.app"
 APP_NAME="ClipFlow.app"
 INSTALL_DIR="/Applications"
