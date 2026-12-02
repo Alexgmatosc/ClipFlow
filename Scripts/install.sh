@@ -38,7 +38,7 @@ echo "==> Restableciendo permiso de Accesibilidad previo (para actualizaciones l
 tccutil reset Accessibility "${BUNDLE_ID}" || true
 
 echo "==> Abriendo ClipFlow y Ajustes de Accesibilidad..."
-open -a ClipFlow
+open "${INSTALL_DIR}/${APP_NAME}"
 open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
 
 echo ""

@@ -45,6 +45,7 @@ final class AppCoordinator {
     private let userDefaults: UserDefaults
     private let logger = Logger(subsystem: AppConstants.bundleID, category: "AppCoordinator")
     private var isStarted = false
+    private var accessibilityObserver: NSObjectProtocol?
 
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
@@ -124,6 +125,7 @@ final class AppCoordinator {
         if !isRunningTests {
             pasteService.requestAccessibilityOnFirstLaunchIfNeeded()
             viewModel.refreshAccessibilityStatus()
+            observeAccessibilityChanges()
             monitor.start()
             hotkeyManager.register { [weak self] in
                 self?.togglePanel()
@@ -132,10 +134,28 @@ final class AppCoordinator {
     }
 
     func stop() {
+        if let accessibilityObserver {
+            DistributedNotificationCenter.default().removeObserver(accessibilityObserver)
+            self.accessibilityObserver = nil
+        }
         monitor.stop()
         hotkeyManager.unregister()
         panelController.hide()
         isStarted = false
+    }
+
+    private func observeAccessibilityChanges() {
+        guard accessibilityObserver == nil else { return }
+        accessibilityObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.accessibility.api"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(150))
+                self?.viewModel.refreshAccessibilityStatus()
+            }
+        }
     }
 
     func openPanel(mode: ViewMode? = nil) {

@@ -41,7 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/Alexgmatosc/ClipFlow/main/Scripts/i
 brew tap alexgmatosc/clipflow
 brew trust alexgmatosc/clipflow
 brew install --cask clipflow
-open -a ClipFlow && open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+open /Applications/ClipFlow.app && open "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
 ```
 
 > **Nota tras instalar:** Activa el interruptor junto a **ClipFlow** en *Ajustes del Sistema → Privacidad y seguridad → Accesibilidad* para habilitar el pegado automático con `⌘V`.
