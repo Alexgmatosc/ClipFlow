@@ -191,6 +191,11 @@ final class AppCoordinator {
             self.panelController.resize(for: newMode, animated: true)
         }
 
+        panelController.onVisibilityChanged = { [weak self] isVisible in
+            guard isVisible else { return }
+            self?.viewModel.refreshAccessibilityStatus()
+        }
+
         panelController.onKeyEvent = { [weak self] event in
             guard let self else { return false }
             return self.handleKeyEvent(event)
@@ -322,6 +327,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let coordinator = AppCoordinator()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
         coordinator.start()
     }
 

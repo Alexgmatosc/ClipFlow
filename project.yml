@@ -33,6 +33,8 @@ targets:
           - "**/*.md"
     info:
       path: ClipFlow/Info.plist
+      properties:
+        LSUIElement: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.clipflow.app

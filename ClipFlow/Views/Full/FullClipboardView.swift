@@ -99,6 +99,7 @@ struct FullClipboardView: View {
                                 .offset(y: 4)
                         }
                     }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help(tab.label)
