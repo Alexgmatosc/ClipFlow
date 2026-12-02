@@ -1,0 +1,2629 @@
+<!DOCTYPE html>
+<html lang="es" data-color-scheme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipFlow — 1:1 SwiftUI Design Spec & Interactive Prototype</title>
+  <style>
+    /* =========================================================================
+       MARK: - DesignTokens.swift (1:1 SwiftUI Mapping)
+       Every CSS custom property maps directly to a SwiftUI token in
+       DesignTokens.swift. Do NOT hardcode colors in SwiftUI Views.
+       ========================================================================= */
+    :root {
+      /* Typography */
+      --swiftui-font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", sans-serif; /* Font.system(...) */
+      --swiftui-font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;       /* Font.system(..., design: .monospaced) */
+
+      /* Materials (Light Mode) */
+      --swiftui-material-ultraThin: rgba(246, 246, 249, 0.74);   /* .ultraThinMaterial / NSVisualEffectView.Material.hudWindow */
+      --swiftui-material-regular: rgba(250, 250, 252, 0.88);     /* .regularMaterial */
+
+      /* Semantic Colors (Light Mode) */
+      --swiftui-color-primary: rgba(0, 0, 0, 0.88);              /* Color.primary */
+      --swiftui-color-secondary: rgba(0, 0, 0, 0.56);            /* Color.secondary */
+      --swiftui-color-tertiary: rgba(0, 0, 0, 0.34);             /* Color(nsColor: .tertiaryLabelColor) */
+      --swiftui-color-accent: #007AFF;                           /* Color.accentColor — #007AFF light, #0A84FF dark */
+      --swiftui-color-separator: rgba(0, 0, 0, 0.10);            /* Color(nsColor: .separatorColor) */
+      --swiftui-color-controlBg: rgba(255, 255, 255, 0.92);      /* Color(nsColor: .controlBackgroundColor) */
+      --swiftui-color-cardBg: rgba(255, 255, 255, 0.72);         /* Color(nsColor: .controlBackgroundColor).opacity(0.72) */
+      --swiftui-color-cardHover: rgba(0, 0, 0, 0.06);            /* Color.primary.opacity(0.06) */
+      --swiftui-color-selectedBg: rgba(0, 122, 255, 0.16);       /* Color.accentColor.opacity(0.16) */
+      --swiftui-color-warning: #FF9500;                          /* Color.orange */
+      --swiftui-color-destructive: #FF3B30;                      /* Color.red */
+      --swiftui-color-success: #34C759;                          /* Color.green */
+      --swiftui-color-hairline: rgba(255, 255, 255, 0.65);       /* .overlay(RoundedRectangle(...).strokeBorder(.white.opacity(0.65), lineWidth: 0.5)) */
+      --swiftui-color-outerBorder: rgba(0, 0, 0, 0.11);          /* .overlay(RoundedRectangle(...).strokeBorder(.primary.opacity(0.11), lineWidth: 0.5)) */
+      --swiftui-color-codeBg: rgba(0, 0, 0, 0.055);              /* Color.primary.opacity(0.055) */
+      --swiftui-shadow-panel: 0 24px 60px rgba(0, 0, 0, 0.18), 0 4px 16px rgba(0, 0, 0, 0.08); /* NSPanel.hasShadow = true */
+      --swiftui-shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
+
+      /* Continuous Corner Radii */
+      --swiftui-radius-panel: 14px;                              /* RoundedRectangle(cornerRadius: 14, style: .continuous) */
+      --swiftui-radius-card: 10px;                               /* RoundedRectangle(cornerRadius: 10, style: .continuous) */
+      --swiftui-radius-control: 7px;                             /* RoundedRectangle(cornerRadius: 7, style: .continuous) */
+      --swiftui-radius-badge: 5px;                               /* RoundedRectangle(cornerRadius: 5, style: .continuous) */
+
+      /* Dimensions */
+      --swiftui-full-width: 360px;                               /* .frame(width: 360, height: 480) */
+      --swiftui-full-height: 480px;
+      --swiftui-compact-width: 580px;                            /* .frame(width: 580) */
+      --swiftui-pill-width: 36px;                                /* Capsule().frame(width: 36, height: 4) */
+      --swiftui-pill-height: 4px;
+    }
+
+    [data-color-scheme="dark"] {
+      /* Materials (Dark Mode) */
+      --swiftui-material-ultraThin: rgba(30, 30, 34, 0.76);      /* .ultraThinMaterial / NSVisualEffectView.Material.hudWindow */
+      --swiftui-material-regular: rgba(40, 40, 46, 0.90);        /* .regularMaterial */
+
+      /* Semantic Colors (Dark Mode) */
+      --swiftui-color-primary: rgba(255, 255, 255, 0.92);        /* Color.primary */
+      --swiftui-color-secondary: rgba(255, 255, 255, 0.60);      /* Color.secondary */
+      --swiftui-color-tertiary: rgba(255, 255, 255, 0.36);       /* Color(nsColor: .tertiaryLabelColor) */
+      --swiftui-color-accent: #0A84FF;                           /* Color.accentColor — #007AFF light, #0A84FF dark */
+      --swiftui-color-separator: rgba(255, 255, 255, 0.12);      /* Color(nsColor: .separatorColor) */
+      --swiftui-color-controlBg: rgba(48, 48, 54, 0.92);         /* Color(nsColor: .controlBackgroundColor) */
+      --swiftui-color-cardBg: rgba(255, 255, 255, 0.075);        /* Color(nsColor: .controlBackgroundColor).opacity(0.72) */
+      --swiftui-color-cardHover: rgba(255, 255, 255, 0.11);      /* Color.primary.opacity(0.06) */
+      --swiftui-color-selectedBg: rgba(10, 132, 255, 0.22);      /* Color.accentColor.opacity(0.16) */
+      --swiftui-color-warning: #FF9F0A;                          /* Color.orange */
+      --swiftui-color-destructive: #FF453A;                      /* Color.red */
+      --swiftui-color-success: #30D158;                          /* Color.green */
+      --swiftui-color-hairline: rgba(255, 255, 255, 0.16);       /* .overlay(RoundedRectangle(...).strokeBorder(.white.opacity(0.16), lineWidth: 0.5)) */
+      --swiftui-color-outerBorder: rgba(0, 0, 0, 0.45);
+      --swiftui-color-codeBg: rgba(0, 0, 0, 0.32);               /* Color.black.opacity(0.32) */
+      --swiftui-shadow-panel: 0 28px 72px rgba(0, 0, 0, 0.58), 0 6px 20px rgba(0, 0, 0, 0.36);
+      --swiftui-shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* =========================================================================
+       Base Reset & SwiftUI Layout Primitives
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--swiftui-font-system);
+      color: var(--swiftui-color-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* SwiftUI Layout Primitives */
+    .VStack {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .HStack {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .ZStack {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .Spacer {
+      flex: 1 1 auto;
+    }
+
+    .ScrollView {
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .ScrollView::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .ScrollView::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .ScrollView::-webkit-scrollbar-thumb {
+      background: var(--swiftui-color-tertiary);
+      border-radius: 999px;
+    }
+
+    .LazyVStack {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .LazyVGrid {
+      display: grid;
+    }
+
+    .Divider {
+      height: 1px;
+      width: 100%;
+      background: var(--swiftui-color-separator);
+      flex-shrink: 0;
+    }
+
+    /* SF Symbol Icon Base */
+    .sf-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sf-symbol svg {
+      display: block;
+    }
+
+    /* =========================================================================
+       DEMO HARNESS ONLY — DO NOT IMPLEMENT IN SWIFTUI
+       Wallpaper backdrop, control bar, and SwiftUI live inspector styles.
+       ========================================================================= */
+    .demo-backdrop {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      gap: 20px;
+      transition: background 0.4s ease;
+    }
+
+    [data-color-scheme="light"] .demo-backdrop {
+      background:
+        radial-gradient(circle at 16% 18%, rgba(255, 165, 120, 0.85) 0%, transparent 44%),
+        radial-gradient(circle at 84% 20%, rgba(105, 188, 255, 0.90) 0%, transparent 48%),
+        radial-gradient(circle at 52% 86%, rgba(174, 140, 255, 0.78) 0%, transparent 50%),
+        radial-gradient(circle at 12% 80%, rgba(96, 212, 198, 0.74) 0%, transparent 44%),
+        linear-gradient(135deg, #d7e6fa 0%, #f1e4f7 50%, #dcebfb 100%);
+    }
+
+    [data-color-scheme="dark"] .demo-backdrop {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(16, 76, 152, 0.85) 0%, transparent 46%),
+        radial-gradient(circle at 82% 24%, rgba(92, 32, 148, 0.76) 0%, transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(14, 114, 118, 0.65) 0%, transparent 50%),
+        radial-gradient(circle at 15% 82%, rgba(26, 38, 86, 0.92) 0%, transparent 44%),
+        linear-gradient(145deg, #070b14 0%, #101727 55%, #0a101d 100%);
+    }
+
+    .demo-control-bar {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--swiftui-material-regular);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid var(--swiftui-color-outerBorder);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12), inset 0 0.5px 0 var(--swiftui-color-hairline);
+      z-index: 40;
+    }
+
+    .demo-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .demo-brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--swiftui-color-accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 122, 255, 0.35);
+    }
+
+    .demo-brand-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .demo-brand-sub {
+      font-size: 10px;
+      color: var(--swiftui-color-secondary);
+      margin-top: 1px;
+    }
+
+    .demo-segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--swiftui-color-cardHover);
+      border: 0.5px solid var(--swiftui-color-separator);
+    }
+
+    .demo-seg-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--swiftui-color-secondary);
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .demo-seg-btn.active {
+      background: var(--swiftui-color-controlBg);
+      color: var(--swiftui-color-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .demo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .demo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--swiftui-color-cardHover);
+      border: 0.5px solid var(--swiftui-color-separator);
+      color: var(--swiftui-color-primary);
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .demo-btn:hover {
+      background: var(--swiftui-color-selectedBg);
+    }
+
+    .demo-btn:active {
+      transform: scale(0.97);
+    }
+
+    .demo-btn-primary {
+      background: var(--swiftui-color-accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .demo-btn-primary:hover {
+      background: var(--swiftui-color-accent);
+      filter: brightness(1.08);
+    }
+
+    .demo-btn.is-toggled {
+      background: var(--swiftui-color-accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .demo-btn.is-warning {
+      background: rgba(255, 149, 0, 0.16);
+      color: var(--swiftui-color-warning);
+      border-color: rgba(255, 149, 0, 0.35);
+    }
+
+    .demo-stage {
+      flex: 1 1 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    .demo-footer-hint {
+      font-size: 11px;
+      color: var(--swiftui-color-secondary);
+      text-align: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--swiftui-material-ultraThin);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 0.5px solid var(--swiftui-color-separator);
+    }
+
+    .demo-kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      margin: 0 1px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--swiftui-color-cardHover);
+      border: 0.5px solid var(--swiftui-color-separator);
+      color: var(--swiftui-color-primary);
+    }
+
+    /* SwiftUI Live Inspector Overlay (Demo Harness Only) */
+    .inspector-highlight-box {
+      position: fixed;
+      pointer-events: none;
+      z-index: 90;
+      border: 1.5px solid var(--swiftui-color-accent);
+      background: rgba(0, 122, 255, 0.08);
+      border-radius: 6px;
+      transition: all 0.08s ease-out;
+    }
+
+    .inspector-hud {
+      position: fixed;
+      pointer-events: none;
+      z-index: 95;
+      max-width: 340px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(22, 22, 26, 0.94);
+      color: #f5f5f7;
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      font-family: var(--swiftui-font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .inspector-hud-row {
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .inspector-hud-key {
+      color: #8e8e93;
+      flex-shrink: 0;
+    }
+
+    .inspector-hud-val {
+      color: #64d2ff;
+      word-break: break-word;
+    }
+
+    .inspector-hud-val.symbol {
+      color: #ffd60a;
+    }
+
+    .inspector-hud-val.mods {
+      color: #a7f3d0;
+    }
+
+    /* =========================================================================
+       MARK: - Views/PanelRootView.swift
+       All styles below belong to the native macOS SwiftUI implementation.
+       ========================================================================= */
+    .PanelRootView {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    /* Shared Floating Panel Surface (.ultraThinMaterial + hairline border) */
+    .FullClipboardView,
+    .CompactClipboardView {
+      position: relative;
+      background: var(--swiftui-material-ultraThin);
+      backdrop-filter: blur(30px) saturate(185%);
+      -webkit-backdrop-filter: blur(30px) saturate(185%);
+      border-radius: var(--swiftui-radius-panel);
+      border: 0.5px solid var(--swiftui-color-outerBorder);
+      box-shadow: var(--swiftui-shadow-panel), inset 0 0.5px 0 var(--swiftui-color-hairline);
+      overflow: hidden;
+      animation: swiftuiSpringIn 0.2s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    @keyframes swiftuiSpringIn {
+      from { opacity: 0; transform: scale(0.975) translateY(4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =========================================================================
+       MARK: - Views/Components/AccessibilityBannerView.swift
+       ========================================================================= */
+    .AccessibilityBannerView {
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(255, 149, 0, 0.14);
+      border-bottom: 0.5px solid rgba(255, 149, 0, 0.30);
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .AccessibilityBannerView .banner-icon {
+      color: var(--swiftui-color-warning);
+    }
+
+    .AccessibilityBannerView .banner-text {
+      flex: 1 1 auto;
+      color: var(--swiftui-color-primary);
+    }
+
+    .AccessibilityBannerView .banner-cta {
+      padding: 4px 8px;
+      border-radius: var(--swiftui-radius-badge);
+      background: var(--swiftui-color-warning);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: filter 0.14s ease, transform 0.1s ease;
+    }
+
+    .AccessibilityBannerView .banner-cta:hover {
+      filter: brightness(1.06);
+    }
+
+    .AccessibilityBannerView .banner-cta:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       MARK: - Views/Full/FullClipboardView.swift
+       ========================================================================= */
+    .FullClipboardView {
+      width: min(var(--swiftui-full-width), 100%);
+      height: var(--swiftui-full-height);
+    }
+
+    .FullClipboardView .panel-top-chrome {
+      position: relative;
+      height: 26px;
+      padding: 0 10px;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .DragHandlePill {
+      width: var(--swiftui-pill-width);
+      height: var(--swiftui-pill-height);
+      border-radius: 999px;
+      background: var(--swiftui-color-tertiary);
+    }
+
+    .FullClipboardView .mode-toggle-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      color: var(--swiftui-color-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .FullClipboardView .mode-toggle-btn:hover {
+      background: var(--swiftui-color-cardHover);
+      color: var(--swiftui-color-primary);
+    }
+
+    /* FullTabBar (5 SF Symbol Tabs) */
+    .FullTabBar {
+      justify-content: space-around;
+      padding: 2px 10px 6px 10px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .FullTabBar .tab-button {
+      position: relative;
+      flex: 1 1 0;
+      height: 30px;
+      border-radius: var(--swiftui-radius-control);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--swiftui-color-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .FullTabBar .tab-button:hover {
+      background: var(--swiftui-color-cardHover);
+      color: var(--swiftui-color-primary);
+    }
+
+    .FullTabBar .tab-button.is-active {
+      color: var(--swiftui-color-accent);
+      background: var(--swiftui-color-selectedBg);
+    }
+
+    .FullTabBar .tab-button.is-active::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--swiftui-color-accent);
+    }
+
+    /* SectionHeaderView */
+    .SectionHeaderView {
+      padding: 10px 14px 6px 14px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .SectionHeaderView .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--swiftui-color-primary);
+    }
+
+    .SectionHeaderView .clear-all-btn {
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--swiftui-color-secondary);
+      background: var(--swiftui-color-cardHover);
+      border: 0.5px solid var(--swiftui-color-separator);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .SectionHeaderView .clear-all-btn:hover {
+      background: rgba(255, 59, 48, 0.12);
+      color: var(--swiftui-color-destructive);
+      border-color: rgba(255, 59, 48, 0.25);
+    }
+
+    /* SearchFieldView (Shared by Full and Compact) */
+    .SearchFieldView {
+      position: relative;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .FullClipboardView .SearchFieldView {
+      margin: 2px 12px 8px 12px;
+      padding: 5px 8px;
+      border-radius: var(--swiftui-radius-control);
+      background: var(--swiftui-color-cardHover);
+      border: 0.5px solid var(--swiftui-color-separator);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .FullClipboardView .SearchFieldView:focus-within {
+      border-color: var(--swiftui-color-accent);
+      box-shadow: 0 0 0 2.5px var(--swiftui-color-selectedBg);
+    }
+
+    .SearchFieldView .search-icon {
+      color: var(--swiftui-color-secondary);
+    }
+
+    .SearchFieldView .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 12px;
+      color: var(--swiftui-color-primary);
+    }
+
+    .SearchFieldView .search-input::placeholder {
+      color: var(--swiftui-color-tertiary);
+    }
+
+    .SearchFieldView .search-clear-btn {
+      color: var(--swiftui-color-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.14s ease;
+    }
+
+    .SearchFieldView .search-clear-btn:hover {
+      color: var(--swiftui-color-secondary);
+    }
+
+    /* Full List Container */
+    .FullClipboardView .full-scroll-content {
+      padding: 2px 12px 12px 12px;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       MARK: - Views/Full/ClipboardCardView.swift
+       ========================================================================= */
+    .ClipboardCardView {
+      position: relative;
+      padding: 10px 11px 9px 11px;
+      gap: 7px;
+      border-radius: var(--swiftui-radius-card);
+      background: var(--swiftui-color-cardBg);
+      border: 0.5px solid var(--swiftui-color-separator);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .ClipboardCardView:hover {
+      background: var(--swiftui-color-controlBg);
+    }
+
+    .ClipboardCardView.is-selected {
+      background: var(--swiftui-color-selectedBg);
+      border-color: var(--swiftui-color-accent);
+      box-shadow: 0 0 0 1px var(--swiftui-color-accent);
+    }
+
+    .ClipboardCardView .card-top-row {
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .ClipboardCardView .card-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .ClipboardCardView .card-text {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--swiftui-color-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .ClipboardCardView .card-code {
+      margin: 0;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--swiftui-color-codeBg);
+      font-family: var(--swiftui-font-mono);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--swiftui-color-primary);
+      white-space: pre-wrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-all;
+    }
+
+    .ClipboardCardView .card-url-row {
+      gap: 6px;
+      align-items: center;
+    }
+
+    .ClipboardCardView .card-url-text {
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--swiftui-color-accent);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-all;
+    }
+
+    .ClipboardCardView .card-image-wrap {
+      position: relative;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 0.5px solid var(--swiftui-color-separator);
+      background: var(--swiftui-color-codeBg);
+    }
+
+    .ClipboardCardView .card-image-thumb {
+      display: block;
+      width: 100%;
+      height: 86px;
+      object-fit: cover;
+    }
+
+    .ClipboardCardView .card-dimensions-badge {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      padding: 2px 6px;
+      border-radius: var(--swiftui-radius-badge);
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .ClipboardCardView .card-image-caption {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--swiftui-color-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ClipboardCardView .card-menu-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      color: var(--swiftui-color-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .ClipboardCardView .card-menu-btn:hover {
+      background: var(--swiftui-color-cardHover);
+      color: var(--swiftui-color-primary);
+    }
+
+    .ClipboardCardView .card-footer {
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--swiftui-color-secondary);
+    }
+
+    .ClipboardCardView .card-meta {
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .ClipboardCardView .card-app-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .ClipboardCardView .card-pin-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--swiftui-color-tertiary);
+      transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+
+    .ClipboardCardView .card-pin-btn:hover {
+      background: var(--swiftui-color-cardHover);
+      color: var(--swiftui-color-primary);
+    }
+
+    .ClipboardCardView .card-pin-btn.is-pinned {
+      color: var(--swiftui-color-accent);
+      background: var(--swiftui-color-selectedBg);
+    }
+
+    /* Native macOS Context Popover Menu */
+    .ContextMenuPopover {
+      position: absolute;
+      top: 30px;
+      right: 10px;
+      z-index: 30;
+      width: 184px;
+      padding: 4px;
+      border-radius: 9px;
+      background: var(--swiftui-material-regular);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid var(--swiftui-color-outerBorder);
+      box-shadow: var(--swiftui-shadow-popover), inset 0 0.5px 0 var(--swiftui-color-hairline);
+      gap: 1px;
+    }
+
+    .ContextMenuPopover .menu-item {
+      width: 100%;
+      padding: 5.5px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      text-align: left;
+      gap: 8px;
+      color: var(--swiftui-color-primary);
+      transition: background 0.1s ease, color 0.1s ease;
+    }
+
+    .ContextMenuPopover .menu-item:hover {
+      background: var(--swiftui-color-accent);
+      color: #fff;
+    }
+
+    .ContextMenuPopover .menu-item.is-destructive {
+      color: var(--swiftui-color-destructive);
+    }
+
+    .ContextMenuPopover .menu-item.is-destructive:hover {
+      background: var(--swiftui-color-destructive);
+      color: #fff;
+    }
+
+    .ContextMenuPopover .menu-divider {
+      margin: 3px 6px;
+      width: auto;
+    }
+
+    /* =========================================================================
+       MARK: - Views/Full/EmojiPickerView.swift & SymbolPickerView.swift
+       ========================================================================= */
+    .EmojiPickerView {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .SymbolPickerView {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .picker-cell {
+      height: 38px;
+      border-radius: var(--swiftui-radius-control);
+      background: var(--swiftui-color-cardBg);
+      border: 0.5px solid var(--swiftui-color-separator);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, transform 0.1s ease, border-color 0.12s ease;
+    }
+
+    .EmojiPickerView .picker-cell {
+      font-size: 19px;
+    }
+
+    .SymbolPickerView .picker-cell {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .picker-cell:hover {
+      background: var(--swiftui-color-selectedBg);
+      border-color: var(--swiftui-color-accent);
+      transform: scale(1.04);
+    }
+
+    .picker-cell.is-selected {
+      background: var(--swiftui-color-selectedBg);
+      border-color: var(--swiftui-color-accent);
+      box-shadow: 0 0 0 1px var(--swiftui-color-accent);
+    }
+
+    /* =========================================================================
+       MARK: - Views/Components/EmptyStateView.swift (ContentUnavailableView)
+       ========================================================================= */
+    .EmptyStateView {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 48px 24px;
+      gap: 6px;
+      color: var(--swiftui-color-secondary);
+    }
+
+    .EmptyStateView .empty-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--swiftui-color-primary);
+      margin-top: 4px;
+    }
+
+    .EmptyStateView .empty-subtitle {
+      font-size: 11.5px;
+      color: var(--swiftui-color-secondary);
+    }
+
+    /* =========================================================================
+       MARK: - Views/Compact/CompactClipboardView.swift
+       ========================================================================= */
+    .CompactClipboardView {
+      width: min(var(--swiftui-compact-width), 100%);
+    }
+
+    .CompactClipboardView .compact-header {
+      padding: 10px 12px;
+      gap: 8px;
+    }
+
+    .CompactClipboardView .SearchFieldView {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .CompactClipboardView .SearchFieldView .search-input {
+      font-size: 13.5px;
+    }
+
+    .keycap-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: var(--swiftui-radius-badge);
+      background: var(--swiftui-color-cardHover);
+      border: 0.5px solid var(--swiftui-color-separator);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--swiftui-color-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .CompactClipboardView .expand-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      color: var(--swiftui-color-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .CompactClipboardView .expand-btn:hover {
+      background: var(--swiftui-color-cardHover);
+      color: var(--swiftui-color-primary);
+    }
+
+    .CompactClipboardView .compact-list {
+      padding: 6px;
+      gap: 2px;
+    }
+
+    /* =========================================================================
+       MARK: - Views/Compact/CompactRowView.swift
+       ========================================================================= */
+    .CompactRowView {
+      padding: 7px 9px;
+      gap: 9px;
+      border-radius: var(--swiftui-radius-control);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .CompactRowView:hover {
+      background: var(--swiftui-color-cardHover);
+    }
+
+    .CompactRowView.is-selected {
+      background: var(--swiftui-color-selectedBg);
+    }
+
+    .CompactRowView .row-type-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--swiftui-color-cardHover);
+      color: var(--swiftui-color-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .CompactRowView.is-selected .row-type-icon {
+      background: var(--swiftui-color-accent);
+      color: #fff;
+    }
+
+    .CompactRowView .row-mini-thumb {
+      width: 28px;
+      height: 20px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 0.5px solid var(--swiftui-color-separator);
+      flex-shrink: 0;
+    }
+
+    .CompactRowView .row-content {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--swiftui-color-primary);
+    }
+
+    .CompactRowView .row-content.is-code {
+      font-family: var(--swiftui-font-mono);
+      font-size: 11.5px;
+    }
+
+    .CompactRowView .row-content.is-url {
+      color: var(--swiftui-color-accent);
+    }
+
+    .CompactRowView .row-app {
+      font-size: 10.5px;
+      color: var(--swiftui-color-tertiary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .CompactRowView .row-pin-indicator {
+      color: var(--swiftui-color-accent);
+      flex-shrink: 0;
+    }
+
+    .CompactRowView .row-hover-actions {
+      display: none;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .CompactRowView:hover .row-hover-actions {
+      display: flex;
+    }
+
+    .CompactRowView:hover .row-app {
+      display: none;
+    }
+
+    .CompactRowView .row-action-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      color: var(--swiftui-color-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .CompactRowView .row-action-btn:hover {
+      background: var(--swiftui-color-cardHover);
+      color: var(--swiftui-color-primary);
+    }
+
+    .CompactRowView .row-action-btn.is-destructive:hover {
+      color: var(--swiftui-color-destructive);
+    }
+
+    .CompactRowView .row-action-btn.is-pinned {
+      color: var(--swiftui-color-accent);
+    }
+
+    .CompactClipboardView .compact-footer {
+      padding: 6px 12px;
+      gap: 14px;
+      font-size: 10.5px;
+      color: var(--swiftui-color-secondary);
+      flex-wrap: wrap;
+    }
+
+    .CompactClipboardView .footer-hint {
+      gap: 4px;
+    }
+
+    /* =========================================================================
+       macOS HUD Toast Notification
+       ========================================================================= */
+    .ToastHUDView {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 8px 14px;
+      gap: 8px;
+      border-radius: 999px;
+      background: var(--swiftui-material-regular);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 0.5px solid var(--swiftui-color-outerBorder);
+      box-shadow: var(--swiftui-shadow-popover), inset 0 0.5px 0 var(--swiftui-color-hairline);
+      font-size: 12px;
+      font-weight: 500;
+      animation: toastSlideUp 0.18s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 10px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .ToastHUDView .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--swiftui-color-success);
+      flex-shrink: 0;
+    }
+
+    .ToastHUDView.is-warning .toast-dot {
+      background: var(--swiftui-color-warning);
+    }
+
+    @media (max-width: 600px) {
+      .demo-control-bar {
+        justify-content: center;
+      }
+      .CompactClipboardView .row-app {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       DEMO HARNESS ONLY — DO NOT IMPLEMENT IN SWIFTUI
+       Wallpaper container, control switcher, and SwiftUI live inspector.
+       ========================================================================= -->
+  <div class="demo-backdrop">
+    <header class="demo-control-bar" aria-label="Demo Control Bar">
+      <div class="demo-brand">
+        <div class="demo-brand-icon" id="demoBrandIcon"></div>
+        <div>
+          <div class="demo-brand-title">ClipFlow · SwiftUI Design Spec</div>
+          <div class="demo-brand-sub">macOS Sonoma / Sequoia HIG · 1:1 Mapping</div>
+        </div>
+      </div>
+
+      <div class="demo-segmented" role="tablist" aria-label="ViewMode Switcher">
+        <button id="demoBtnFull" class="demo-seg-btn active" onclick="appController.setViewMode('full')">
+          Vista Completa (.full)
+        </button>
+        <button id="demoBtnCompact" class="demo-seg-btn" onclick="appController.setViewMode('compact')">
+          Vista Compacta (.compact)
+        </button>
+      </div>
+
+      <div class="demo-actions">
+        <div class="demo-segmented" aria-label="preferredColorScheme">
+          <button id="demoBtnLight" class="demo-seg-btn active" onclick="appController.setColorScheme('light')">Claro</button>
+          <button id="demoBtnDark" class="demo-seg-btn" onclick="appController.setColorScheme('dark')">Oscuro</button>
+        </div>
+
+        <button id="demoBtnAccessibility" class="demo-btn" onclick="appController.toggleAccessibility()" title="Simula hasAccessibilityPermission">
+          Permiso Accesibilidad: ON
+        </button>
+
+        <button class="demo-btn demo-btn-primary" onclick="appController.handleSimulateCopy()">
+          + Simular copia
+        </button>
+
+        <button id="demoBtnInspector" class="demo-btn" onclick="appController.toggleInspector()" title="Inspeccionar vistas, SF Symbols y modificadores SwiftUI">
+          Inspector SwiftUI
+        </button>
+      </div>
+    </header>
+
+    <main class="demo-stage">
+      <!-- =====================================================================
+           START SWIFTUI IMPLEMENTATION SPEC — Views/PanelRootView.swift
+           Everything inside .PanelRootView maps 1:1 to native SwiftUI Views.
+           ===================================================================== -->
+      <div
+        id="panelRootView"
+        class="PanelRootView"
+        data-swift-view="PanelRootView"
+        data-swift-modifiers=".environment(viewModel)"
+      >
+        <!-- ===================================================================
+             Views/Full/FullClipboardView.swift (.full)
+             =================================================================== -->
+        <section
+          id="fullClipboardView"
+          class="FullClipboardView VStack"
+          data-swift-view="FullClipboardView"
+          data-swift-modifiers=".frame(width: 360, height: 480) .background(.ultraThinMaterial) .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)) .overlay(strokeBorder(0.5))"
+        >
+          <!-- AccessibilityBannerView (shown only when hasAccessibilityPermission == false) -->
+          <div
+            id="fullAccessibilityBanner"
+            class="AccessibilityBannerView HStack hidden"
+            data-swift-view="AccessibilityBannerView"
+            data-swift-modifiers=".padding(.horizontal, 12) .padding(.vertical, 8) .background(.orange.opacity(0.14))"
+          ></div>
+
+          <!-- Top Drag Handle & ViewMode Switch -->
+          <div
+            class="panel-top-chrome HStack"
+            data-swift-view="HStack"
+            data-swift-modifiers=".frame(height: 26) .padding(.horizontal, 10)"
+          >
+            <div
+              class="DragHandlePill"
+              data-swift-view="DragHandlePill"
+              data-swift-modifiers="Capsule().fill(.tertiary).frame(width: 36, height: 4)"
+            ></div>
+            <button
+              id="fullToCompactBtn"
+              class="mode-toggle-btn"
+              title="Cambiar a Vista Compacta (Tab)"
+              onclick="appController.handleToggleViewMode()"
+              data-swift-view="Button"
+              data-swift-modifiers=".buttonStyle(.plain) .help('Vista Compacta')"
+            ></button>
+          </div>
+
+          <!-- FullTabBar (FullViewTab: .history, .pinned, .images, .emojis, .symbols) -->
+          <nav
+            id="fullTabBar"
+            class="FullTabBar HStack"
+            aria-label="FullViewTab"
+            data-swift-view="FullTabBar"
+            data-swift-modifiers="HStack(spacing: 2) .padding(.horizontal, 10)"
+          ></nav>
+
+          <div class="Divider" data-swift-view="Divider" data-swift-modifiers="Divider()"></div>
+
+          <!-- SectionHeaderView -->
+          <div
+            id="sectionHeaderView"
+            class="SectionHeaderView HStack"
+            data-swift-view="SectionHeaderView"
+            data-swift-modifiers=".padding(.horizontal, 14) .padding(.top, 10)"
+          >
+            <span id="sectionHeaderTitle" class="section-title" data-swift-view="Text" data-swift-modifiers=".font(.system(size: 14, weight: .semibold))">Portapapeles</span>
+            <div class="Spacer" data-swift-view="Spacer"></div>
+            <button
+              id="clearAllButton"
+              class="clear-all-btn"
+              onclick="appController.handleClearUnpinned()"
+              data-swift-view="Button"
+              data-swift-modifiers=".buttonStyle(.plain) .clipShape(Capsule())"
+            >Borrar todo</button>
+          </div>
+
+          <!-- SearchFieldView (Full Mode) -->
+          <div
+            id="fullSearchField"
+            class="SearchFieldView HStack"
+            data-swift-view="SearchFieldView"
+            data-swift-modifiers=".padding(.horizontal, 8) .padding(.vertical, 5) .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))"
+          >
+            <span id="fullSearchIcon" class="search-icon"></span>
+            <input
+              id="fullSearchInput"
+              class="search-input"
+              type="text"
+              placeholder="Buscar en el portapapeles..."
+              oninput="appController.handleSearchInput(this.value)"
+              data-swift-view="TextField"
+              data-swift-modifiers=".textFieldStyle(.plain) .font(.system(size: 12))"
+            />
+            <button
+              id="fullSearchClear"
+              class="search-clear-btn hidden"
+              title="Limpiar búsqueda"
+              onclick="appController.handleClearSearch()"
+              data-swift-view="Button"
+              data-swift-modifiers=".buttonStyle(.plain)"
+            ></button>
+          </div>
+
+          <!-- ScrollView + LazyVStack / LazyVGrid Content -->
+          <div
+            id="fullScrollView"
+            class="ScrollView"
+            data-swift-view="ScrollView"
+            data-swift-modifiers=".scrollIndicators(.automatic)"
+          >
+            <div
+              id="fullListHost"
+              class="full-scroll-content LazyVStack"
+              data-swift-view="LazyVStack"
+              data-swift-modifiers="LazyVStack(spacing: 8) .padding(.horizontal, 12) .padding(.bottom, 12)"
+            ></div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             Views/Compact/CompactClipboardView.swift (.compact)
+             =================================================================== -->
+        <section
+          id="compactClipboardView"
+          class="CompactClipboardView VStack hidden"
+          data-swift-view="CompactClipboardView"
+          data-swift-modifiers=".frame(width: 580) .background(.ultraThinMaterial) .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)) .overlay(strokeBorder(0.5))"
+        >
+          <!-- AccessibilityBannerView -->
+          <div
+            id="compactAccessibilityBanner"
+            class="AccessibilityBannerView HStack hidden"
+            data-swift-view="AccessibilityBannerView"
+            data-swift-modifiers=".padding(.horizontal, 12) .padding(.vertical, 8) .background(.orange.opacity(0.14))"
+          ></div>
+
+          <!-- Top Search Bar HStack -->
+          <div
+            class="compact-header HStack"
+            data-swift-view="HStack"
+            data-swift-modifiers=".padding(.horizontal, 12) .padding(.vertical, 10)"
+          >
+            <div
+              class="SearchFieldView HStack"
+              data-swift-view="SearchFieldView"
+              data-swift-modifiers="HStack(spacing: 7)"
+            >
+              <span id="compactSearchIcon" class="search-icon"></span>
+              <input
+                id="compactSearchInput"
+                class="search-input"
+                type="text"
+                placeholder="Buscar y pegar al instante..."
+                oninput="appController.handleSearchInput(this.value)"
+                data-swift-view="TextField"
+                data-swift-modifiers=".textFieldStyle(.plain) .font(.system(size: 13.5)) .focused($isSearchFocused)"
+              />
+              <button
+                id="compactSearchClear"
+                class="search-clear-btn hidden"
+                title="Limpiar búsqueda"
+                onclick="appController.handleClearSearch()"
+                data-swift-view="Button"
+                data-swift-modifiers=".buttonStyle(.plain)"
+              ></button>
+            </div>
+
+            <span
+              class="keycap-badge"
+              data-swift-view="Text"
+              data-swift-modifiers=".font(.system(size: 10.5, weight: .semibold)) .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 5, style: .continuous))"
+            >⌘⇧V</span>
+
+            <button
+              id="compactToFullBtn"
+              class="expand-btn"
+              title="Expandir a Vista Completa (Tab)"
+              onclick="appController.handleToggleViewMode()"
+              data-swift-view="Button"
+              data-swift-modifiers=".buttonStyle(.plain) .help('Vista Completa')"
+            ></button>
+          </div>
+
+          <div class="Divider" data-swift-view="Divider" data-swift-modifiers="Divider()"></div>
+
+          <!-- Ultra-dense LazyVStack (max 6 rows) -->
+          <div
+            id="compactListHost"
+            class="compact-list LazyVStack"
+            data-swift-view="LazyVStack"
+            data-swift-modifiers="LazyVStack(spacing: 2) .padding(6)"
+          ></div>
+
+          <div class="Divider" data-swift-view="Divider" data-swift-modifiers="Divider()"></div>
+
+          <!-- Compact Footer Hints -->
+          <div
+            id="compactFooter"
+            class="compact-footer HStack"
+            data-swift-view="HStack"
+            data-swift-modifiers=".padding(.horizontal, 12) .padding(.vertical, 6) .font(.system(size: 10.5)) .foregroundStyle(.secondary)"
+          ></div>
+        </section>
+      </div>
+      <!-- END SWIFTUI IMPLEMENTATION SPEC -->
+    </main>
+
+    <!-- DEMO HARNESS ONLY — DO NOT IMPLEMENT IN SWIFTUI -->
+    <footer class="demo-footer-hint">
+      Atajos activos: <span class="demo-kbd">↑</span> <span class="demo-kbd">↓</span> navegar ·
+      <span class="demo-kbd">Enter</span> pegar ·
+      <span class="demo-kbd">⌥ Enter</span> texto plano ·
+      <span class="demo-kbd">⌘1–6</span> rápido (compacta) ·
+      <span class="demo-kbd">⌘⌫</span> eliminar ·
+      <span class="demo-kbd">Tab</span> cambiar vista ·
+      <span class="demo-kbd">Esc</span> cerrar/limpiar
+    </footer>
+  </div>
+
+  <!-- macOS HUD Toast Confirmation -->
+  <div
+    id="toastHUD"
+    class="ToastHUDView HStack hidden"
+    role="status"
+    aria-live="polite"
+    data-swift-view="ToastHUDView"
+    data-swift-modifiers=".background(.regularMaterial, in: Capsule())"
+  >
+    <span class="toast-dot"></span>
+    <span id="toastHUDText">Pegado en Xcode</span>
+  </div>
+
+  <!-- DEMO HARNESS ONLY — DO NOT IMPLEMENT IN SWIFTUI (SwiftUI Inspector Overlays) -->
+  <div id="inspectorHighlight" class="inspector-highlight-box hidden"></div>
+  <div id="inspectorHUD" class="inspector-hud hidden"></div>
+
+  <script>
+    // =========================================================================
+    // MARK: - SF Symbols Inline SVG Registry (1:1 Apple SF Symbol Names)
+    // In SwiftUI: replace with Image(systemName: "<data-sf-symbol>")
+    // =========================================================================
+    const SFSymbols = (() => {
+      const paths = {
+        'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'pin': '<path d="M15 4.5l4.5 4.5-4 4v3.5l-1.5 1.5-3.2-3.2L5.5 20l-1-1 5.2-5.3-3.2-3.2L8 9h3.5l3.5-4.5z"/>',
+        'pin.fill': '<path fill="currentColor" stroke="none" d="M15.3 3.4a1 1 0 0 1 1.4 0l3.9 3.9a1 1 0 0 1 0 1.4l-3.6 3.6v3.2a1 1 0 0 1-.29.7l-1.3 1.3a1 1 0 0 1-1.42 0l-2.6-2.6-5.1 5.1a.9.9 0 1 1-1.28-1.28l5.1-5.1-2.6-2.6a1 1 0 0 1 0-1.42l1.3-1.3a1 1 0 0 1 .7-.29h3.2l3.6-3.6z"/>',
+        'photo': '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.4"/><path d="M21 16l-5-5-4 4-2.5-2.5L4 18"/>',
+        'face.smiling': '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/>',
+        'command': '<path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>',
+        'magnifyingglass': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/>',
+        'ellipsis': '<circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+        'rectangle.compress.vertical': '<rect x="4" y="9" width="16" height="6" rx="2"/><path d="M12 3v3.5m0 0l-2-2m2 2l2-2M12 21v-3.5m0 0l-2 2m2-2l2 2"/>',
+        'rectangle.expand.vertical': '<rect x="4" y="8" width="16" height="8" rx="2"/><path d="M12 6V2.5m0 0l-2 2m2-2l2 2M12 18v3.5m0 0l-2-2m2 2l2-2"/>',
+        'doc.on.clipboard': '<rect x="8" y="6" width="11" height="14" rx="2"/><path d="M15 6V4.5A1.5 1.5 0 0 0 13.5 3h-5A1.5 1.5 0 0 0 7 4.5V16a2 2 0 0 0 2 2"/>',
+        'link': '<path d="M10 14a4.5 4.5 0 0 0 6.36 0l2.12-2.12a4.5 4.5 0 0 0-6.36-6.36L10.9 6.7"/><path d="M14 10a4.5 4.5 0 0 0-6.36 0L5.52 12.12a4.5 4.5 0 0 0 6.36 6.36l1.22-1.22"/>',
+        'chevron.left.forwardslash.chevron.right': '<path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13.5 5.5l-3 13"/>',
+        'text.alignleft': '<path d="M4 6h16M4 10.5h11M4 15h14M4 19.5h8"/>',
+        'trash': '<path d="M4 7h16"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/><path d="M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7"/><path d="M10 11v6M14 11v6"/>',
+        'exclamationmark.shield.fill': '<path fill="currentColor" stroke="none" d="M12 2.5L4.5 5.6v5.7c0 5 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.7 7.5-10.7V5.6L12 2.5zm0 5a1 1 0 0 1 1 1v4a1 1 0 1 1-2 0v-4a1 1 0 0 1 1-1zm0 8.5a1.15 1.15 0 1 1 0-2.3 1.15 1.15 0 0 1 0 2.3z"/>',
+        'xmark.circle.fill': '<circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M9 9l6 6M15 9l-6 6" stroke="#ffffff" stroke-width="2"/>',
+        'arrow.up.arrow.down': '<path d="M8 19V5m0 0L4.5 8.5M8 5l3.5 3.5"/><path d="M16 5v14m0 0l-3.5-3.5M16 19l3.5-3.5"/>',
+        'return': '<path d="M19 6v5a3 3 0 0 1-3 3H6"/><path d="M10 10l-4 4 4 4"/>'
+      };
+
+      return {
+        render(name, size = 14, strokeWidth = 1.85) {
+          const body = paths[name] || paths['doc.on.clipboard'];
+          return `<span class="sf-symbol" data-sf-symbol="${name}" data-swift-view="Image" data-swift-modifiers="Image(systemName: &quot;${name}&quot;).font(.system(size: ${size}))"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg></span>`;
+        }
+      };
+    })();
+
+    // =========================================================================
+    // Helper: Crisp Generated SVG Screenshot Thumbnail (Non-Base64 UTF-8 Data URL)
+    // =========================================================================
+    function createScreenshotSvgUrl(title, subtitle, accent = '#0A84FF', bg1 = '#111827', bg2 = '#1E293B') {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bg1}"/>
+              <stop offset="100%" stop-color="${bg2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="240" fill="url(#g)"/>
+          <circle cx="540" cy="40" r="110" fill="${accent}" opacity="0.22"/>
+          <circle cx="110" cy="210" r="90" fill="#A855F7" opacity="0.18"/>
+          <rect x="44" y="28" width="552" height="184" rx="14" fill="#1C1C1E" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+          <rect x="44" y="28" width="552" height="30" rx="14" fill="#2C2C2E"/>
+          <rect x="44" y="44" width="552" height="14" fill="#2C2C2E"/>
+          <circle cx="66" cy="43" r="5" fill="#FF5F56"/>
+          <circle cx="82" cy="43" r="5" fill="#FFBD2E"/>
+          <circle cx="98" cy="43" r="5" fill="#27C93F"/>
+          <text x="320" y="47" text-anchor="middle" fill="#A1A1AA" font-family="-apple-system, sans-serif" font-size="11" font-weight="600">${title}</text>
+          <rect x="68" y="76" width="150" height="114" rx="8" fill="rgba(255,255,255,0.06)"/>
+          <rect x="82" y="92" width="94" height="8" rx="4" fill="${accent}" opacity="0.9"/>
+          <rect x="82" y="110" width="118" height="7" rx="3.5" fill="rgba(255,255,255,0.22)"/>
+          <rect x="82" y="126" width="102" height="7" rx="3.5" fill="rgba(255,255,255,0.16)"/>
+          <rect x="82" y="142" width="80" height="7" rx="3.5" fill="rgba(255,255,255,0.16)"/>
+          <rect x="234" y="76" width="338" height="114" rx="8" fill="rgba(255,255,255,0.04)"/>
+          <text x="254" y="108" fill="#64D2FF" font-family="Menlo, monospace" font-size="12">struct FloatingPanel&lt;Content: View&gt; {</text>
+          <text x="270" y="130" fill="#F4F4F5" font-family="Menlo, monospace" font-size="12">let material = .ultraThinMaterial</text>
+          <text x="270" y="152" fill="#A7F3D0" font-family="Menlo, monospace" font-size="12">// ${subtitle}</text>
+          <text x="254" y="174" fill="#64D2FF" font-family="Menlo, monospace" font-size="12">}</text>
+        </svg>
+      `.trim();
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    // =========================================================================
+    // MARK: - Models/ViewMode.swift
+    // =========================================================================
+    const ViewMode = Object.freeze({
+      full: 'full',
+      compact: 'compact'
+    });
+
+    const FullViewTab = Object.freeze({
+      history: { id: 'history', label: 'Historial', sectionTitle: 'Portapapeles', sfSymbol: 'clock' },
+      pinned:  { id: 'pinned',  label: 'Fijados',   sectionTitle: 'Elementos fijados', sfSymbol: 'pin' },
+      images:  { id: 'images',  label: 'Imágenes',  sectionTitle: 'Imágenes', sfSymbol: 'photo' },
+      emojis:  { id: 'emojis',  label: 'Emojis',    sectionTitle: 'Emojis', sfSymbol: 'face.smiling' },
+      symbols: { id: 'symbols', label: 'Símbolos',  sectionTitle: 'Símbolos', sfSymbol: 'command' }
+    });
+
+    const FullViewTabList = [
+      FullViewTab.history,
+      FullViewTab.pinned,
+      FullViewTab.images,
+      FullViewTab.emojis,
+      FullViewTab.symbols
+    ];
+
+    // =========================================================================
+    // MARK: - Models/ClipboardItem.swift
+    // =========================================================================
+    class ClipboardItem {
+      constructor({
+        id,
+        contentHash,
+        type,
+        textContent,
+        imageDataUrl = null,
+        imageDimensions = null,
+        sourceAppName,
+        sourceAppBundleID,
+        isPinned = false,
+        createdAt = new Date(),
+        lastUsedAt = new Date()
+      }) {
+        this.id = id;
+        this.contentHash = contentHash;
+        this.type = type; // 'text' | 'url' | 'code' | 'image'
+        this.textContent = textContent;
+        this.imageDataUrl = imageDataUrl;
+        this.imageDimensions = imageDimensions;
+        this.sourceAppName = sourceAppName;
+        this.sourceAppBundleID = sourceAppBundleID;
+        this.isPinned = isPinned;
+        this.createdAt = createdAt;
+        this.lastUsedAt = lastUsedAt;
+      }
+
+      get sfSymbolForType() {
+        switch (this.type) {
+          case 'url': return 'link';
+          case 'code': return 'chevron.left.forwardslash.chevron.right';
+          case 'image': return 'photo';
+          default: return 'text.alignleft';
+        }
+      }
+
+      get relativeTimeLabel() {
+        const diffSec = Math.max(0, Math.floor((Date.now() - this.lastUsedAt.getTime()) / 1000));
+        if (diffSec < 45) return 'ahora mismo';
+        const mins = Math.floor(diffSec / 60);
+        if (mins < 60) return `hace ${mins} min`;
+        const hours = Math.floor(mins / 60);
+        if (hours < 24) return `hace ${hours} h`;
+        return `hace ${Math.floor(hours / 24)} d`;
+      }
+    }
+
+    // =========================================================================
+    // MARK: - Resources/emojis.json & symbols.json (Local Catalogs)
+    // =========================================================================
+    const LocalEmojis = [
+      { char: '🚀', keywords: 'cohete rocket deploy lanzamiento' },
+      { char: '🔥', keywords: 'fuego fire hot tendencia' },
+      { char: '✨', keywords: 'brillos sparkles magia nuevo' },
+      { char: '💻', keywords: 'mac laptop codigo ordenador' },
+      { char: '⚡', keywords: 'rayo rapido rendimiento fast' },
+      { char: '📌', keywords: 'pin chincheta fijar' },
+      { char: '📋', keywords: 'portapapeles clipboard copiar' },
+      { char: '🎯', keywords: 'objetivo target meta' },
+      { char: '✅', keywords: 'check ok listo verde' },
+      { char: '🔒', keywords: 'candado seguridad privado password' },
+      { char: '🧠', keywords: 'cerebro idea pensar' },
+      { char: '🛠️', keywords: 'herramientas tools ajustes' },
+      { char: '🎨', keywords: 'arte diseño paleta' },
+      { char: '📦', keywords: 'paquete release build' },
+      { char: '🔍', keywords: 'lupa buscar search' },
+      { char: '💡', keywords: 'bombilla idea tip' },
+      { char: '🎉', keywords: 'fiesta celebrar logro' },
+      { char: '👌', keywords: 'ok perfecto bien' },
+      { char: '🙌', keywords: 'manos arriba genial' },
+      { char: '📁', keywords: 'carpeta archivo folder' },
+      { char: '🧪', keywords: 'test prueba laboratorio' }
+    ];
+
+    const LocalSymbols = [
+      { char: '⌘', keywords: 'command comando cmd mac' },
+      { char: '⌥', keywords: 'option opcion alt mac' },
+      { char: '⇧', keywords: 'shift mayusculas' },
+      { char: '⌃', keywords: 'control ctrl' },
+      { char: '↵', keywords: 'return enter intro' },
+      { char: '⌫', keywords: 'delete borrar backspace' },
+      { char: '⇥', keywords: 'tab tabulador' },
+      { char: '⎋', keywords: 'escape esc' },
+      { char: '→', keywords: 'flecha derecha arrow right' },
+      { char: '←', keywords: 'flecha izquierda arrow left' },
+      { char: '↑', keywords: 'flecha arriba arrow up' },
+      { char: '↓', keywords: 'flecha abajo arrow down' },
+      { char: '≠', keywords: 'distinto diferente matematicas' },
+      { char: '≈', keywords: 'aproximado matematicas' },
+      { char: '≤', keywords: 'menor igual matematicas' },
+      { char: '≥', keywords: 'mayor igual matematicas' },
+      { char: '∞', keywords: 'infinito infinity' },
+      { char: '±', keywords: 'mas menos' },
+      { char: '€', keywords: 'euro moneda dinero' },
+      { char: '£', keywords: 'libra pound moneda' },
+      { char: '©', keywords: 'copyright derechos' },
+      { char: '®', keywords: 'registrada marca' },
+      { char: '™', keywords: 'trademark marca' },
+      { char: '§', keywords: 'seccion parrafo legal' }
+    ];
+
+    // =========================================================================
+    // MARK: - ViewModels/PanelViewModel.swift
+    // Observable state and pure interaction logic mirroring PanelViewModel.swift
+    // =========================================================================
+    class PanelViewModel {
+      constructor() {
+        this.viewMode = ViewMode.full;
+        this.activeTab = FullViewTab.history.id;
+        this.searchQuery = '';
+        this.selectedIndex = 0;
+        this.hasAccessibilityPermission = true;
+        this.openContextMenuId = null;
+        this.previousAppName = 'Xcode';
+
+        const now = Date.now();
+        this.items = [
+          new ClipboardItem({
+            id: 'item-1',
+            contentHash: 'sha256-a1b2c3',
+            type: 'text',
+            textContent: 'Las capturas de pantalla y textos copiados se guardan al instante. Los elementos fijados con chincheta sobreviven al pulsar «Borrar todo».',
+            sourceAppName: 'Notas',
+            sourceAppBundleID: 'com.apple.Notes',
+            isPinned: true,
+            createdAt: new Date(now - 90 * 1000),
+            lastUsedAt: new Date(now - 90 * 1000)
+          }),
+          new ClipboardItem({
+            id: 'item-2',
+            contentHash: 'sha256-d4e5f6',
+            type: 'code',
+            textContent: 'guard pasteboard.changeCount != lastChangeCount else { return }\nTask.detached(priority: .utility) { await processPasteboard() }',
+            sourceAppName: 'Xcode',
+            sourceAppBundleID: 'com.apple.dt.Xcode',
+            isPinned: false,
+            createdAt: new Date(now - 4 * 60 * 1000),
+            lastUsedAt: new Date(now - 4 * 60 * 1000)
+          }),
+          new ClipboardItem({
+            id: 'item-3',
+            contentHash: 'sha256-g7h8i9',
+            type: 'url',
+            textContent: 'https://developer.apple.com/design/human-interface-guidelines/materials',
+            sourceAppName: 'Safari',
+            sourceAppBundleID: 'com.apple.Safari',
+            isPinned: true,
+            createdAt: new Date(now - 11 * 60 * 1000),
+            lastUsedAt: new Date(now - 11 * 60 * 1000)
+          }),
+          new ClipboardItem({
+            id: 'item-4',
+            contentHash: 'sha256-j1k2l3',
+            type: 'image',
+            textContent: 'Captura_FloatingPanel_Sequoia.png',
+            imageDataUrl: createScreenshotSvgUrl('ClipFlow — Xcode Preview', 'SwiftUI 1:1 Vibrancy Spec'),
+            imageDimensions: '2560 × 1600',
+            sourceAppName: 'Captura de pantalla',
+            sourceAppBundleID: 'com.apple.screencaptureui',
+            isPinned: false,
+            createdAt: new Date(now - 19 * 60 * 1000),
+            lastUsedAt: new Date(now - 19 * 60 * 1000)
+          }),
+          new ClipboardItem({
+            id: 'item-5',
+            contentHash: 'sha256-m4n5o6',
+            type: 'text',
+            textContent: 'Pendiente: validar SecurityAndPrivacyTests para ConcealedType y TransientType antes de generar el release en Homebrew.',
+            sourceAppName: 'Slack',
+            sourceAppBundleID: 'com.tinyspeck.slackmacgap',
+            isPinned: false,
+            createdAt: new Date(now - 38 * 60 * 1000),
+            lastUsedAt: new Date(now - 38 * 60 * 1000)
+          }),
+          new ClipboardItem({
+            id: 'item-6',
+            contentHash: 'sha256-p7q8r9',
+            type: 'code',
+            textContent: 'xcodebuild test -scheme ClipFlow -destination "platform=macOS"',
+            sourceAppName: 'Terminal',
+            sourceAppBundleID: 'com.apple.Terminal',
+            isPinned: false,
+            createdAt: new Date(now - 64 * 60 * 1000),
+            lastUsedAt: new Date(now - 64 * 60 * 1000)
+          }),
+          new ClipboardItem({
+            id: 'item-7',
+            contentHash: 'sha256-s1t2u3',
+            type: 'text',
+            textContent: 'Te paso el comando de instalación en una línea: brew tap alex/clipflow && brew install --cask clipflow',
+            sourceAppName: 'Mensajes',
+            sourceAppBundleID: 'com.apple.MobileSMS',
+            isPinned: false,
+            createdAt: new Date(now - 125 * 60 * 1000),
+            lastUsedAt: new Date(now - 125 * 60 * 1000)
+          })
+        ];
+
+        this._sampleQueue = [
+          {
+            type: 'code',
+            textContent: 'AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)',
+            sourceAppName: 'Xcode',
+            sourceAppBundleID: 'com.apple.dt.Xcode'
+          },
+          {
+            type: 'image',
+            textContent: 'Mockup_CompactBar_Dark.png',
+            imageDataUrl: createScreenshotSvgUrl('CompactClipboardView.swift', '580pt Spotlight Bar', '#30D158', '#090D16', '#162033'),
+            imageDimensions: '1920 × 1080',
+            sourceAppName: 'Figma',
+            sourceAppBundleID: 'com.figma.Desktop'
+          },
+          {
+            type: 'url',
+            textContent: 'https://github.com/sindresorhus/KeyboardShortcuts',
+            sourceAppName: 'Arc',
+            sourceAppBundleID: 'company.thebrowser.Browser'
+          },
+          {
+            type: 'text',
+            textContent: 'Recordatorio: revisar que LSUIElement = YES oculte el icono del Dock en macOS Sequoia.',
+            sourceAppName: 'Notas',
+            sourceAppBundleID: 'com.apple.Notes'
+          }
+        ];
+        this._sampleIndex = 0;
+      }
+
+      toggleViewMode() {
+        this.viewMode = this.viewMode === ViewMode.full ? ViewMode.compact : ViewMode.full;
+        this.openContextMenuId = null;
+        this.selectedIndex = 0;
+      }
+
+      selectTab(tabId) {
+        this.activeTab = tabId;
+        this.openContextMenuId = null;
+        this.selectedIndex = 0;
+      }
+
+      isPickerTab() {
+        return this.viewMode === ViewMode.full && (this.activeTab === 'emojis' || this.activeTab === 'symbols');
+      }
+
+      filteredPickerEntries() {
+        const list = this.activeTab === 'emojis' ? LocalEmojis : LocalSymbols;
+        const q = this._normalize(this.searchQuery);
+        if (!q) return list;
+        return list.filter(entry => entry.char.includes(q) || this._normalize(entry.keywords).includes(q));
+      }
+
+      filteredItems() {
+        const q = this._normalize(this.searchQuery);
+        const filtered = this.items.filter(item => {
+          if (this.viewMode === ViewMode.full) {
+            if (this.activeTab === 'pinned' && !item.isPinned) return false;
+            if (this.activeTab === 'images' && item.type !== 'image') return false;
+          }
+          if (!q) return true;
+          return (
+            this._normalize(item.textContent).includes(q) ||
+            this._normalize(item.sourceAppName).includes(q) ||
+            this._normalize(item.type).includes(q)
+          );
+        });
+        return this.viewMode === ViewMode.compact ? filtered.slice(0, 6) : filtered;
+      }
+
+      activeSelectableCount() {
+        return this.isPickerTab() ? this.filteredPickerEntries().length : this.filteredItems().length;
+      }
+
+      clampSelection() {
+        const count = this.activeSelectableCount();
+        if (count === 0) {
+          this.selectedIndex = 0;
+        } else if (this.selectedIndex >= count) {
+          this.selectedIndex = count - 1;
+        } else if (this.selectedIndex < 0) {
+          this.selectedIndex = 0;
+        }
+      }
+
+      moveSelection(delta) {
+        const count = this.activeSelectableCount();
+        if (count === 0) return;
+        this.selectedIndex = (this.selectedIndex + delta + count) % count;
+      }
+
+      pasteSelected(asPlainText = false) {
+        if (this.isPickerTab()) {
+          const entries = this.filteredPickerEntries();
+          const entry = entries[this.selectedIndex];
+          if (!entry) return null;
+          return this._buildPasteOutcome(entry.char, false);
+        }
+        const visible = this.filteredItems();
+        const item = visible[this.selectedIndex];
+        if (!item) return null;
+        return this.pasteItem(item.id, asPlainText);
+      }
+
+      pasteItem(id, asPlainText = false) {
+        const item = this.items.find(i => i.id === id);
+        if (!item) return null;
+        item.lastUsedAt = new Date();
+        this.openContextMenuId = null;
+        return this._buildPasteOutcome(item.textContent, asPlainText);
+      }
+
+      pasteByShortcut(slot) {
+        if (this.viewMode !== ViewMode.compact) return null;
+        const visible = this.filteredItems();
+        const item = visible[slot - 1];
+        if (!item) return null;
+        this.selectedIndex = slot - 1;
+        return this.pasteItem(item.id, false);
+      }
+
+      togglePin(id) {
+        const item = this.items.find(i => i.id === id);
+        if (!item) return null;
+        item.isPinned = !item.isPinned;
+        this.openContextMenuId = null;
+        this.clampSelection();
+        return item.isPinned;
+      }
+
+      deleteItem(id) {
+        this.items = this.items.filter(i => i.id !== id);
+        this.openContextMenuId = null;
+        this.clampSelection();
+      }
+
+      clearUnpinned() {
+        const pinnedCount = this.items.filter(i => i.isPinned).length;
+        const removedCount = this.items.length - pinnedCount;
+        this.items = this.items.filter(i => i.isPinned);
+        this.openContextMenuId = null;
+        this.clampSelection();
+        return { removedCount, pinnedCount };
+      }
+
+      simulateCopy() {
+        const template = this._sampleQueue[this._sampleIndex % this._sampleQueue.length];
+        this._sampleIndex += 1;
+
+        // Deduplication mirroring ClipboardMonitor.swift
+        const existingIdx = this.items.findIndex(i => i.textContent === template.textContent);
+        if (existingIdx !== -1) {
+          const [existing] = this.items.splice(existingIdx, 1);
+          existing.lastUsedAt = new Date();
+          this.items.unshift(existing);
+          this.selectedIndex = 0;
+          return existing;
+        }
+
+        const now = new Date();
+        const item = new ClipboardItem({
+          id: `item-${Date.now()}`,
+          contentHash: `sha256-${Date.now().toString(16)}`,
+          type: template.type,
+          textContent: template.textContent,
+          imageDataUrl: template.imageDataUrl || null,
+          imageDimensions: template.imageDimensions || null,
+          sourceAppName: template.sourceAppName,
+          sourceAppBundleID: template.sourceAppBundleID,
+          isPinned: false,
+          createdAt: now,
+          lastUsedAt: now
+        });
+
+        this.items.unshift(item);
+        if (this.viewMode === ViewMode.full && this.isPickerTab()) {
+          this.activeTab = FullViewTab.history.id;
+        }
+        this.selectedIndex = 0;
+        return item;
+      }
+
+      _buildPasteOutcome(payload, asPlainText) {
+        if (!this.hasAccessibilityPermission) {
+          return {
+            payload,
+            warning: true,
+            message: 'Copiado (sin permiso de Accesibilidad)'
+          };
+        }
+        if (asPlainText) {
+          return {
+            payload,
+            warning: false,
+            message: `Pegado como texto plano en ${this.previousAppName}`
+          };
+        }
+        return {
+          payload,
+          warning: false,
+          message: `Pegado en ${this.previousAppName}`
+        };
+      }
+
+      _normalize(str) {
+        return (str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim();
+      }
+    }
+
+    // =========================================================================
+    // View Rendering & Interactive Controller
+    // =========================================================================
+    const appController = (() => {
+      const vm = new PanelViewModel();
+      let colorScheme = 'light';
+      let inspectorActive = false;
+      let toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+      }
+
+      function copyViaExecCommand(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          ta.style.pointerEvents = 'none';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (err) {
+          // Graceful fallback if restricted by host frame
+        }
+      }
+
+      function showToast(message, isWarning = false) {
+        const hud = document.getElementById('toastHUD');
+        const label = document.getElementById('toastHUDText');
+        label.textContent = message;
+        hud.classList.toggle('is-warning', isWarning);
+        hud.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          hud.classList.add('hidden');
+        }, 2200);
+      }
+
+      function initStaticChromeIcons() {
+        document.getElementById('demoBrandIcon').innerHTML = SFSymbols.render('doc.on.clipboard', 15, 2);
+        document.getElementById('fullToCompactBtn').innerHTML = SFSymbols.render('rectangle.compress.vertical', 13, 1.85);
+        document.getElementById('compactToFullBtn').innerHTML = SFSymbols.render('rectangle.expand.vertical', 14, 1.85);
+        document.getElementById('fullSearchIcon').innerHTML = SFSymbols.render('magnifyingglass', 12.5, 2);
+        document.getElementById('compactSearchIcon').innerHTML = SFSymbols.render('magnifyingglass', 14.5, 2);
+        document.getElementById('fullSearchClear').innerHTML = SFSymbols.render('xmark.circle.fill', 13);
+        document.getElementById('compactSearchClear').innerHTML = SFSymbols.render('xmark.circle.fill', 14);
+
+        const bannerMarkup = `
+          <span class="banner-icon">${SFSymbols.render('exclamationmark.shield.fill', 14)}</span>
+          <span class="banner-text" data-swift-view="Text" data-swift-modifiers=".font(.system(size: 11))">Activa Accesibilidad para pegar automáticamente con ⌘V.</span>
+          <button class="banner-cta" onclick="appController.handleOpenAccessibilitySettings()" data-swift-view="Button" data-swift-modifiers=".buttonStyle(.borderedProminent)">Abrir Ajustes</button>
+        `;
+        document.getElementById('fullAccessibilityBanner').innerHTML = bannerMarkup;
+        document.getElementById('compactAccessibilityBanner').innerHTML = bannerMarkup;
+
+        document.getElementById('compactFooter').innerHTML = `
+          <span class="footer-hint HStack">${SFSymbols.render('return', 11)}<span>Pegar</span></span>
+          <span class="footer-hint HStack"><span>⌥↵ Texto plano</span></span>
+          <span class="footer-hint HStack">${SFSymbols.render('arrow.up.arrow.down', 11)}<span>Navegar</span></span>
+          <div class="Spacer"></div>
+          <span class="footer-hint HStack"><span>Tab Vista completa · Esc Cerrar</span></span>
+        `;
+      }
+
+      function renderAccessibilityBanners() {
+        const showBanner = !vm.hasAccessibilityPermission;
+        document.getElementById('fullAccessibilityBanner').classList.toggle('hidden', !showBanner);
+        document.getElementById('compactAccessibilityBanner').classList.toggle('hidden', !showBanner);
+
+        const demoBtn = document.getElementById('demoBtnAccessibility');
+        demoBtn.textContent = showBanner ? 'Permiso Accesibilidad: OFF' : 'Permiso Accesibilidad: ON';
+        demoBtn.classList.toggle('is-warning', showBanner);
+      }
+
+      function renderDemoControls() {
+        document.getElementById('demoBtnFull').classList.toggle('active', vm.viewMode === ViewMode.full);
+        document.getElementById('demoBtnCompact').classList.toggle('active', vm.viewMode === ViewMode.compact);
+        document.getElementById('demoBtnLight').classList.toggle('active', colorScheme === 'light');
+        document.getElementById('demoBtnDark').classList.toggle('active', colorScheme === 'dark');
+        document.getElementById('demoBtnInspector').classList.toggle('is-toggled', inspectorActive);
+      }
+
+      function renderFullTabBar() {
+        const tabBar = document.getElementById('fullTabBar');
+        tabBar.innerHTML = FullViewTabList.map(tab => {
+          const active = vm.activeTab === tab.id;
+          const symbolName = tab.id === 'pinned' && active ? 'pin.fill' : tab.sfSymbol;
+          return `
+            <button
+              class="tab-button ${active ? 'is-active' : ''}"
+              title="${tab.label}"
+              onclick="appController.handleSelectTab('${tab.id}')"
+              data-swift-view="FullTabButton"
+              data-swift-modifiers=".tag(FullViewTab.${tab.id}) .help('${tab.label}')"
+            >${SFSymbols.render(symbolName, 14.5, 1.85)}</button>
+          `;
+        }).join('');
+
+        const currentTabMeta = FullViewTab[vm.activeTab] || FullViewTab.history;
+        document.getElementById('sectionHeaderTitle').textContent = currentTabMeta.sectionTitle;
+        document.getElementById('clearAllButton').classList.toggle('hidden', vm.isPickerTab());
+
+        const placeholder = vm.activeTab === 'emojis'
+          ? 'Buscar emojis...'
+          : vm.activeTab === 'symbols'
+          ? 'Buscar símbolos (cmd, flecha, euro)...'
+          : 'Buscar en el portapapeles...';
+        document.getElementById('fullSearchInput').placeholder = placeholder;
+      }
+
+      function renderSearchClearButtons() {
+        const hasQuery = vm.searchQuery.length > 0;
+        document.getElementById('fullSearchClear').classList.toggle('hidden', !hasQuery);
+        document.getElementById('compactSearchClear').classList.toggle('hidden', !hasQuery);
+      }
+
+      function renderEmptyState(title, subtitle) {
+        return `
+          <div
+            class="EmptyStateView VStack"
+            data-swift-view="EmptyStateView"
+            data-swift-modifiers="ContentUnavailableView('${title}', systemImage: 'doc.on.clipboard')"
+          >
+            ${SFSymbols.render('doc.on.clipboard', 26, 1.5)}
+            <div class="empty-title">${escapeHtml(title)}</div>
+            <div class="empty-subtitle">${escapeHtml(subtitle)}</div>
+          </div>
+        `;
+      }
+
+      function renderFullList() {
+        const host = document.getElementById('fullListHost');
+        vm.clampSelection();
+
+        // EmojiPickerView / SymbolPickerView
+        if (vm.isPickerTab()) {
+          const isEmoji = vm.activeTab === 'emojis';
+          const entries = vm.filteredPickerEntries();
+          host.className = `full-scroll-content LazyVGrid ${isEmoji ? 'EmojiPickerView' : 'SymbolPickerView'}`;
+          host.setAttribute('data-swift-view', isEmoji ? 'EmojiPickerView' : 'SymbolPickerView');
+          host.setAttribute('data-swift-modifiers', `LazyVGrid(columns: Array(repeating: .init(.flexible()), count: ${isEmoji ? 7 : 6}), spacing: ${isEmoji ? 4 : 5})`);
+
+          if (entries.length === 0) {
+            host.className = 'full-scroll-content LazyVStack';
+            host.innerHTML = renderEmptyState('Sin coincidencias', 'Prueba con otro término de búsqueda.');
+            return;
+          }
+
+          host.innerHTML = entries.map((entry, idx) => `
+            <button
+              class="picker-cell ${idx === vm.selectedIndex ? 'is-selected' : ''}"
+              onclick="appController.handlePickCharacter('${escapeHtml(entry.char)}')"
+              onmouseenter="appController.handleHoverIndex(${idx})"
+              title="${escapeHtml(entry.keywords)}"
+              data-swift-view="Button"
+              data-swift-modifiers=".frame(height: 38) .background(.controlBackgroundColor.opacity(0.72), in: RoundedRectangle(cornerRadius: 7, style: .continuous))"
+            >${entry.char}</button>
+          `).join('');
+          return;
+        }
+
+        // ClipboardCardView List
+        host.className = 'full-scroll-content LazyVStack';
+        host.setAttribute('data-swift-view', 'LazyVStack');
+        host.setAttribute('data-swift-modifiers', 'LazyVStack(spacing: 8) .padding(.horizontal, 12) .padding(.bottom, 12)');
+
+        const visible = vm.filteredItems();
+        if (visible.length === 0) {
+          const title = vm.activeTab === 'pinned'
+            ? 'Sin elementos fijados'
+            : vm.activeTab === 'images'
+            ? 'Sin imágenes guardadas'
+            : 'Historial vacío';
+          const subtitle = vm.searchQuery
+            ? 'No se encontraron coincidencias para tu filtro.'
+            : 'Copia texto, código o imágenes, o pulsa «+ Simular copia».';
+          host.innerHTML = renderEmptyState(title, subtitle);
+          return;
+        }
+
+        host.innerHTML = visible.map((item, idx) => {
+          const isSelected = idx === vm.selectedIndex;
+          const isMenuOpen = vm.openContextMenuId === item.id;
+
+          let bodyMarkup = '';
+          if (item.type === 'code') {
+            bodyMarkup = `<pre class="card-code" data-swift-view="Text" data-swift-modifiers=".font(.system(size: 11, design: .monospaced)) .lineLimit(3)">${escapeHtml(item.textContent)}</pre>`;
+          } else if (item.type === 'url') {
+            bodyMarkup = `
+              <div class="card-url-row HStack" data-swift-view="HStack" data-swift-modifiers="HStack(spacing: 6)">
+                <span style="color: var(--swiftui-color-accent)">${SFSymbols.render('link', 12.5, 2)}</span>
+                <span class="card-url-text" data-swift-view="Text" data-swift-modifiers=".foregroundStyle(.accentColor) .lineLimit(2)">${escapeHtml(item.textContent)}</span>
+              </div>
+            `;
+          } else if (item.type === 'image') {
+            bodyMarkup = `
+              <div class="VStack" data-swift-view="VStack" data-swift-modifiers="VStack(alignment: .leading, spacing: 4)">
+                <div class="card-image-wrap">
+                  <img class="card-image-thumb" src="${item.imageDataUrl}" alt="${escapeHtml(item.textContent)}" data-swift-view="Image" data-swift-modifiers=".resizable() .scaledToFill() .frame(height: 86) .clipped()" />
+                  <span class="card-dimensions-badge" data-swift-view="Text" data-swift-modifiers=".font(.system(size: 9.5, weight: .semibold)) .background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 5))">${escapeHtml(item.imageDimensions || 'PNG')}</span>
+                </div>
+                <div class="card-image-caption">${escapeHtml(item.textContent)}</div>
+              </div>
+            `;
+          } else {
+            bodyMarkup = `<p class="card-text" data-swift-view="Text" data-swift-modifiers=".font(.system(size: 12.5)) .lineLimit(3)">${escapeHtml(item.textContent)}</p>`;
+          }
+
+          const popoverMarkup = isMenuOpen ? `
+            <div
+              class="ContextMenuPopover VStack"
+              onclick="event.stopPropagation()"
+              data-swift-view="Menu"
+              data-swift-modifiers=".menuStyle(.borderlessButton) .background(.regularMaterial)"
+            >
+              <button class="menu-item HStack" onclick="appController.handlePasteItem('${item.id}', true)" data-swift-view="Button" data-swift-modifiers="Button('Pegar como texto plano')">
+                ${SFSymbols.render('text.alignleft', 12.5)}
+                <span>Pegar como texto plano</span>
+              </button>
+              <button class="menu-item HStack" onclick="appController.handleTogglePin(event, '${item.id}')" data-swift-view="Button" data-swift-modifiers="Button('${item.isPinned ? 'Desfijar' : 'Fijar'}')">
+                ${SFSymbols.render(item.isPinned ? 'pin.fill' : 'pin', 12.5)}
+                <span>${item.isPinned ? 'Desfijar' : 'Fijar'}</span>
+              </button>
+              <div class="Divider menu-divider" data-swift-view="Divider"></div>
+              <button class="menu-item is-destructive HStack" onclick="appController.handleDeleteItem(event, '${item.id}')" data-swift-view="Button" data-swift-modifiers="Button('Eliminar', role: .destructive)">
+                ${SFSymbols.render('trash', 12.5)}
+                <span>Eliminar</span>
+              </button>
+            </div>
+          ` : '';
+
+          return `
+            <article
+              class="ClipboardCardView VStack ${isSelected ? 'is-selected' : ''}"
+              data-index="${idx}"
+              onclick="appController.handlePasteItem('${item.id}', false)"
+              onmouseenter="appController.handleHoverIndex(${idx})"
+              data-swift-view="ClipboardCardView"
+              data-swift-modifiers=".padding(10) .background(.controlBackgroundColor.opacity(0.72), in: RoundedRectangle(cornerRadius: 10, style: .continuous))${isSelected ? ' .overlay(stroke(.accentColor, lineWidth: 1))' : ''}"
+            >
+              ${popoverMarkup}
+              <div class="card-top-row HStack" data-swift-view="HStack" data-swift-modifiers="HStack(alignment: .top, spacing: 6)">
+                <div class="card-body">${bodyMarkup}</div>
+                <button
+                  class="card-menu-btn"
+                  title="Más opciones"
+                  onclick="appController.handleToggleMenu(event, '${item.id}')"
+                  data-swift-view="Menu"
+                  data-swift-modifiers="Menu { ... } label: { Image(systemName: 'ellipsis') }"
+                >${SFSymbols.render('ellipsis', 13)}</button>
+              </div>
+              <div class="card-footer HStack" data-swift-view="HStack" data-swift-modifiers="HStack(spacing: 6) .font(.system(size: 10.5)) .foregroundStyle(.secondary)">
+                <div class="card-meta HStack">
+                  ${SFSymbols.render(item.sfSymbolForType, 11)}
+                  <span class="card-app-name">${escapeHtml(item.sourceAppName)}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(item.relativeTimeLabel)}</span>
+                </div>
+                <div class="Spacer" data-swift-view="Spacer"></div>
+                <button
+                  class="card-pin-btn ${item.isPinned ? 'is-pinned' : ''}"
+                  title="${item.isPinned ? 'Desfijar elemento' : 'Fijar elemento'}"
+                  onclick="appController.handleTogglePin(event, '${item.id}')"
+                  data-swift-view="Button"
+                  data-swift-modifiers=".buttonStyle(.plain) .foregroundStyle(${item.isPinned ? '.accentColor' : '.tertiary'})"
+                >${SFSymbols.render(item.isPinned ? 'pin.fill' : 'pin', 12.5)}</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderCompactList() {
+        const host = document.getElementById('compactListHost');
+        vm.clampSelection();
+        const visible = vm.filteredItems();
+
+        if (visible.length === 0) {
+          host.innerHTML = renderEmptyState('Sin resultados', 'Prueba con otra búsqueda o simula una nueva copia.');
+          return;
+        }
+
+        host.innerHTML = visible.map((item, idx) => {
+          const isSelected = idx === vm.selectedIndex;
+          const leadingVisual = item.type === 'image'
+            ? `<img class="row-mini-thumb" src="${item.imageDataUrl}" alt="${escapeHtml(item.textContent)}" data-swift-view="Image" data-swift-modifiers=".resizable() .scaledToFill() .frame(width: 28, height: 20) .clipShape(RoundedRectangle(cornerRadius: 4))" />`
+            : `<span class="row-type-icon">${SFSymbols.render(item.sfSymbolForType, 12)}</span>`;
+
+          const contentClass = item.type === 'code' ? 'is-code' : item.type === 'url' ? 'is-url' : '';
+          const singleLineText = item.textContent.replace(/\s+/g, ' ');
+
+          return `
+            <div
+              class="CompactRowView HStack ${isSelected ? 'is-selected' : ''}"
+              data-index="${idx}"
+              onclick="appController.handlePasteItem('${item.id}', false)"
+              onmouseenter="appController.handleHoverIndex(${idx})"
+              data-swift-view="CompactRowView"
+              data-swift-modifiers=".padding(.horizontal, 9) .padding(.vertical, 7) .background(${isSelected ? '.accentColor.opacity(0.16)' : '.clear'}, in: RoundedRectangle(cornerRadius: 7, style: .continuous))"
+            >
+              ${leadingVisual}
+              <span class="row-content ${contentClass}" data-swift-view="Text" data-swift-modifiers=".lineLimit(1) .truncationMode(.tail)">${escapeHtml(singleLineText)}</span>
+              ${item.isPinned ? `<span class="row-pin-indicator" title="Fijado">${SFSymbols.render('pin.fill', 11)}</span>` : ''}
+              <span class="row-app" data-swift-view="Text" data-swift-modifiers=".font(.system(size: 10.5)) .foregroundStyle(.tertiary)">${escapeHtml(item.sourceAppName)}</span>
+              <div class="row-hover-actions HStack">
+                <button
+                  class="row-action-btn ${item.isPinned ? 'is-pinned' : ''}"
+                  title="${item.isPinned ? 'Desfijar' : 'Fijar'}"
+                  onclick="appController.handleTogglePin(event, '${item.id}')"
+                  data-swift-view="Button"
+                  data-swift-modifiers=".buttonStyle(.plain)"
+                >${SFSymbols.render(item.isPinned ? 'pin.fill' : 'pin', 12)}</button>
+                <button
+                  class="row-action-btn is-destructive"
+                  title="Eliminar"
+                  onclick="appController.handleDeleteItem(event, '${item.id}')"
+                  data-swift-view="Button"
+                  data-swift-modifiers=".buttonStyle(.plain)"
+                >${SFSymbols.render('trash', 12)}</button>
+              </div>
+              <span class="keycap-badge" data-swift-view="Text" data-swift-modifiers=".font(.system(size: 10.5, weight: .semibold))">⌘${idx + 1}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderActiveListOnly() {
+        renderSearchClearButtons();
+        if (vm.viewMode === ViewMode.full) {
+          renderFullList();
+        } else {
+          renderCompactList();
+        }
+      }
+
+      function renderAll() {
+        renderDemoControls();
+        renderAccessibilityBanners();
+
+        const isFull = vm.viewMode === ViewMode.full;
+        document.getElementById('fullClipboardView').classList.toggle('hidden', !isFull);
+        document.getElementById('compactClipboardView').classList.toggle('hidden', isFull);
+
+        // Keep search inputs synchronized without breaking active focus
+        const fullInput = document.getElementById('fullSearchInput');
+        const compactInput = document.getElementById('compactSearchInput');
+        if (fullInput.value !== vm.searchQuery) fullInput.value = vm.searchQuery;
+        if (compactInput.value !== vm.searchQuery) compactInput.value = vm.searchQuery;
+
+        if (isFull) {
+          renderFullTabBar();
+          renderFullList();
+        } else {
+          renderCompactList();
+        }
+        renderSearchClearButtons();
+      }
+
+      function scrollSelectionIntoView() {
+        const selector = vm.viewMode === ViewMode.full
+          ? '#fullListHost .is-selected'
+          : '#compactListHost .is-selected';
+        const el = document.querySelector(selector);
+        if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      // =======================================================================
+      // SwiftUI Live Inspector (Demo Harness Only)
+      // =======================================================================
+      function hideInspectorOverlays() {
+        document.getElementById('inspectorHighlight').classList.add('hidden');
+        document.getElementById('inspectorHUD').classList.add('hidden');
+      }
+
+      function handleInspectorMouseMove(e) {
+        if (!inspectorActive) return;
+        const panelRoot = document.getElementById('panelRootView');
+        if (!panelRoot.contains(e.target)) {
+          hideInspectorOverlays();
+          return;
+        }
+        const target = e.target.closest('[data-swift-view], [data-sf-symbol]');
+        if (!target || !panelRoot.contains(target)) {
+          hideInspectorOverlays();
+          return;
+        }
+
+        const rect = target.getBoundingClientRect();
+        const highlight = document.getElementById('inspectorHighlight');
+        highlight.style.left = `${rect.left}px`;
+        highlight.style.top = `${rect.top}px`;
+        highlight.style.width = `${rect.width}px`;
+        highlight.style.height = `${rect.height}px`;
+        highlight.classList.remove('hidden');
+
+        const swiftView = target.getAttribute('data-swift-view') || 'View';
+        const sfSymbol = target.getAttribute('data-sf-symbol');
+        const swiftMods = target.getAttribute('data-swift-modifiers');
+
+        const hud = document.getElementById('inspectorHUD');
+        hud.innerHTML = `
+          <div class="inspector-hud-row"><span class="inspector-hud-key">View:</span><span class="inspector-hud-val">${escapeHtml(swiftView)}</span></div>
+          ${sfSymbol ? `<div class="inspector-hud-row"><span class="inspector-hud-key">SF Symbol:</span><span class="inspector-hud-val symbol">${escapeHtml(sfSymbol)}</span></div>` : ''}
+          ${swiftMods ? `<div class="inspector-hud-row"><span class="inspector-hud-key">Modifiers:</span><span class="inspector-hud-val mods">${escapeHtml(swiftMods)}</span></div>` : ''}
+        `;
+        hud.classList.remove('hidden');
+
+        const hudRect = hud.getBoundingClientRect();
+        let left = e.clientX + 14;
+        let top = e.clientY + 14;
+        if (left + hudRect.width > window.innerWidth - 10) {
+          left = Math.max(10, e.clientX - hudRect.width - 14);
+        }
+        if (top + hudRect.height > window.innerHeight - 10) {
+          top = Math.max(10, e.clientY - hudRect.height - 14);
+        }
+        hud.style.left = `${left}px`;
+        hud.style.top = `${top}px`;
+      }
+
+      // =======================================================================
+      // Global Keyboard Handling (1:1 macOS Panel Shortcuts)
+      // =======================================================================
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          appController.handleToggleViewMode();
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          if (vm.openContextMenuId) {
+            vm.openContextMenuId = null;
+            renderActiveListOnly();
+          } else if (vm.searchQuery) {
+            appController.handleClearSearch();
+          } else {
+            showToast('Panel oculto (Esc)');
+          }
+          return;
+        }
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          vm.moveSelection(1);
+          renderActiveListOnly();
+          scrollSelectionIntoView();
+          return;
+        }
+
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          vm.moveSelection(-1);
+          renderActiveListOnly();
+          scrollSelectionIntoView();
+          return;
+        }
+
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const outcome = vm.pasteSelected(e.altKey);
+          if (outcome) {
+            copyViaExecCommand(outcome.payload);
+            renderActiveListOnly();
+            showToast(outcome.message, outcome.warning);
+          }
+          return;
+        }
+
+        if ((e.metaKey || e.ctrlKey) && e.key >= '1' && e.key <= '6' && vm.viewMode === ViewMode.compact) {
+          e.preventDefault();
+          const outcome = vm.pasteByShortcut(parseInt(e.key, 10));
+          if (outcome) {
+            copyViaExecCommand(outcome.payload);
+            renderActiveListOnly();
+            showToast(outcome.message, outcome.warning);
+          }
+          return;
+        }
+
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Backspace' && !vm.isPickerTab()) {
+          e.preventDefault();
+          const visible = vm.filteredItems();
+          const target = visible[vm.selectedIndex];
+          if (target) {
+            vm.deleteItem(target.id);
+            renderActiveListOnly();
+            showToast('Elemento eliminado');
+          }
+        }
+      });
+
+      document.addEventListener('click', () => {
+        if (vm.openContextMenuId) {
+          vm.openContextMenuId = null;
+          renderActiveListOnly();
+        }
+      });
+
+      document.addEventListener('mousemove', handleInspectorMouseMove);
+
+      // Public API bound to DOM handlers
+      return {
+        init() {
+          initStaticChromeIcons();
+          renderAll();
+        },
+        setViewMode(mode) {
+          if (vm.viewMode !== mode) {
+            vm.toggleViewMode();
+          }
+          renderAll();
+          if (vm.viewMode === ViewMode.compact) {
+            setTimeout(() => document.getElementById('compactSearchInput').focus(), 30);
+          }
+        },
+        handleToggleViewMode() {
+          vm.toggleViewMode();
+          renderAll();
+          if (vm.viewMode === ViewMode.compact) {
+            setTimeout(() => document.getElementById('compactSearchInput').focus(), 30);
+          }
+        },
+        setColorScheme(scheme) {
+          colorScheme = scheme;
+          document.documentElement.setAttribute('data-color-scheme', scheme);
+          renderDemoControls();
+        },
+        toggleAccessibility() {
+          vm.hasAccessibilityPermission = !vm.hasAccessibilityPermission;
+          renderAccessibilityBanners();
+          showToast(
+            vm.hasAccessibilityPermission
+              ? 'Permiso de Accesibilidad activado'
+              : 'Sin permiso: modo copia manual (fallback)',
+            !vm.hasAccessibilityPermission
+          );
+        },
+        handleOpenAccessibilitySettings() {
+          vm.hasAccessibilityPermission = true;
+          renderAccessibilityBanners();
+          showToast('Ajustes de Accesibilidad concedidos (simulado)');
+        },
+        toggleInspector() {
+          inspectorActive = !inspectorActive;
+          if (!inspectorActive) hideInspectorOverlays();
+          renderDemoControls();
+          showToast(inspectorActive ? 'Inspector SwiftUI activado: pasa el cursor sobre el panel' : 'Inspector SwiftUI desactivado');
+        },
+        handleSelectTab(tabId) {
+          vm.selectTab(tabId);
+          renderFullTabBar();
+          renderFullList();
+        },
+        handleSearchInput(val) {
+          vm.searchQuery = val;
+          vm.selectedIndex = 0;
+          const fullInput = document.getElementById('fullSearchInput');
+          const compactInput = document.getElementById('compactSearchInput');
+          if (document.activeElement !== fullInput) fullInput.value = val;
+          if (document.activeElement !== compactInput) compactInput.value = val;
+          renderActiveListOnly();
+        },
+        handleClearSearch() {
+          vm.searchQuery = '';
+          vm.selectedIndex = 0;
+          document.getElementById('fullSearchInput').value = '';
+          document.getElementById('compactSearchInput').value = '';
+          renderActiveListOnly();
+        },
+        handleHoverIndex(idx) {
+          if (vm.selectedIndex === idx) return;
+          vm.selectedIndex = idx;
+          const containerSelector = vm.viewMode === ViewMode.full ? '#fullListHost' : '#compactListHost';
+          const items = document.querySelectorAll(`${containerSelector} [data-index], ${containerSelector} .picker-cell`);
+          items.forEach((el, i) => el.classList.toggle('is-selected', i === idx));
+        },
+        handleToggleMenu(e, id) {
+          e.stopPropagation();
+          vm.openContextMenuId = vm.openContextMenuId === id ? null : id;
+          renderActiveListOnly();
+        },
+        handleTogglePin(e, id) {
+          e.stopPropagation();
+          const pinned = vm.togglePin(id);
+          renderActiveListOnly();
+          showToast(pinned ? 'Elemento fijado (protegido al borrar)' : 'Elemento desfijado');
+        },
+        handleDeleteItem(e, id) {
+          e.stopPropagation();
+          vm.deleteItem(id);
+          renderActiveListOnly();
+          showToast('Elemento eliminado');
+        },
+        handleClearUnpinned() {
+          const { removedCount, pinnedCount } = vm.clearUnpinned();
+          renderActiveListOnly();
+          if (removedCount === 0) {
+            showToast('No hay elementos sin fijar para borrar');
+          } else {
+            showToast(
+              pinnedCount > 0
+                ? `Borrados ${removedCount} (${pinnedCount} fijados conservados)`
+                : 'Historial borrado por completo'
+            );
+          }
+        },
+        handlePasteItem(id, asPlainText) {
+          const outcome = vm.pasteItem(id, asPlainText);
+          if (!outcome) return;
+          copyViaExecCommand(outcome.payload);
+          renderActiveListOnly();
+          showToast(outcome.message, outcome.warning);
+        },
+        handlePickCharacter(char) {
+          const outcome = vm._buildPasteOutcome(char, false);
+          copyViaExecCommand(char);
+          showToast(`${outcome.message} (${char})`, outcome.warning);
+        },
+        handleSimulateCopy() {
+          const newItem = vm.simulateCopy();
+          renderAll();
+          showToast(`Copiado desde ${newItem.sourceAppName}`);
+        }
+      };
+    })();
+
+    appController.init();
+  </script>
+</body>
+</html>
