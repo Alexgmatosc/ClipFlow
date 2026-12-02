@@ -45,6 +45,7 @@ final class AppCoordinator {
 
     private let userDefaults: UserDefaults
     private let logger = Logger(subsystem: AppConstants.bundleID, category: "AppCoordinator")
+    private let isUsingPersistentStore: Bool
     private var isStarted = false
     private var accessibilityObserver: NSObjectProtocol?
 
@@ -54,16 +55,22 @@ final class AppCoordinator {
         let schema = Schema([ClipboardItem.self])
         let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
         let container: ModelContainer
+        var usingPersistentStore = !isRunningTests
         do {
             let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: isRunningTests)
             container = try ModelContainer(for: schema, configurations: [config])
         } catch {
+            usingPersistentStore = false
             let fallbackConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
             container = try! ModelContainer(for: schema, configurations: [fallbackConfig])
         }
         self.modelContainer = container
+        self.isUsingPersistentStore = usingPersistentStore
 
-        let storage = ImageStorageManager()
+        let storageDirectory = isRunningTests
+            ? FileManager.default.temporaryDirectory.appendingPathComponent("ClipFlowTestHostImages", isDirectory: true)
+            : ImageStorageManager.defaultDirectoryURL
+        let storage = ImageStorageManager(directoryURL: storageDirectory)
         self.imageStorage = storage
 
         let pasteboard = SystemPasteboardAdapter()
@@ -122,9 +129,11 @@ final class AppCoordinator {
         isStarted = true
 
         let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-        monitor.cleanupOrphanedImagesOnLaunch()
 
         if !isRunningTests {
+            if isUsingPersistentStore {
+                monitor.cleanupOrphanedImagesOnLaunch()
+            }
             pasteService.requestAccessibilityOnFirstLaunchIfNeeded()
             viewModel.refreshAccessibilityStatus()
             observeAccessibilityChanges()
@@ -336,6 +345,9 @@ private struct PanelHostContainerView: View {
             viewModel: coordinator.viewModel,
             updateService: coordinator.updateService,
             focusTrigger: coordinator.focusTrigger,
+            onClose: {
+                coordinator.panelController.hide()
+            },
             onPasteItem: { item, asPlainText in
                 let previousApp = coordinator.panelController.previousApp
                 Task { @MainActor in

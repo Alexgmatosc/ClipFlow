@@ -6,12 +6,15 @@ struct FullClipboardView: View {
     var updateService: UpdateService?
     let items: [ClipboardItem]
     let onToggleViewMode: () -> Void
+    let onClose: () -> Void
     let onPasteItem: (ClipboardItem, Bool) -> Void
     let onPasteCharacter: (String) -> Void
     let onOpenAccessibilitySettings: () -> Void
 
     @FocusState private var isSearchFocused: Bool
     @State private var isClearAllHovered = false
+    @State private var isCompactBtnHovered = false
+    @State private var isCloseBtnHovered = false
 
     private var visibleItems: [ClipboardItem] {
         viewModel.filteredItems(from: items)
@@ -78,17 +81,37 @@ struct FullClipboardView: View {
                 )
                 .allowsHitTesting(false)
 
-            HStack {
+            HStack(spacing: 2) {
                 Spacer()
                 Button(action: onToggleViewMode) {
                     Image(systemName: "rectangle.compress.vertical")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(DesignTokens.Colors.secondary)
-                        .frame(width: 24, height: 24)
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(isCompactBtnHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
+                        .frame(width: 22, height: 22)
+                        .background(
+                            isCompactBtnHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
+                            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        )
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .help("Vista Compacta (Tab)")
+                .onHover { isCompactBtnHovered = $0 }
+
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(isCloseBtnHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
+                        .frame(width: 22, height: 22)
+                        .background(
+                            isCloseBtnHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
+                            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        )
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Cerrar (Esc)")
+                .onHover { isCloseBtnHovered = $0 }
             }
             .padding(.horizontal, 8)
         }

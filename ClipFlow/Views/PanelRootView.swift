@@ -9,6 +9,7 @@ struct PanelRootView: View {
     private var items: [ClipboardItem]
 
     let focusTrigger: UUID
+    let onClose: () -> Void
     let onPasteItem: (ClipboardItem, Bool) -> Void
     let onPasteCharacter: (String) -> Void
     let onOpenAccessibilitySettings: () -> Void
@@ -25,6 +26,7 @@ struct PanelRootView: View {
                         onToggleViewMode: {
                             viewModel.toggleViewMode(availableItems: items)
                         },
+                        onClose: onClose,
                         onPasteItem: onPasteItem,
                         onPasteCharacter: onPasteCharacter,
                         onOpenAccessibilitySettings: onOpenAccessibilitySettings
