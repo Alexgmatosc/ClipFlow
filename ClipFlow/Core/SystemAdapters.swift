@@ -80,22 +80,25 @@ struct SystemAccessibilityChecker: AccessibilityChecking {
 }
 
 struct SystemKeyEventPoster: KeyEventPosting {
+    static let commandVKeyCode = CGKeyCode(kVK_ANSI_V) // 9
+    static let commandVFlags: CGEventFlags = .maskCommand
+    static let eventSourceStateID: CGEventSourceStateID = .privateState
+
     func postCommandV() throws {
-        guard let source = CGEventSource(stateID: .privateState) else {
+        guard let source = CGEventSource(stateID: Self.eventSourceStateID) else {
             throw KeyEventError.eventSourceCreationFailed
         }
 
-        let vKeyCode = CGKeyCode(kVK_ANSI_V) // 9
         guard
-            let keyDown = CGEvent(keyboardEventSource: source, virtualKey: vKeyCode, keyDown: true),
-            let keyUp = CGEvent(keyboardEventSource: source, virtualKey: vKeyCode, keyDown: false)
+            let keyDown = CGEvent(keyboardEventSource: source, virtualKey: Self.commandVKeyCode, keyDown: true),
+            let keyUp = CGEvent(keyboardEventSource: source, virtualKey: Self.commandVKeyCode, keyDown: false)
         else {
             throw KeyEventError.eventCreationFailed
         }
 
         // Explicitly restrict flags to Command only so held modifiers (e.g. Option) don't corrupt paste.
-        keyDown.flags = .maskCommand
-        keyUp.flags = .maskCommand
+        keyDown.flags = Self.commandVFlags
+        keyUp.flags = Self.commandVFlags
 
         keyDown.post(tap: .cghidEventTap)
         keyUp.post(tap: .cghidEventTap)

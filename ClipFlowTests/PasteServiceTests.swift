@@ -1,0 +1,152 @@
+import AppKit
+import CoreGraphics
+import Foundation
+import SwiftData
+import Testing
+@testable import ClipFlow
+
+@MainActor
+@Suite("Paste Service Tests")
+struct PasteServiceTests {
+    private struct Harness {
+        let pasteboard: MockPasteboard
+        let workspace: MockWorkspace
+        let accessibility: MockAccessibilityChecker
+        let keyPoster: MockKeyEventPoster
+        let tempDir: URL
+        let imageStorage: ImageStorageManager
+        let userDefaults: UserDefaults
+        let suiteName: String
+        let service: PasteService
+
+        @MainActor
+        init(isTrusted: Bool = true) {
+            pasteboard = MockPasteboard()
+            workspace = MockWorkspace()
+            accessibility = MockAccessibilityChecker(isTrusted: isTrusted)
+            keyPoster = MockKeyEventPoster()
+            tempDir = FileManager.default.temporaryDirectory
+                .appendingPathComponent("ClipFlowPasteTests-\(UUID().uuidString)", isDirectory: true)
+            imageStorage = ImageStorageManager(directoryURL: tempDir)
+            suiteName = "com.clipflow.paste.tests.\(UUID().uuidString)"
+            userDefaults = UserDefaults(suiteName: suiteName)!
+            service = PasteService(
+                pasteboard: pasteboard,
+                workspace: workspace,
+                accessibilityChecker: accessibility,
+                keyEventPoster: keyPoster,
+                imageStorage: imageStorage,
+                userDefaults: userDefaults,
+                pasteDelay: .zero
+            )
+        }
+
+        func cleanup() {
+            try? FileManager.default.removeItem(at: tempDir)
+            userDefaults.removePersistentDomain(forName: suiteName)
+        }
+    }
+
+    @Test("Trusted paste writes to pasteboard, notifies monitor, hides panel, activates app, and posts strict Command+V")
+    func trustedPastePostsCleanCommandV() async {
+        let harness = Harness(isTrusted: true)
+        defer { harness.cleanup() }
+
+        var notifiedChangeCount: Int?
+        harness.service.onDidWritePasteboard = { count in
+            notifiedChangeCount = count
+        }
+
+        let item = ClipboardItem(
+            contentHash: "hash-1",
+            type: .text,
+            textContent: "Hello ClipFlow"
+        )
+        let targetApp = RunningAppInfo(name: "Safari", bundleID: "com.apple.Safari", pid: 4321)
+        var didHidePanel = false
+
+        let result = await harness.service.paste(
+            item: item,
+            asPlainText: false,
+            previousApp: targetApp,
+            hidePanel: { didHidePanel = true }
+        )
+
+        #expect(result == .pasted)
+        #expect(didHidePanel)
+        #expect(harness.pasteboard.string(forType: .string) == "Hello ClipFlow")
+        #expect(notifiedChangeCount == harness.pasteboard.changeCount)
+        #expect(harness.workspace.activatedPIDs == [4321])
+        #expect(harness.keyPoster.recordedEvents.count == 1)
+
+        let event = harness.keyPoster.recordedEvents[0]
+        #expect(event.keyCode == 9)
+        #expect(event.flags == .maskCommand)
+        #expect(event.usesPrivateState)
+    }
+
+    @Test("Untrusted paste falls back to clipboard copy and posts zero synthetic key events")
+    func untrustedPasteFallsBackWithoutCGEvent() async {
+        let harness = Harness(isTrusted: false)
+        defer { harness.cleanup() }
+
+        let item = ClipboardItem(
+            contentHash: "hash-2",
+            type: .text,
+            textContent: "Fallback text"
+        )
+        var didHidePanel = false
+
+        let result = await harness.service.paste(
+            item: item,
+            asPlainText: false,
+            previousApp: nil,
+            hidePanel: { didHidePanel = true }
+        )
+
+        #expect(result == .copiedWithoutAccessibility)
+        #expect(didHidePanel)
+        #expect(harness.pasteboard.string(forType: .string) == "Fallback text")
+        #expect(harness.keyPoster.recordedEvents.isEmpty)
+    }
+
+    @Test("Plain text paste clears existing pasteboard types and writes only .string")
+    func plainTextPasteWritesOnlyStringType() async {
+        let harness = Harness(isTrusted: true)
+        defer { harness.cleanup() }
+
+        // Pre-populate pasteboard with rich formats
+        harness.pasteboard.simulateCopy(
+            strings: [.rtf: "{\\rtf1 rich}", .html: "<b>rich</b>"],
+            data: [.png: Data([1, 2, 3])]
+        )
+
+        let item = ClipboardItem(
+            contentHash: "hash-3",
+            type: .text,
+            textContent: "Plain only"
+        )
+
+        let result = await harness.service.paste(
+            item: item,
+            asPlainText: true,
+            previousApp: nil,
+            hidePanel: {}
+        )
+
+        #expect(result == .pasted)
+        #expect(harness.pasteboard.types == [.string])
+        #expect(harness.pasteboard.string(forType: .string) == "Plain only")
+    }
+
+    @Test("First-launch accessibility prompt is triggered only once")
+    func accessibilityPromptOnlyTriggersOnce() {
+        let harness = Harness(isTrusted: false)
+        defer { harness.cleanup() }
+
+        harness.service.requestAccessibilityOnFirstLaunchIfNeeded()
+        harness.service.requestAccessibilityOnFirstLaunchIfNeeded()
+
+        #expect(harness.accessibility.promptHistory == [true])
+    }
+}
