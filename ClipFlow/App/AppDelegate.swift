@@ -176,9 +176,11 @@ final class AppCoordinator {
             viewModel.refreshAccessibilityStatus()
             observeAccessibilityChanges()
             monitor.start()
+            #if !DEBUG
             if autoCheckUpdates {
                 updateService.startPeriodicChecks()
             }
+            #endif
             hotkeyManager.register { [weak self] in
                 self?.togglePanel()
             }
@@ -285,7 +287,7 @@ final class AppCoordinator {
 
         let hostingController = NSHostingController(rootView: SettingsView(coordinator: self))
         let window = NSWindow(contentViewController: hostingController)
-        window.title = String(localized: "Ajustes…").replacingOccurrences(of: "…", with: "")
+        window.title = String(localized: "Ajustes")
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.setContentSize(NSSize(width: 500, height: 420))
@@ -366,7 +368,7 @@ final class AppCoordinator {
                 return (
                     container,
                     true,
-                    "La base de datos anterior estaba dañada y se reinició limpiamente."
+                    String(localized: "La base de datos anterior estaba dañada y se reinició limpiamente.")
                 )
             } catch {
                 logger.error("Persistent store retry failed; falling back to in-memory storage")
@@ -380,7 +382,7 @@ final class AppCoordinator {
                     return (
                         container,
                         false,
-                        "No se pudo abrir el almacenamiento en disco. El historial es temporal en esta sesión."
+                        String(localized: "No se pudo abrir el almacenamiento en disco. El historial es temporal en esta sesión.")
                     )
                 } catch {
                     preconditionFailure("Unable to create fallback in-memory ModelContainer: \(error.localizedDescription)")

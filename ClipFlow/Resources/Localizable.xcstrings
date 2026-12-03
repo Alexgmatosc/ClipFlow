@@ -61,10 +61,112 @@
         "es" : { "stringUnit" : { "state" : "translated", "value" : "ahora mismo" } }
       }
     },
+    "Ajustes" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes" } }
+      }
+    },
+    "Ajustes (⌘,)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings (⌘,)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes (⌘,)" } }
+      }
+    },
     "Ajustes…" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings…" } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes…" } }
+      }
+    },
+    "24 horas" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "24 hours" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "24 horas" } }
+      }
+    },
+    "7 días" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "7 days" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "7 días" } }
+      }
+    },
+    "30 días" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "30 days" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "30 días" } }
+      }
+    },
+    "Cerrar (Esc)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close (Esc)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cerrar (Esc)" } }
+      }
+    },
+    "Cerrar ventana" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close window" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cerrar ventana" } }
+      }
+    },
+    "La base de datos anterior estaba dañada y se reinició limpiamente." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The previous database was corrupted and has been cleanly reset." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La base de datos anterior estaba dañada y se reinició limpiamente." } }
+      }
+    },
+    "la aplicación" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "the app" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "la aplicación" } }
+      }
+    },
+    "No se pudo abrir el almacenamiento en disco. El historial es temporal en esta sesión." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not open disk storage. History is temporary for this session." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo abrir el almacenamiento en disco. El historial es temporal en esta sesión." } }
+      }
+    },
+    "Ocultar aviso" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dismiss notice" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ocultar aviso" } }
+      }
+    },
+    "Ocultar aviso de actualización" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dismiss update notice" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ocultar aviso de actualización" } }
+      }
+    },
+    "Pegado como texto plano en %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pasted as plain text in %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pegado como texto plano en %@" } }
+      }
+    },
+    "Pegado en %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pasted in %@" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pegado en %@" } }
+      }
+    },
+    "Por defecto usa ⌥⌘V. Puedes cambiarlo por cualquier combinación que prefieras." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Defaults to ⌥⌘V. You can customize it to any shortcut you prefer." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Por defecto usa ⌥⌘V. Puedes cambiarlo por cualquier combinación que prefieras." } }
+      }
+    },
+    "Vista Compacta (Tab)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Compact View (Tab)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Vista Compacta (Tab)" } }
+      }
+    },
+    "Vista Completa (Tab)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Full View (Tab)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Vista Completa (Tab)" } }
       }
     },
     "Añadir" : {

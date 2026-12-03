@@ -7,8 +7,8 @@ final class ClipboardItem {
     var contentHash: String
     var typeRaw: String
     var textContent: String?
-    var rtfData: Data?
-    var htmlData: Data?
+    @Attribute(.externalStorage) var rtfData: Data?
+    @Attribute(.externalStorage) var htmlData: Data?
     var searchableText: String = ""
     var imageFilename: String?
     var imageDimensions: String?
@@ -49,14 +49,20 @@ final class ClipboardItem {
             .joined(separator: " ")
     }
 
+    @MainActor
+    private static let relativeFormatter: RelativeDateTimeFormatter = {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        return formatter
+    }()
+
+    @MainActor
     func relativeTimeLabel(now: Date = Date()) -> String {
         let diffSec = max(0, Int(now.timeIntervalSince(lastUsedAt)))
         if diffSec < 45 {
             return String(localized: "ahora mismo")
         }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
-        return formatter.localizedString(for: lastUsedAt, relativeTo: now)
+        return Self.relativeFormatter.localizedString(for: lastUsedAt, relativeTo: now)
     }
 
     nonisolated static func buildSearchableText(
