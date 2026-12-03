@@ -42,6 +42,7 @@ final class ClipboardMonitor {
     private var lastChangeCount: Int
     private var ignoredChangeCount: Int?
     private var timer: Timer?
+    private var deactivationObserver: NSObjectProtocol?
 
     init(
         pasteboard: PasteboardProviding,
@@ -94,18 +95,42 @@ final class ClipboardMonitor {
         newTimer.tolerance = AppConstants.pollingTolerance
         RunLoop.main.add(newTimer, forMode: .common)
         timer = newTimer
+
+        // Poll immediately when an app loses focus so a rapid Cmd+C -> Cmd+Tab
+        // attributes the copy to the app that was actually active when copying.
+        deactivationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didDeactivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else {
+                return
+            }
+            let deactivatedInfo = RunningAppInfo(
+                name: app.localizedName ?? app.bundleIdentifier ?? "App",
+                bundleID: app.bundleIdentifier,
+                pid: app.processIdentifier
+            )
+            Task { @MainActor [weak self] in
+                await self?.pollOnce(overrideSourceApp: deactivatedInfo)
+            }
+        }
     }
 
     func stop() {
         timer?.invalidate()
         timer = nil
+        if let deactivationObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(deactivationObserver)
+            self.deactivationObserver = nil
+        }
     }
 
     func markNextChangeAsSelfOriginated(expectedChangeCount: Int) {
         ignoredChangeCount = expectedChangeCount
     }
 
-    func pollOnce() async {
+    func pollOnce(overrideSourceApp: RunningAppInfo? = nil) async {
         let currentChangeCount = pasteboard.changeCount
         guard currentChangeCount != lastChangeCount else {
             return
@@ -141,7 +166,7 @@ final class ClipboardMonitor {
         }
 
         // 3. App blacklist filter.
-        let appInfo = workspace.frontmostAppInfo
+        let appInfo = overrideSourceApp ?? workspace.frontmostAppInfo
         if let bundleID = appInfo?.bundleID, ignoredBundleIDs.contains(bundleID) {
             return
         }
@@ -245,9 +270,11 @@ final class ClipboardMonitor {
             let existing = try modelContext.fetch(descriptor)
             if let match = existing.first {
                 match.lastUsedAt = payload.capturedAt
+                match.sourceAppName = payload.sourceAppName
+                match.sourceAppBundleID = payload.sourceAppBundleID
+                match.searchableText = payload.searchableText
                 if payload.rtfData != nil { match.rtfData = payload.rtfData }
                 if payload.htmlData != nil { match.htmlData = payload.htmlData }
-                if match.searchableText.isEmpty { match.searchableText = payload.searchableText }
                 // If an image duplicate was saved temporarily, remove the extra file.
                 if let tempFilename = payload.imageFilename, tempFilename != match.imageFilename {
                     imageStorage.deleteImage(filename: tempFilename)

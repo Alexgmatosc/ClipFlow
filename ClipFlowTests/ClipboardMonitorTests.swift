@@ -187,4 +187,40 @@ struct ClipboardMonitorTests {
         #expect(imageItem?.imageDimensions == "16 × 12")
         #expect(imageItem?.imageFilename != nil)
     }
+
+    @Test("Rapid app switch attributes copy to deactivated source app instead of newly focused app")
+    func rapidAppSwitchAttributesToDeactivatedApp() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        // User copies in WhatsApp, then immediately switches to Chrome before the 0.5s timer fires.
+        let whatsapp = RunningAppInfo(name: "WhatsApp", bundleID: "net.whatsapp.WhatsApp", pid: 500)
+        harness.workspace.frontmostAppInfo = RunningAppInfo(name: "Google Chrome", bundleID: "com.google.Chrome", pid: 501)
+
+        harness.pasteboard.simulateCopy(strings: [.string: "Mensaje desde WhatsApp"])
+        await harness.monitor.pollOnce(overrideSourceApp: whatsapp)
+
+        let items = try harness.fetchSortedByLastUsed()
+        #expect(items.count == 1)
+        #expect(items[0].sourceAppName == "WhatsApp")
+        #expect(items[0].sourceAppBundleID == "net.whatsapp.WhatsApp")
+    }
+
+    @Test("Deduplication updates sourceAppName when same content is re-copied from a different app")
+    func deduplicationUpdatesSourceAppName() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        harness.workspace.frontmostAppInfo = RunningAppInfo(name: "Google Chrome", bundleID: "com.google.Chrome", pid: 501)
+        harness.pasteboard.simulateCopy(strings: [.string: "Mismo enlace"])
+        await harness.monitor.pollOnce()
+
+        harness.workspace.frontmostAppInfo = RunningAppInfo(name: "WhatsApp", bundleID: "net.whatsapp.WhatsApp", pid: 500)
+        harness.pasteboard.simulateCopy(strings: [.string: "Mismo enlace"])
+        await harness.monitor.pollOnce()
+
+        let items = try harness.fetchSortedByLastUsed()
+        #expect(items.count == 1)
+        #expect(items[0].sourceAppName == "WhatsApp")
+    }
 }
