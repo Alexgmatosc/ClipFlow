@@ -69,6 +69,8 @@ final class AppCoordinator {
     }
 
     private(set) var storageRecoveryWarning: String?
+    private(set) var cachedItems: [ClipboardItem] = []
+    private(set) var isPanelVisible: Bool = false
     var focusTrigger: UUID = UUID()
     var searchFocusTrigger: UUID = UUID()
 
@@ -76,8 +78,8 @@ final class AppCoordinator {
     private let logger = Logger(subsystem: AppConstants.bundleID, category: "AppCoordinator")
     private let isUsingPersistentStore: Bool
     private var isStarted = false
+    private var needsItemsRefresh = true
     private var accessibilityObserver: NSObjectProtocol?
-    private var cachedItems: [ClipboardItem] = []
     private var settingsWindow: NSWindow?
 
     init(userDefaults: UserDefaults = .standard) {
@@ -155,7 +157,12 @@ final class AppCoordinator {
         self.updateService = updateService
 
         monitor.onHistoryChanged = { [weak self] in
-            self?.refreshCachedItems()
+            guard let self else { return }
+            if self.panelController.isVisible {
+                self.refreshCachedItems()
+            } else {
+                self.needsItemsRefresh = true
+            }
         }
 
         configurePanel()
@@ -237,8 +244,15 @@ final class AppCoordinator {
 
     func openPanel(mode: ViewMode? = nil) {
         let targetMode = mode ?? viewModel.viewMode
+        if monitor.hasPendingPasteboardChange {
+            Task { @MainActor [weak self] in
+                await self?.monitor.pollOnce()
+            }
+        }
         monitor.pruneExpiredItems()
-        refreshCachedItems()
+        if needsItemsRefresh {
+            refreshCachedItems()
+        }
         viewModel.refreshAccessibilityStatus()
         viewModel.setViewMode(targetMode, availableItems: cachedItems)
         focusTrigger = UUID()
@@ -254,7 +268,9 @@ final class AppCoordinator {
     }
 
     func toggleViewModeFromMenu() {
-        refreshCachedItems()
+        if needsItemsRefresh {
+            refreshCachedItems()
+        }
         viewModel.toggleViewMode(availableItems: cachedItems)
         if !panelController.isVisible {
             openPanel(mode: viewModel.viewMode)
@@ -316,6 +332,7 @@ final class AppCoordinator {
 
         panelController.onVisibilityChanged = { [weak self] isVisible in
             guard let self else { return }
+            self.isPanelVisible = isVisible
             if isVisible {
                 self.viewModel.refreshAccessibilityStatus()
             } else {
@@ -406,6 +423,7 @@ final class AppCoordinator {
             sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]
         )
         cachedItems = (try? modelContainer.mainContext.fetch(descriptor)) ?? []
+        needsItemsRefresh = false
     }
 
     private func handleKeyEvent(_ event: NSEvent) -> Bool {
@@ -507,6 +525,8 @@ private struct PanelHostContainerView: View {
             viewModel: coordinator.viewModel,
             updateService: coordinator.updateService,
             storageRecoveryWarning: coordinator.storageRecoveryWarning,
+            items: coordinator.cachedItems,
+            isPanelVisible: coordinator.isPanelVisible,
             focusTrigger: coordinator.focusTrigger,
             searchFocusTrigger: coordinator.searchFocusTrigger,
             onClose: {

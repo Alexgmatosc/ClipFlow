@@ -19,6 +19,7 @@
 		408151E2DCE81618F16229B3 /* SymbolPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCD540579F2AE93B24A4008 /* SymbolPickerView.swift */; };
 		41A091C3D322C18005073DF9 /* PanelViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AC98C6680867E52BD70BD2 /* PanelViewModel.swift */; };
 		4691D9C45CF704A40A2D5A81 /* MockAccessibilityChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEECDCB032864D611BEFA113 /* MockAccessibilityChecker.swift */; };
+		49CA78A32A703115DBE5C43E /* GlassIconButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE9180735C552CC9EEF835B2 /* GlassIconButton.swift */; };
 		4E94C652D294189D26F20BD6 /* MockKeyEventPoster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7BBA02EB5EDF63FA7BEA06 /* MockKeyEventPoster.swift */; };
 		55990FC9C8B895337552A943 /* FullClipboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7917F73F0531F4F6359472F8 /* FullClipboardView.swift */; };
 		565E4E748A6A4C76A1553A50 /* SecurityAndPrivacyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F6E22CAB8B67FF85DEA2EF2 /* SecurityAndPrivacyTests.swift */; };
@@ -125,6 +126,7 @@
 		DD1E6AC1CFCDA755D0BA1130 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E10E40E0D88EC81526EDB391 /* symbols.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = symbols.json; sourceTree = "<group>"; };
 		E239782C322FF97F77E60328 /* ClipboardClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardClassifier.swift; sourceTree = "<group>"; };
+		EE9180735C552CC9EEF835B2 /* GlassIconButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassIconButton.swift; sourceTree = "<group>"; };
 		F7B0714D814318AB19EEFE79 /* AppStoragePaths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoragePaths.swift; sourceTree = "<group>"; };
 		FBAB552C1F0FB138E570FCB6 /* CompactRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactRowView.swift; sourceTree = "<group>"; };
 		FC0AFB3BA0D1715C1C02A897 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -161,6 +163,7 @@
 			children = (
 				4D9C4FBBDABE6FA27FC32921 /* AccessibilityBannerView.swift */,
 				B6D26A55FF2347856E565402 /* EmptyStateView.swift */,
+				EE9180735C552CC9EEF835B2 /* GlassIconButton.swift */,
 				CE3FD6EE4428282A0B410E2B /* SearchFieldView.swift */,
 				CD525D9E8BA37F462844B722 /* StorageWarningBannerView.swift */,
 				CFDE437858292A97215CA7AE /* UpdateBannerView.swift */,
@@ -440,6 +443,7 @@
 				AA0614EC7E6B2F8D8A5FAABE /* EmptyStateView.swift in Sources */,
 				5FE902C2B72FEF60ADD3DEA4 /* FloatingPanelController.swift in Sources */,
 				55990FC9C8B895337552A943 /* FullClipboardView.swift in Sources */,
+				49CA78A32A703115DBE5C43E /* GlassIconButton.swift in Sources */,
 				28995569BA3A58FD37430FDB /* HotkeyManager.swift in Sources */,
 				FFDCB3F0A5A0A7291EB9BF16 /* ImageStorageManager.swift in Sources */,
 				BB8BE635A74DF8C22384DCDA /* PanelKeyboardRouter.swift in Sources */,

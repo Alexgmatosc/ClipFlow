@@ -44,8 +44,8 @@ enum AppConstants {
     static let defaultHistoryLimit = 100
     static let availableHistoryLimits = [25, 50, 100, 200, 500]
 
-    static let pollingInterval: TimeInterval = 0.5
-    static let pollingTolerance: TimeInterval = 0.1
+    static let pollingInterval: TimeInterval = 0.75
+    static let pollingTolerance: TimeInterval = 0.25
 
     /// Pasteboard type emitted by macOS Universal Clipboard (Handoff from iPhone/iPad).
     static let remoteClipboardPasteboardType = "com.apple.is-remote-clipboard"

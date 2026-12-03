@@ -44,9 +44,14 @@ final class ClipboardItem {
 
     var singleLinePreview: String {
         displayText
+            .prefix(240)
             .components(separatedBy: .whitespacesAndNewlines)
             .filter { !$0.isEmpty }
             .joined(separator: " ")
+    }
+
+    var cardPreviewText: String {
+        String(displayText.prefix(600))
     }
 
     @MainActor

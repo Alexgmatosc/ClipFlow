@@ -99,10 +99,22 @@ struct ClipboardCardView: View {
         .padding(.horizontal, 11)
         .padding(.top, 10)
         .padding(.bottom, 9)
-        .background(
-            backgroundColor,
-            in: RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
-        )
+        .background {
+            if isSelected || colorScheme == .light {
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
+                    .fill(backgroundColor)
+                    .shadow(
+                        color: isSelected
+                            ? DesignTokens.Colors.accent.opacity(colorScheme == .dark ? 0.22 : 0.14)
+                            : Color.black.opacity(0.05),
+                        radius: isSelected ? 4 : 3,
+                        y: isSelected ? 0 : 1
+                    )
+            } else {
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
+                    .fill(backgroundColor)
+            }
+        }
         .overlay {
             if isSelected {
                 RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
@@ -112,13 +124,6 @@ struct ClipboardCardView: View {
                     .strokeBorder(DesignTokens.Colors.cardSpecularBorder(for: colorScheme), lineWidth: 0.75)
             }
         }
-        .shadow(
-            color: isSelected
-                ? DesignTokens.Colors.accent.opacity(colorScheme == .dark ? 0.22 : 0.14)
-                : (colorScheme == .light ? Color.black.opacity(0.05) : .clear),
-            radius: isSelected ? 4 : 3,
-            y: isSelected ? 0 : 1
-        )
         .contentShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous))
         .onHover { hovering in
             isHovered = hovering
@@ -142,7 +147,7 @@ struct ClipboardCardView: View {
     private var cardBody: some View {
         switch item.type {
         case .code:
-            Text(item.displayText)
+            Text(item.cardPreviewText)
                 .font(DesignTokens.Typography.cardCode)
                 .foregroundStyle(DesignTokens.Colors.primary)
                 .lineLimit(3)
@@ -166,7 +171,7 @@ struct ClipboardCardView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(DesignTokens.Colors.accent)
 
-                Text(item.displayText)
+                Text(item.cardPreviewText)
                     .font(DesignTokens.Typography.cardURL)
                     .foregroundStyle(DesignTokens.Colors.accent)
                     .lineLimit(2)
@@ -232,7 +237,7 @@ struct ClipboardCardView: View {
             }
 
         case .text:
-            Text(item.displayText)
+            Text(item.cardPreviewText)
                 .font(DesignTokens.Typography.cardText)
                 .foregroundStyle(DesignTokens.Colors.primary)
                 .lineLimit(3)

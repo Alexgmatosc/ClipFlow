@@ -128,4 +128,17 @@ final class PerformanceTests: XCTestCase {
 
         XCTAssertNil(weakController, "FloatingPanelController should deallocate cleanly without retain cycles")
     }
+
+    func testLongStringPreviewTruncationCapsRenderCost() {
+        let longText = String(repeating: "SwiftUI   performance \n ", count: 5000) // >115 KB
+        let item = ClipboardItem(
+            contentHash: "long-preview",
+            type: .text,
+            textContent: longText
+        )
+
+        XCTAssertLessThanOrEqual(item.singleLinePreview.count, 240)
+        XCTAssertLessThanOrEqual(item.cardPreviewText.count, 600)
+        XCTAssertFalse(item.singleLinePreview.contains("  "))
+    }
 }

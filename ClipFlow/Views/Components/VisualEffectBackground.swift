@@ -11,12 +11,13 @@ struct VisualEffectBackground: NSViewRepresentable {
     var material: NSVisualEffectView.Material = .popover
     var blendingMode: NSVisualEffectView.BlendingMode = .behindWindow
     var cornerRadius: CGFloat = DesignTokens.Radius.panel
+    var isActive: Bool = true
 
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = DraggableVisualEffectView()
         view.material = material
         view.blendingMode = blendingMode
-        view.state = .active
+        view.state = isActive ? .active : .inactive
         view.wantsLayer = true
         view.layer?.cornerRadius = cornerRadius
         view.layer?.masksToBounds = true
@@ -26,7 +27,7 @@ struct VisualEffectBackground: NSViewRepresentable {
     func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
         nsView.material = material
         nsView.blendingMode = blendingMode
-        nsView.state = .active
+        nsView.state = isActive ? .active : .inactive
         nsView.layer?.cornerRadius = cornerRadius
     }
 }

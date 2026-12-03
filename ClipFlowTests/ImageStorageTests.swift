@@ -72,4 +72,25 @@ struct ImageStorageTests {
             try storage.saveImage(data: Data(repeating: 0x01, count: AppConstants.maxImageBytes + 1))
         }
     }
+
+    @Test("clearCache evicts in-memory thumbnails while preserving disk file for async reload")
+    func clearCacheEvictsAndReloadsFromDisk() async throws {
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ClipFlowClearCacheTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let storage = ImageStorageManager(directoryURL: tempDir)
+        let saved = try storage.saveImage(data: Self.makeValidPNGData(width: 48, height: 36))
+
+        let loaded = await storage.loadThumbnail(for: saved.filename, maxPixelSize: 64)
+        #expect(loaded != nil)
+        #expect(storage.cachedThumbnail(for: saved.filename, maxPixelSize: 64) != nil)
+
+        storage.clearCache()
+        #expect(storage.cachedThumbnail(for: saved.filename, maxPixelSize: 64) == nil)
+
+        let reloaded = await storage.loadThumbnail(for: saved.filename, maxPixelSize: 64)
+        #expect(reloaded != nil)
+        #expect(storage.cachedThumbnail(for: saved.filename, maxPixelSize: 64) != nil)
+    }
 }

@@ -16,18 +16,13 @@ struct CompactClipboardView: View {
     let onOpenAccessibilitySettings: () -> Void
 
     @FocusState private var isSearchFocused: Bool
-    @State private var isExpandHovered = false
-    @State private var isSettingsHovered = false
-
-    private var visibleItems: [ClipboardItem] {
-        viewModel.filteredItems(from: items)
-    }
 
     private var currentShortcutLabel: String {
         KeyboardShortcuts.getShortcut(for: .toggleClipFlow)?.description ?? "⌥⌘V"
     }
 
     var body: some View {
+        let visible = viewModel.filteredItems(from: items)
         VStack(spacing: 0) {
             if let storageRecoveryWarning {
                 StorageWarningBannerView(message: storageRecoveryWarning)
@@ -54,7 +49,7 @@ struct CompactClipboardView: View {
 
             compactHeader
             glassDivider
-            compactList
+            compactList(visibleItems: visible)
             Spacer(minLength: 0)
             glassDivider
             compactFooter
@@ -110,42 +105,29 @@ struct CompactClipboardView: View {
                         .strokeBorder(DesignTokens.Colors.cardSpecularBorder(for: colorScheme), lineWidth: 0.5)
                 )
 
-            Button(action: onOpenSettings) {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(isSettingsHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
-                    .frame(width: 26, height: 26)
-                    .background(
-                        isSettingsHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    )
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Ajustes")
-            .help("Ajustes (⌘,)")
-            .onHover { isSettingsHovered = $0 }
+            GlassIconButton(
+                systemName: "gearshape",
+                iconSize: 13,
+                buttonSize: 26,
+                accessibilityLabel: "Ajustes",
+                helpText: "Ajustes (⌘,)",
+                action: onOpenSettings
+            )
 
-            Button(action: onToggleViewMode) {
-                Image(systemName: "rectangle.expand.vertical")
-                    .font(.system(size: 13.5, weight: .medium))
-                    .foregroundStyle(isExpandHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
-                    .frame(width: 26, height: 26)
-                    .background(
-                        isExpandHovered ? DesignTokens.Colors.cardHover : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    )
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Cambiar a Vista Completa")
-            .help("Vista Completa (Tab)")
-            .onHover { isExpandHovered = $0 }
+            GlassIconButton(
+                systemName: "rectangle.expand.vertical",
+                iconSize: 13.5,
+                buttonSize: 26,
+                accessibilityLabel: "Cambiar a Vista Completa",
+                helpText: "Vista Completa (Tab)",
+                action: onToggleViewMode
+            )
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
     }
 
-    private var compactList: some View {
+    private func compactList(visibleItems: [ClipboardItem]) -> some View {
         Group {
             if visibleItems.isEmpty {
                 EmptyStateView(

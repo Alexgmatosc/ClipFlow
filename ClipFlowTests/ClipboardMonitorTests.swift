@@ -270,4 +270,56 @@ struct ClipboardMonitorTests {
         #expect(items[0].imageFilename != nil)
         #expect(items[0].imageDimensions == "24 × 18")
     }
+
+    @Test("pruneIfNeeded with fetchOffset removes oldest unpinned items beyond limit while preserving pinned")
+    func pruneIfNeededWithFetchOffsetPreservesPinned() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        harness.monitor.historyLimit = 2
+
+        let now = Date()
+        let pinnedOld = ClipboardItem(
+            contentHash: "pinned-old",
+            type: .text,
+            textContent: "Pinned forever",
+            isPinned: true,
+            lastUsedAt: now.addingTimeInterval(-1000)
+        )
+        harness.context.insert(pinnedOld)
+
+        for index in 1...4 {
+            let item = ClipboardItem(
+                contentHash: "unpinned-\(index)",
+                type: .text,
+                textContent: "Note \(index)",
+                isPinned: false,
+                lastUsedAt: now.addingTimeInterval(Double(-index * 10))
+            )
+            harness.context.insert(item)
+        }
+        try harness.context.save()
+
+        harness.monitor.pruneIfNeeded()
+
+        let remaining = try harness.fetchSortedByLastUsed()
+        let hashes = Set(remaining.map(\.contentHash))
+        #expect(hashes == Set(["unpinned-1", "unpinned-2", "pinned-old"]))
+    }
+
+    @Test("Toggling isPaused syncs changeCount on resume so items copied while paused are ignored")
+    func pauseSyncsChangeCountOnResume() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        harness.monitor.isPaused = true
+        harness.pasteboard.simulateCopy(strings: [.string: "secret-while-paused"])
+        #expect(harness.monitor.hasPendingPasteboardChange)
+
+        harness.monitor.isPaused = false
+        #expect(!harness.monitor.hasPendingPasteboardChange)
+
+        await harness.monitor.pollOnce()
+        #expect(try harness.fetchSortedByLastUsed().isEmpty)
+    }
 }

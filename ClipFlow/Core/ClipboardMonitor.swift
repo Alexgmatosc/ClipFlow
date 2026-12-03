@@ -6,7 +6,19 @@ import os
 
 @MainActor
 final class ClipboardMonitor {
-    var isPaused: Bool = false
+    var isPaused: Bool = false {
+        didSet {
+            guard isPaused != oldValue else { return }
+            if isPaused {
+                stopPollingTimer()
+            } else {
+                lastChangeCount = pasteboard.changeCount
+                if isStarted && !isSystemAsleep {
+                    startPollingTimer()
+                }
+            }
+        }
+    }
     var historyLimit: Int {
         didSet {
             userDefaults.set(historyLimit, forKey: AppConstants.UserDefaultsKeys.historyLimit)
@@ -32,6 +44,10 @@ final class ClipboardMonitor {
 
     var onHistoryChanged: (() -> Void)?
 
+    var hasPendingPasteboardChange: Bool {
+        pasteboard.changeCount != lastChangeCount
+    }
+
     private let pasteboard: PasteboardProviding
     private let workspace: WorkspaceProviding
     private let modelContext: ModelContext
@@ -42,8 +58,12 @@ final class ClipboardMonitor {
     private var lastChangeCount: Int
     private var ignoredChangeCount: Int?
     private var timer: Timer?
+    private var isStarted: Bool = false
+    private var isSystemAsleep: Bool = false
+    private var lastExpiredPruneAt: Date = .distantPast
+    private let expiredPruneThrottleInterval: TimeInterval = 5 * 60
     private var deactivationObserver: NSObjectProtocol?
-    private var wakeObserver: NSObjectProtocol?
+    private var sleepObservers: [NSObjectProtocol] = []
 
     init(
         pasteboard: PasteboardProviding,
@@ -84,62 +104,112 @@ final class ClipboardMonitor {
     }
 
     func start() {
-        guard timer == nil else { return }
+        guard !isStarted else { return }
+        isStarted = true
+        startPollingTimer()
+
+        let nc = NSWorkspace.shared.notificationCenter
+
+        // Poll immediately when an app loses focus so a rapid Cmd+C -> Cmd+Tab
+        // attributes the copy to the app that was actually active when copying.
+        deactivationObserver = nc.addObserver(
+            forName: NSWorkspace.didDeactivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            MainActor.assumeIsolated {
+                guard let self,
+                      !self.isPaused,
+                      self.pasteboard.changeCount != self.lastChangeCount,
+                      let app else {
+                    return
+                }
+                let deactivatedInfo = RunningAppInfo(
+                    name: app.localizedName ?? app.bundleIdentifier ?? "App",
+                    bundleID: app.bundleIdentifier,
+                    pid: app.processIdentifier
+                )
+                Task { @MainActor [weak self] in
+                    await self?.pollOnce(overrideSourceApp: deactivatedInfo)
+                }
+            }
+        }
+
+        // Stop polling completely when Mac/screen sleeps; resume and prune on wake.
+        let willSleep = nc.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.isSystemAsleep = true
+                self?.stopPollingTimer()
+            }
+        }
+        let screensDidSleep = nc.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.isSystemAsleep = true
+                self?.stopPollingTimer()
+            }
+        }
+        let screensDidWake = nc.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.isSystemAsleep = false
+                if self.isStarted && !self.isPaused {
+                    self.startPollingTimer()
+                }
+            }
+        }
+        let didWake = nc.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.isSystemAsleep = false
+                if self.isStarted && !self.isPaused {
+                    self.startPollingTimer()
+                }
+                self.pruneExpiredItems()
+            }
+        }
+        sleepObservers = [willSleep, screensDidSleep, screensDidWake, didWake]
+    }
+
+    func stop() {
+        isStarted = false
+        stopPollingTimer()
+        let nc = NSWorkspace.shared.notificationCenter
+        if let deactivationObserver {
+            nc.removeObserver(deactivationObserver)
+            self.deactivationObserver = nil
+        }
+        for observer in sleepObservers {
+            nc.removeObserver(observer)
+        }
+        sleepObservers.removeAll()
+    }
+
+    private func startPollingTimer() {
+        guard timer == nil, !isPaused, !isSystemAsleep else { return }
         let newTimer = Timer(
             timeInterval: AppConstants.pollingInterval,
             repeats: true
         ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                await self?.pollOnce()
+            MainActor.assumeIsolated {
+                guard let self,
+                      !self.isPaused,
+                      self.pasteboard.changeCount != self.lastChangeCount else {
+                    return
+                }
+                Task { @MainActor [weak self] in
+                    await self?.pollOnce()
+                }
             }
         }
         newTimer.tolerance = AppConstants.pollingTolerance
         RunLoop.main.add(newTimer, forMode: .common)
         timer = newTimer
-
-        // Poll immediately when an app loses focus so a rapid Cmd+C -> Cmd+Tab
-        // attributes the copy to the app that was actually active when copying.
-        deactivationObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didDeactivateApplicationNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else {
-                return
-            }
-            let deactivatedInfo = RunningAppInfo(
-                name: app.localizedName ?? app.bundleIdentifier ?? "App",
-                bundleID: app.bundleIdentifier,
-                pid: app.processIdentifier
-            )
-            Task { @MainActor [weak self] in
-                await self?.pollOnce(overrideSourceApp: deactivatedInfo)
-            }
-        }
-
-        // Purge expired items immediately when the Mac wakes from sleep.
-        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didWakeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.pruneExpiredItems()
-            }
-        }
     }
 
-    func stop() {
+    private func stopPollingTimer() {
         timer?.invalidate()
         timer = nil
-        if let deactivationObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(deactivationObserver)
-            self.deactivationObserver = nil
-        }
-        if let wakeObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
-            self.wakeObserver = nil
-        }
     }
 
     func markNextChangeAsSelfOriginated(expectedChangeCount: Int) {
@@ -189,14 +259,20 @@ final class ClipboardMonitor {
 
         // 4. Extract raw candidate on MainActor, then hash & process off MainActor.
         let textCandidate = pasteboard.string(forType: .string)
-        let hasUsableText = textCandidate.map { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? false
+        let isOversizedText = textCandidate.map { $0.utf8.count > AppConstants.maxTextBytes } ?? false
+        let hasUsableText: Bool
+        if let text = textCandidate, !isOversizedText {
+            hasUsableText = text.contains(where: { !$0.isWhitespace })
+        } else {
+            hasUsableText = false
+        }
         let hasRichText = types.contains(.rtf) || types.contains(.html)
         let pngIndex = types.firstIndex(of: .png)
         let stringIndex = types.firstIndex(of: .string)
         let pngBeforeString = pngIndex.map { idx in
             stringIndex.map { idx < $0 } ?? true
         } ?? false
-        let shouldPreferImage = !hasUsableText || (types.contains(.png) && (!hasRichText || pngBeforeString))
+        let shouldPreferImage = (!hasUsableText && !isOversizedText) || (types.contains(.png) && (!hasRichText || pngBeforeString))
 
         let imageCandidate: Data? = shouldPreferImage
             ? (pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff))
@@ -287,9 +363,10 @@ final class ClipboardMonitor {
 
     func persist(payload: CapturedClipboardPayload) {
         let targetHash = payload.contentHash
-        let descriptor = FetchDescriptor<ClipboardItem>(
+        var descriptor = FetchDescriptor<ClipboardItem>(
             predicate: #Predicate<ClipboardItem> { $0.contentHash == targetHash }
         )
+        descriptor.fetchLimit = 1
 
         do {
             let existing = try modelContext.fetch(descriptor)
@@ -337,6 +414,7 @@ final class ClipboardMonitor {
     }
 
     func pruneExpiredItems(now: Date = Date()) {
+        lastExpiredPruneAt = now
         guard let maxAge = retentionPolicy.timeInterval else { return }
         let cutoff = now.addingTimeInterval(-maxAge)
 
@@ -361,18 +439,21 @@ final class ClipboardMonitor {
     }
 
     func pruneIfNeeded() {
-        pruneExpiredItems()
+        let now = Date()
+        if now.timeIntervalSince(lastExpiredPruneAt) >= expiredPruneThrottleInterval {
+            pruneExpiredItems(now: now)
+        }
 
-        let descriptor = FetchDescriptor<ClipboardItem>(
+        var descriptor = FetchDescriptor<ClipboardItem>(
             predicate: #Predicate<ClipboardItem> { $0.isPinned == false },
             sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]
         )
+        descriptor.fetchOffset = historyLimit
 
         do {
-            let unpinned = try modelContext.fetch(descriptor)
-            guard unpinned.count > historyLimit else { return }
+            let itemsToRemove = try modelContext.fetch(descriptor)
+            guard !itemsToRemove.isEmpty else { return }
 
-            let itemsToRemove = unpinned.dropFirst(historyLimit)
             for item in itemsToRemove {
                 if let filename = item.imageFilename {
                     imageStorage.deleteImage(filename: filename)

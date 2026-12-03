@@ -1,5 +1,4 @@
 import AppKit
-import SwiftData
 import SwiftUI
 
 struct PanelRootView: View {
@@ -10,9 +9,8 @@ struct PanelRootView: View {
     @Bindable var viewModel: PanelViewModel
     var updateService: UpdateService?
     var storageRecoveryWarning: String?
-    @Query(sort: [SortDescriptor(\ClipboardItem.lastUsedAt, order: .reverse)])
-    private var items: [ClipboardItem]
-
+    let items: [ClipboardItem]
+    let isPanelVisible: Bool
     let focusTrigger: UUID
     let searchFocusTrigger: UUID
     let onClose: () -> Void
@@ -147,7 +145,8 @@ struct PanelRootView: View {
             VisualEffectBackground(
                 material: colorScheme == .dark ? .hudWindow : .popover,
                 blendingMode: .behindWindow,
-                cornerRadius: DesignTokens.Radius.panel
+                cornerRadius: DesignTokens.Radius.panel,
+                isActive: isPanelVisible
             )
             DesignTokens.Colors.panelTintGradient(for: colorScheme)
         }

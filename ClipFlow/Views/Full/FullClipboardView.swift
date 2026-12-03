@@ -17,22 +17,15 @@ struct FullClipboardView: View {
     let onOpenAccessibilitySettings: () -> Void
 
     @FocusState private var isSearchFocused: Bool
-    @State private var isClearAllHovered = false
     @State private var isConfirmingClearAll = false
     @State private var clearConfirmTask: Task<Void, Never>?
-    @State private var isCompactBtnHovered = false
-    @State private var isSettingsBtnHovered = false
-    @State private var isCloseBtnHovered = false
-
-    private var visibleItems: [ClipboardItem] {
-        viewModel.filteredItems(from: items)
-    }
 
     private var hasUnpinnedItems: Bool {
         items.contains { !$0.isPinned }
     }
 
     var body: some View {
+        let visible = viewModel.filteredItems(from: items)
         VStack(spacing: 0) {
             if let storageRecoveryWarning {
                 StorageWarningBannerView(message: storageRecoveryWarning)
@@ -65,7 +58,7 @@ struct FullClipboardView: View {
                 .blendMode(colorScheme == .dark && !reduceTransparency ? .plusLighter : .normal)
             sectionHeader
             searchBar
-            scrollContent
+            scrollContent(visibleItems: visible)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onChange(of: searchFocusTrigger) { _, _ in
@@ -94,64 +87,28 @@ struct FullClipboardView: View {
                 .allowsHitTesting(false)
 
             HStack(spacing: 0) {
-                Button(action: onClose) {
-                    ZStack {
-                        Circle()
-                            .fill(Color(red: 1.0, green: 0.373, blue: 0.341))
-                            .frame(width: 12, height: 12)
-                            .overlay(
-                                Circle()
-                                    .strokeBorder(Color.black.opacity(0.18), lineWidth: 0.5)
-                            )
-
-                        if isCloseBtnHovered {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 6.5, weight: .bold))
-                                .foregroundStyle(Color.black.opacity(0.55))
-                        }
-                    }
-                    .frame(width: 24, height: 24)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Cerrar ventana")
-                .help("Cerrar (Esc)")
-                .onHover { isCloseBtnHovered = $0 }
+                ClosePanelButton(action: onClose)
 
                 Spacer()
 
                 HStack(spacing: 2) {
-                    Button(action: onOpenSettings) {
-                        Image(systemName: "gearshape")
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(isSettingsBtnHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
-                            .frame(width: 24, height: 24)
-                            .background(
-                                isSettingsBtnHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
-                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            )
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Ajustes")
-                    .help("Ajustes (⌘,)")
-                    .onHover { isSettingsBtnHovered = $0 }
+                    GlassIconButton(
+                        systemName: "gearshape",
+                        iconSize: 12,
+                        buttonSize: 24,
+                        accessibilityLabel: "Ajustes",
+                        helpText: "Ajustes (⌘,)",
+                        action: onOpenSettings
+                    )
 
-                    Button(action: onToggleViewMode) {
-                        Image(systemName: "rectangle.compress.vertical")
-                            .font(.system(size: 12.5, weight: .medium))
-                            .foregroundStyle(isCompactBtnHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
-                            .frame(width: 24, height: 24)
-                            .background(
-                                isCompactBtnHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
-                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            )
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Cambiar a Vista Compacta")
-                    .help("Vista Compacta (Tab)")
-                    .onHover { isCompactBtnHovered = $0 }
+                    GlassIconButton(
+                        systemName: "rectangle.compress.vertical",
+                        iconSize: 12.5,
+                        buttonSize: 24,
+                        accessibilityLabel: "Cambiar a Vista Compacta",
+                        helpText: "Vista Compacta (Tab)",
+                        action: onToggleViewMode
+                    )
                 }
             }
             .padding(.horizontal, 8)
@@ -211,36 +168,9 @@ struct FullClipboardView: View {
             Spacer()
 
             if !viewModel.isPickerTab && hasUnpinnedItems {
-                Button {
+                ClearAllHistoryButton(isConfirming: isConfirmingClearAll) {
                     handleClearAllTap()
-                } label: {
-                    Text(isConfirmingClearAll ? String(localized: "¿Seguro?") : String(localized: "Borrar todo"))
-                        .font(DesignTokens.Typography.clearAll)
-                        .foregroundStyle(
-                            (isConfirmingClearAll || isClearAllHovered)
-                                ? DesignTokens.Colors.destructive
-                                : DesignTokens.Colors.secondary
-                        )
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 3.5)
-                        .background(
-                            (isConfirmingClearAll || isClearAllHovered)
-                                ? DesignTokens.Colors.destructiveHoverBg
-                                : DesignTokens.Colors.cardHover,
-                            in: Capsule()
-                        )
-                        .overlay(
-                            Capsule()
-                                .strokeBorder(
-                                    (isConfirmingClearAll || isClearAllHovered)
-                                        ? DesignTokens.Colors.destructive.opacity(0.35)
-                                        : DesignTokens.Colors.separator,
-                                    lineWidth: 0.5
-                                )
-                        )
                 }
-                .buttonStyle(.plain)
-                .onHover { isClearAllHovered = $0 }
             }
         }
         .padding(.horizontal, 14)
@@ -263,7 +193,7 @@ struct FullClipboardView: View {
         .padding(.bottom, 8)
     }
 
-    private var scrollContent: some View {
+    private func scrollContent(visibleItems: [ClipboardItem]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 Group {

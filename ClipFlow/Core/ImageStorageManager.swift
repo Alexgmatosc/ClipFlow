@@ -20,6 +20,7 @@ final class ImageStorageManager: @unchecked Sendable {
     private let cache: NSCache<NSString, NSImage>
     private let cacheKeysByFilename = OSAllocatedUnfairLock<[String: Set<String>]>(initialState: [:])
     private let logger = Logger(subsystem: AppConstants.bundleID, category: "ImageStorage")
+    private var memoryPressureSource: DispatchSourceMemoryPressure?
 
     init(directoryURL: URL = ImageStorageManager.defaultDirectoryURL) {
         self.directoryURL = directoryURL
@@ -30,6 +31,27 @@ final class ImageStorageManager: @unchecked Sendable {
         self.cache = cache
 
         ensureDirectoryExistsWithSecurePermissions()
+
+        let source = DispatchSource.makeMemoryPressureSource(
+            eventMask: [.warning, .critical],
+            queue: .global(qos: .utility)
+        )
+        source.setEventHandler { [weak self] in
+            self?.clearCache()
+        }
+        source.resume()
+        self.memoryPressureSource = source
+    }
+
+    deinit {
+        memoryPressureSource?.cancel()
+    }
+
+    func clearCache() {
+        cache.removeAllObjects()
+        cacheKeysByFilename.withLock { map in
+            map.removeAll()
+        }
     }
 
     func ensureDirectoryExistsWithSecurePermissions() {
