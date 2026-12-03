@@ -47,6 +47,10 @@ jobs:
             echo "Error: Mandatory Ed25519 signature dist/ClipFlow.zip.sig was not generated." >&2
             exit 1
           fi
+          if [[ ! -f "dist/ClipFlow.dmg" || ! -f "dist/ClipFlow.dmg.sha256" ]]; then
+            echo "Error: Mandatory disk image dist/ClipFlow.dmg (and checksum) was not generated." >&2
+            exit 1
+          fi
 
       - name: Publish GitHub Release assets
         env:
@@ -56,6 +60,8 @@ jobs:
             "dist/ClipFlow.zip" \
             "dist/ClipFlow.zip.sig" \
             "dist/ClipFlow.zip.sha256" \
+            "dist/ClipFlow.dmg" \
+            "dist/ClipFlow.dmg.sha256" \
             "dist/Casks/clipflow.rb" \
             --title "ClipFlow ${{ steps.meta.outputs.tag }}" \
             --generate-notes

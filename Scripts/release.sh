@@ -23,7 +23,7 @@ for arg in "$@"; do
   esac
 done
 
-VERSION="${POSITIONAL[0]:-0.8.0}"
+VERSION="${POSITIONAL[0]:-0.8.1}"
 BUILD_NUMBER="${POSITIONAL[1]:-$(git -C "${ROOT_DIR}" rev-list --count HEAD 2>/dev/null || echo 1)}"
 
 DIST_DIR="${ROOT_DIR}/dist"
@@ -32,6 +32,8 @@ APP_PATH="${DIST_DIR}/ClipFlow.app"
 ZIP_PATH="${DIST_DIR}/ClipFlow.zip"
 SIG_PATH="${ZIP_PATH}.sig"
 SHA_PATH="${ZIP_PATH}.sha256"
+DMG_PATH="${DIST_DIR}/ClipFlow.dmg"
+DMG_SHA_PATH="${DMG_PATH}.sha256"
 CASK_DIR="${DIST_DIR}/Casks"
 CASK_PATH="${CASK_DIR}/clipflow.rb"
 SIGN_TOOL="${ROOT_DIR}/Scripts/sign_release.swift"
@@ -47,13 +49,13 @@ if [[ "${UNSIGNED_DEV}" == "false" ]]; then
   fi
 fi
 
-echo "==> [1/8] Running full test suite..."
+echo "==> [1/9] Running full test suite..."
 xcodebuild test \
   -scheme "${SCHEME}" \
   -destination 'platform=macOS' \
   -quiet
 
-echo "==> [2/8] Building Universal Release binary (arm64 + x86_64) v${VERSION} (${BUILD_NUMBER})..."
+echo "==> [2/9] Building Universal Release binary (arm64 + x86_64) v${VERSION} (${BUILD_NUMBER})..."
 rm -rf "${DIST_DIR}" "${BUILD_DIR}"
 mkdir -p "${DIST_DIR}" "${CASK_DIR}"
 
@@ -78,19 +80,34 @@ fi
 cp -R "${BUILT_APP}" "${APP_PATH}"
 rm -rf "${BUILD_DIR}"
 
-echo "==> [3/8] Signing ClipFlow.app (ad-hoc)..."
+echo "==> [3/9] Signing ClipFlow.app (ad-hoc)..."
 codesign --force --deep --sign - "${APP_PATH}"
 
-echo "==> [4/8] Verifying code signature..."
+echo "==> [4/9] Verifying code signature..."
 codesign --verify --deep --strict --verbose=2 "${APP_PATH}"
 
-echo "==> [5/8] Packaging ClipFlow.zip and calculating SHA-256..."
+echo "==> [5/9] Packaging ClipFlow.zip and calculating SHA-256..."
 ditto -c -k --sequesterRsrc --keepParent "${APP_PATH}" "${ZIP_PATH}"
 SHA256="$(shasum -a 256 "${ZIP_PATH}" | awk '{print $1}')"
 echo "${SHA256}  ClipFlow.zip" > "${SHA_PATH}"
 echo "    SHA-256: ${SHA256}"
 
-echo "==> [6/8] Signing release archive with Ed25519..."
+echo "==> [6/9] Packaging ClipFlow.dmg and calculating SHA-256..."
+DMG_STAGE="$(mktemp -d)"
+cp -R "${APP_PATH}" "${DMG_STAGE}/ClipFlow.app"
+ln -s /Applications "${DMG_STAGE}/Applications"
+hdiutil create \
+  -volname "ClipFlow ${VERSION}" \
+  -srcfolder "${DMG_STAGE}" \
+  -ov \
+  -format UDZO \
+  "${DMG_PATH}"
+rm -rf "${DMG_STAGE}"
+DMG_SHA256="$(shasum -a 256 "${DMG_PATH}" | awk '{print $1}')"
+echo "${DMG_SHA256}  ClipFlow.dmg" > "${DMG_SHA_PATH}"
+echo "    DMG SHA-256: ${DMG_SHA256}"
+
+echo "==> [7/9] Signing release archive with Ed25519..."
 if [[ "${UNSIGNED_DEV}" == "false" ]]; then
   "${SIGN_TOOL}" sign "${ZIP_PATH}"
   PUB_KEY="$(grep -E 'updateSigningPublicKeyBase64\s*=' "${ROOT_DIR}/ClipFlow/App/AppConstants.swift" | sed -E 's/.*"([^"]+)".*/\1/')"
@@ -103,7 +120,7 @@ else
   echo "    [WARN] Skipping Ed25519 signature (--unsigned-dev)"
 fi
 
-echo "==> [7/8] Generating Homebrew Cask at ${CASK_PATH}..."
+echo "==> [8/9] Generating Homebrew Cask at ${CASK_PATH}..."
 cat > "${CASK_PATH}" <<EOF
 cask "clipflow" do
   version "${VERSION}"
@@ -135,17 +152,19 @@ cask "clipflow" do
 end
 EOF
 
-echo "==> [8/8] Validating generated Cask and script syntax..."
+echo "==> [9/9] Validating generated Cask and script syntax..."
 ruby -c "${CASK_PATH}"
 bash -n "${ROOT_DIR}/Scripts/release.sh"
 bash -n "${ROOT_DIR}/Scripts/install.sh"
 
 echo ""
 echo "Release v${VERSION} (${BUILD_NUMBER}) ready:"
-echo "  - App:      ${APP_PATH}"
-echo "  - Zip:      ${ZIP_PATH}"
-echo "  - Checksum: ${SHA_PATH}"
+echo "  - App:          ${APP_PATH}"
+echo "  - Zip:          ${ZIP_PATH}"
+echo "  - Zip Checksum: ${SHA_PATH}"
+echo "  - DMG:          ${DMG_PATH}"
+echo "  - DMG Checksum: ${DMG_SHA_PATH}"
 if [[ -f "${SIG_PATH}" ]]; then
-  echo "  - Sig:      ${SIG_PATH}"
+  echo "  - Sig:          ${SIG_PATH}"
 fi
-echo "  - Cask:     ${CASK_PATH}"
+echo "  - Cask:         ${CASK_PATH}"

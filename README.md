@@ -29,7 +29,13 @@ Native macOS clipboard history manager (macOS 14.0+ Sonoma / Sequoia), built wit
 
 ## Installation
 
-### One-line installer (no Homebrew or Xcode required)
+### Direct Download (`.dmg` — Recommended for most users)
+
+1. Download [**ClipFlow.dmg**](https://github.com/Alexgmatosc/ClipFlow/releases/latest/download/ClipFlow.dmg) (checksum available in `ClipFlow.dmg.sha256`).
+2. Open the `.dmg` and drag **ClipFlow.app** into the **Applications** folder.
+3. Open **ClipFlow** from Applications (on first launch, if macOS Gatekeeper warns about an unidentified developer, right-click `ClipFlow.app` → **Open**, or allow it in *System Settings → Privacy & Security*).
+
+### One-line installer (Terminal — no Homebrew or Xcode required)
 
 Verifies SHA-256 integrity before installing to `/Applications/ClipFlow.app`:
 
@@ -71,7 +77,7 @@ ClipFlow is a free, open-source indie macOS app distributed without a paid Apple
 
 ```bash
 git clone https://github.com/Alexgmatosc/ClipFlow.git && cd ClipFlow
-./Scripts/release.sh 0.8.0 --unsigned-dev && open dist/ClipFlow.app
+./Scripts/release.sh 0.8.1 --unsigned-dev && open dist/ClipFlow.app
 ```
 
 ## License

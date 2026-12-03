@@ -83,5 +83,6 @@ enum AppConstants {
         static let ignoreRemoteClipboard = "clipflow.ignoreRemoteClipboard"
         static let retentionPolicy = "clipflow.retentionPolicy"
         static let autoCheckUpdates = "clipflow.autoCheckUpdates"
+        static let hasCompletedFirstLaunch = "clipflow.hasCompletedFirstLaunch"
     }
 }

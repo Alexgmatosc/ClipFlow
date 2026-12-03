@@ -185,6 +185,10 @@ final class AppCoordinator {
             hotkeyManager.register { [weak self] in
                 self?.togglePanel()
             }
+            if !userDefaults.bool(forKey: AppConstants.UserDefaultsKeys.hasCompletedFirstLaunch) {
+                userDefaults.set(true, forKey: AppConstants.UserDefaultsKeys.hasCompletedFirstLaunch)
+                openPanel()
+            }
         }
     }
 
