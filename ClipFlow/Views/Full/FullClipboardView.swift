@@ -3,6 +3,7 @@ import SwiftUI
 struct FullClipboardView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Bindable var viewModel: PanelViewModel
     var updateService: UpdateService?
     var storageRecoveryWarning: String?
@@ -58,7 +59,10 @@ struct FullClipboardView: View {
 
             topChrome
             tabBar
-            Divider()
+            Rectangle()
+                .fill(DesignTokens.Colors.glassDivider(for: colorScheme))
+                .frame(height: 0.5)
+                .blendMode(colorScheme == .dark && !reduceTransparency ? .plusLighter : .normal)
             sectionHeader
             searchBar
             scrollContent
@@ -169,9 +173,15 @@ struct FullClipboardView: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: 30)
                             .background(
-                                isActive ? DesignTokens.Colors.selectedBg : Color.clear,
+                                isActive ? DesignTokens.Colors.selectedBackground(for: colorScheme) : Color.clear,
                                 in: RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
                             )
+                            .overlay {
+                                if isActive {
+                                    RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
+                                        .strokeBorder(DesignTokens.Colors.cardSpecularBorder(for: colorScheme), lineWidth: 0.5)
+                                }
+                            }
 
                         if isActive {
                             Capsule()

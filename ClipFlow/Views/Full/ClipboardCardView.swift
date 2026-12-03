@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ClipboardCardView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let item: ClipboardItem
     let isSelected: Bool
     let imageStorage: ImageStorageManager?
@@ -102,17 +103,21 @@ struct ClipboardCardView: View {
             backgroundColor,
             in: RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
-                .strokeBorder(
-                    isSelected ? DesignTokens.Colors.accent : DesignTokens.Colors.cardBorder(for: colorScheme),
-                    lineWidth: isSelected ? 1 : 0.5
-                )
-        )
+        .overlay {
+            if isSelected {
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
+                    .strokeBorder(DesignTokens.Colors.accent, lineWidth: 1)
+            } else {
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous)
+                    .strokeBorder(DesignTokens.Colors.cardSpecularBorder(for: colorScheme), lineWidth: 0.75)
+            }
+        }
         .shadow(
-            color: colorScheme == .light ? Color.black.opacity(0.04) : .clear,
-            radius: 2,
-            y: 1
+            color: isSelected
+                ? DesignTokens.Colors.accent.opacity(colorScheme == .dark ? 0.22 : 0.14)
+                : (colorScheme == .light ? Color.black.opacity(0.05) : .clear),
+            radius: isSelected ? 4 : 3,
+            y: isSelected ? 0 : 1
         )
         .contentShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.card, style: .continuous))
         .onHover { hovering in
@@ -128,9 +133,9 @@ struct ClipboardCardView: View {
             return DesignTokens.Colors.selectedBackground(for: colorScheme)
         }
         if isHovered {
-            return DesignTokens.Colors.cardHoverBackground(for: colorScheme)
+            return DesignTokens.Colors.cardHoverBackground(for: colorScheme, reduceTransparency: reduceTransparency)
         }
-        return DesignTokens.Colors.cardBackground(for: colorScheme)
+        return DesignTokens.Colors.cardBackground(for: colorScheme, reduceTransparency: reduceTransparency)
     }
 
     @ViewBuilder
@@ -145,8 +150,14 @@ struct ClipboardCardView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
                 .background(
-                    DesignTokens.Colors.codeBackground(for: colorScheme),
+                    reduceTransparency
+                        ? AnyShapeStyle(DesignTokens.Colors.codeBackground(for: colorScheme))
+                        : AnyShapeStyle(.ultraThinMaterial),
                     in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .strokeBorder(DesignTokens.Colors.cardSpecularBorder(for: colorScheme), lineWidth: 0.5)
                 )
 
         case .url:

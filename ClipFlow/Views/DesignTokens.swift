@@ -49,24 +49,86 @@ enum DesignTokens {
             scheme == .dark ? Color(white: 0.12).opacity(0.35) : Color.white.opacity(0.58)
         }
 
-        static func cardBackground(for scheme: ColorScheme) -> Color {
-            scheme == .dark ? Color.white.opacity(0.075) : Color.white.opacity(0.82)
+        static func panelTintGradient(for scheme: ColorScheme) -> LinearGradient {
+            if scheme == .dark {
+                return LinearGradient(
+                    colors: [Color.white.opacity(0.05), Color.black.opacity(0.16), Color.black.opacity(0.24)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            return LinearGradient(
+                colors: [Color.white.opacity(0.56), Color.white.opacity(0.38)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
         }
 
-        static func cardHoverBackground(for scheme: ColorScheme) -> Color {
-            scheme == .dark ? Color.white.opacity(0.13) : Color.white.opacity(0.96)
+        static func specularBorder(for scheme: ColorScheme) -> LinearGradient {
+            if scheme == .dark {
+                return LinearGradient(
+                    colors: [Color.white.opacity(0.30), Color.white.opacity(0.10), Color.white.opacity(0.04)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            return LinearGradient(
+                colors: [Color.white.opacity(0.92), Color.white.opacity(0.45), Color.white.opacity(0.20)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+
+        static func cardSpecularBorder(for scheme: ColorScheme) -> LinearGradient {
+            if scheme == .dark {
+                return LinearGradient(
+                    colors: [Color.white.opacity(0.18), Color.white.opacity(0.06)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            return LinearGradient(
+                colors: [Color.white.opacity(0.85), Color.black.opacity(0.08)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+
+        static func glassDivider(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.09) : Color.black.opacity(0.08)
+        }
+
+        static func keycapBackground(for scheme: ColorScheme) -> Color {
+            scheme == .dark ? Color.white.opacity(0.08) : Color.white.opacity(0.65)
+        }
+
+        static func cardBackground(for scheme: ColorScheme, reduceTransparency: Bool = false) -> Color {
+            if reduceTransparency {
+                return Color(nsColor: .controlBackgroundColor)
+            }
+            return scheme == .dark ? Color.white.opacity(0.055) : Color.white.opacity(0.62)
+        }
+
+        static func cardHoverBackground(for scheme: ColorScheme, reduceTransparency: Bool = false) -> Color {
+            if reduceTransparency {
+                return scheme == .dark ? Color(white: 0.24) : Color(white: 0.94)
+            }
+            return scheme == .dark ? Color.white.opacity(0.105) : Color.white.opacity(0.82)
         }
 
         static func selectedBackground(for scheme: ColorScheme) -> Color {
-            scheme == .dark ? Color.accentColor.opacity(0.24) : Color.accentColor.opacity(0.14)
+            scheme == .dark ? Color.accentColor.opacity(0.26) : Color.accentColor.opacity(0.16)
         }
 
         static func cardBorder(for scheme: ColorScheme) -> Color {
             scheme == .dark ? Color.white.opacity(0.11) : Color.black.opacity(0.09)
         }
 
-        static func searchBackground(for scheme: ColorScheme) -> Color {
-            scheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.055)
+        static func searchBackground(for scheme: ColorScheme, reduceTransparency: Bool = false) -> Color {
+            if reduceTransparency {
+                return Color(nsColor: .textBackgroundColor)
+            }
+            return scheme == .dark ? Color.black.opacity(0.20) : Color.black.opacity(0.045)
         }
 
         static func controlSubtleFill(for scheme: ColorScheme) -> Color {

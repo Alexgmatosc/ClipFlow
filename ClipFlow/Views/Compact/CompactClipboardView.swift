@@ -3,6 +3,7 @@ import SwiftUI
 
 struct CompactClipboardView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Bindable var viewModel: PanelViewModel
     var updateService: UpdateService?
     var storageRecoveryWarning: String?
@@ -52,10 +53,10 @@ struct CompactClipboardView: View {
             }
 
             compactHeader
-            Divider()
+            glassDivider
             compactList
             Spacer(minLength: 0)
-            Divider()
+            glassDivider
             compactFooter
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -76,6 +77,13 @@ struct CompactClipboardView: View {
         }
     }
 
+    private var glassDivider: some View {
+        Rectangle()
+            .fill(DesignTokens.Colors.glassDivider(for: colorScheme))
+            .frame(height: 0.5)
+            .blendMode(colorScheme == .dark && !reduceTransparency ? .plusLighter : .normal)
+    }
+
     private var compactHeader: some View {
         HStack(spacing: 8) {
             SearchFieldView(
@@ -94,12 +102,12 @@ struct CompactClipboardView: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(
-                    DesignTokens.Colors.cardHover,
+                    DesignTokens.Colors.keycapBackground(for: colorScheme),
                     in: RoundedRectangle(cornerRadius: DesignTokens.Radius.badge, style: .continuous)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: DesignTokens.Radius.badge, style: .continuous)
-                        .strokeBorder(DesignTokens.Colors.separator, lineWidth: 0.5)
+                        .strokeBorder(DesignTokens.Colors.cardSpecularBorder(for: colorScheme), lineWidth: 0.5)
                 )
 
             Button(action: onOpenSettings) {

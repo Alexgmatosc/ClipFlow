@@ -49,6 +49,7 @@ struct SearchFieldView: View {
 
 private struct SearchFieldChromeModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let isFramed: Bool
     let isFocused: Bool
 
@@ -58,16 +59,19 @@ private struct SearchFieldChromeModifier: ViewModifier {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 5)
                 .background(
-                    DesignTokens.Colors.searchBackground(for: colorScheme),
+                    DesignTokens.Colors.searchBackground(for: colorScheme, reduceTransparency: reduceTransparency),
                     in: RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
-                        .strokeBorder(
-                            isFocused ? DesignTokens.Colors.accent : DesignTokens.Colors.cardBorder(for: colorScheme),
-                            lineWidth: isFocused ? 1 : 0.5
-                        )
-                )
+                .overlay {
+                    if isFocused {
+                        RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
+                            .strokeBorder(DesignTokens.Colors.accent, lineWidth: 1)
+                    } else {
+                        RoundedRectangle(cornerRadius: DesignTokens.Radius.control, style: .continuous)
+                            .strokeBorder(DesignTokens.Colors.cardSpecularBorder(for: colorScheme), lineWidth: 0.75)
+                    }
+                }
+                .shadow(color: isFocused ? DesignTokens.Colors.accent.opacity(0.22) : .clear, radius: 4)
         } else {
             content
         }

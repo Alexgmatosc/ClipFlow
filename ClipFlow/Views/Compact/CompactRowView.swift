@@ -3,6 +3,7 @@ import SwiftUI
 
 struct CompactRowView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let item: ClipboardItem
     let slotNumber: Int
     let isSelected: Bool
@@ -79,12 +80,12 @@ struct CompactRowView: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(
-                    DesignTokens.Colors.cardHover,
+                    DesignTokens.Colors.keycapBackground(for: colorScheme),
                     in: RoundedRectangle(cornerRadius: DesignTokens.Radius.badge, style: .continuous)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: DesignTokens.Radius.badge, style: .continuous)
-                        .strokeBorder(DesignTokens.Colors.separator, lineWidth: 0.5)
+                        .strokeBorder(DesignTokens.Colors.cardSpecularBorder(for: colorScheme), lineWidth: 0.5)
                 )
         }
         .padding(.horizontal, 9)
@@ -107,7 +108,7 @@ struct CompactRowView: View {
             return DesignTokens.Colors.selectedBackground(for: colorScheme)
         }
         if isHovered {
-            return DesignTokens.Colors.controlSubtleFill(for: colorScheme)
+            return DesignTokens.Colors.cardHoverBackground(for: colorScheme, reduceTransparency: reduceTransparency)
         }
         return .clear
     }

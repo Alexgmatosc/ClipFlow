@@ -83,30 +83,31 @@ struct PanelRootView: View {
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(DesignTokens.Materials.popover, in: Capsule())
+                .background {
+                    if reduceTransparency {
+                        Capsule().fill(Color(nsColor: .windowBackgroundColor))
+                    } else {
+                        Capsule().fill(DesignTokens.Materials.popover)
+                    }
+                }
                 .overlay(
                     Capsule()
-                        .strokeBorder(DesignTokens.Colors.outerBorder(for: colorScheme), lineWidth: 0.5)
+                        .strokeBorder(DesignTokens.Colors.specularBorder(for: colorScheme), lineWidth: 0.75)
                 )
+                .shadow(color: Color.black.opacity(0.18), radius: 8, y: 3)
                 .padding(.bottom, 12)
                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            if reduceTransparency {
-                Color(nsColor: .windowBackgroundColor)
-            } else {
-                ZStack {
-                    VisualEffectBackground(material: .popover, blendingMode: .behindWindow)
-                    DesignTokens.Colors.panelTint(for: colorScheme)
-                }
-            }
+            panelBackground
         }
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
-                .strokeBorder(DesignTokens.Colors.hairline(for: colorScheme), lineWidth: 0.75)
+                .strokeBorder(DesignTokens.Colors.specularBorder(for: colorScheme), lineWidth: 1)
+                .blendMode(colorScheme == .dark && !reduceTransparency ? .plusLighter : .normal)
         )
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
@@ -117,5 +118,38 @@ struct PanelRootView: View {
             value: viewModel.viewMode
         )
         .animation(.easeOut(duration: 0.16), value: viewModel.toastMessage)
+    }
+
+    @ViewBuilder
+    private var panelBackground: some View {
+        if reduceTransparency {
+            Color(nsColor: .windowBackgroundColor)
+        } else {
+            #if compiler(>=6.2)
+            if #available(macOS 26.0, *) {
+                WindowDragHandleView()
+                    .glassEffect(
+                        .regular,
+                        in: RoundedRectangle(cornerRadius: DesignTokens.Radius.panel, style: .continuous)
+                    )
+            } else {
+                legacyGlassBackground
+            }
+            #else
+            legacyGlassBackground
+            #endif
+        }
+    }
+
+    @ViewBuilder
+    private var legacyGlassBackground: some View {
+        ZStack {
+            VisualEffectBackground(
+                material: colorScheme == .dark ? .hudWindow : .popover,
+                blendingMode: .behindWindow,
+                cornerRadius: DesignTokens.Radius.panel
+            )
+            DesignTokens.Colors.panelTintGradient(for: colorScheme)
+        }
     }
 }

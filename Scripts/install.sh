@@ -9,7 +9,11 @@ GITHUB_REPO="Alexgmatosc/ClipFlow"
 BUNDLE_ID="dev.alexmatos.clipflow"
 APP_NAME="ClipFlow.app"
 INSTALL_DIR="/Applications"
-RELEASE_BASE_URL="https://github.com/${GITHUB_REPO}/releases/latest/download"
+if [[ -n "${CLIPFLOW_TAG:-}" ]]; then
+  RELEASE_BASE_URL="https://github.com/${GITHUB_REPO}/releases/download/${CLIPFLOW_TAG}"
+else
+  RELEASE_BASE_URL="https://github.com/${GITHUB_REPO}/releases/latest/download"
+fi
 DOWNLOAD_URL="${RELEASE_BASE_URL}/ClipFlow.zip"
 CHECKSUM_URL="${RELEASE_BASE_URL}/ClipFlow.zip.sha256"
 SIGNATURE_URL="${RELEASE_BASE_URL}/ClipFlow.zip.sig"
