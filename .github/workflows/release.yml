@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Universal Release
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version and build number
+        id: meta
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          BUILD_NUMBER="$(git rev-list --count HEAD)"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Build, test, sign, and package ClipFlow
+        env:
+          CLIPFLOW_ED25519_PRIVATE_KEY: ${{ secrets.CLIPFLOW_ED25519_PRIVATE_KEY }}
+        run: |
+          if [[ -n "${CLIPFLOW_ED25519_PRIVATE_KEY:-}" ]]; then
+            ./Scripts/release.sh "${{ steps.meta.outputs.version }}" "${{ steps.meta.outputs.build_number }}"
+          else
+            ./Scripts/release.sh "${{ steps.meta.outputs.version }}" "${{ steps.meta.outputs.build_number }}" --unsigned-dev
+          fi
+
+      - name: Publish GitHub Release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ASSETS=(
+            "dist/ClipFlow.zip"
+            "dist/ClipFlow.zip.sha256"
+            "dist/Casks/clipflow.rb"
+          )
+          if [[ -f "dist/ClipFlow.zip.sig" ]]; then
+            ASSETS+=("dist/ClipFlow.zip.sig")
+          fi
+          gh release create "${{ steps.meta.outputs.tag }}" "${ASSETS[@]}" \
+            --title "ClipFlow ${{ steps.meta.outputs.tag }}" \
+            --generate-notes

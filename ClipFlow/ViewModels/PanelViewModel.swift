@@ -250,19 +250,23 @@ final class PanelViewModel {
         if let totalCountAfter {
             clampSelection(totalCount: totalCountAfter)
         }
-        showToast(item.isPinned ? "Elemento fijado (protegido al borrar)" : "Elemento desfijado")
+        showToast(
+            item.isPinned
+                ? String(localized: "Elemento fijado (protegido al borrar)")
+                : String(localized: "Elemento desfijado")
+        )
     }
 
     func deleteItem(_ item: ClipboardItem, totalCountAfter: Int) {
         monitor?.deleteItem(item)
         clampSelection(totalCount: totalCountAfter)
-        showToast("Elemento eliminado")
+        showToast(String(localized: "Elemento eliminado"))
     }
 
     func clearUnpinned() {
         monitor?.clearUnpinned()
         selectedIndex = 0
-        showToast("Historial borrado (fijados conservados)")
+        showToast(String(localized: "Historial borrado (fijados conservados)"))
     }
 
     func showToast(_ message: String, isWarning: Bool = false) {
@@ -280,14 +284,16 @@ final class PanelViewModel {
         switch result {
         case .pasted:
             hasAccessibilityPermission = true
-            let appName = previousApp?.name ?? "la aplicación"
-            let message = asPlainText ? "Pegado como texto plano en \(appName)" : "Pegado en \(appName)"
+            let appName = previousApp?.name ?? String(localized: "la aplicación")
+            let message = asPlainText
+                ? String(localized: "Pegado como texto plano en \(appName)")
+                : String(localized: "Pegado en \(appName)")
             showToast(message, isWarning: false)
         case .copiedWithoutAccessibility:
             hasAccessibilityPermission = false
-            showToast("Copiado (sin permiso de Accesibilidad)", isWarning: true)
+            showToast(String(localized: "Copiado (sin permiso de Accesibilidad)"), isWarning: true)
         case .failed:
-            showToast("No se pudo pegar el elemento", isWarning: true)
+            showToast(String(localized: "No se pudo pegar el elemento"), isWarning: true)
         }
     }
 

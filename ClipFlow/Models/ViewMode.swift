@@ -16,21 +16,21 @@ enum FullViewTab: String, Codable, Sendable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .history: return "Historial"
-        case .pinned: return "Fijados"
-        case .images: return "Imágenes"
-        case .emojis: return "Emojis"
-        case .symbols: return "Símbolos"
+        case .history: return String(localized: "Historial")
+        case .pinned: return String(localized: "Fijados")
+        case .images: return String(localized: "Imágenes")
+        case .emojis: return String(localized: "Emojis")
+        case .symbols: return String(localized: "Símbolos")
         }
     }
 
     var sectionTitle: String {
         switch self {
-        case .history: return "Portapapeles"
-        case .pinned: return "Elementos fijados"
-        case .images: return "Imágenes"
-        case .emojis: return "Emojis"
-        case .symbols: return "Símbolos"
+        case .history: return String(localized: "Portapapeles")
+        case .pinned: return String(localized: "Elementos fijados")
+        case .images: return String(localized: "Imágenes")
+        case .emojis: return String(localized: "Emojis")
+        case .symbols: return String(localized: "Símbolos")
         }
     }
 
@@ -53,9 +53,9 @@ enum FullViewTab: String, Codable, Sendable, CaseIterable, Identifiable {
 
     var searchPlaceholder: String {
         switch self {
-        case .emojis: return "Buscar emojis..."
-        case .symbols: return "Buscar símbolos (cmd, flecha, euro)..."
-        case .history, .pinned, .images: return "Buscar en el portapapeles..."
+        case .emojis: return String(localized: "Buscar emojis...")
+        case .symbols: return String(localized: "Buscar símbolos (cmd, flecha, euro)...")
+        case .history, .pinned, .images: return String(localized: "Buscar en el portapapeles...")
         }
     }
 }

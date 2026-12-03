@@ -55,9 +55,9 @@ struct ClipFlowApp: App {
             }
             .keyboardShortcut("q", modifiers: .command)
         } label: {
-            // TODO: Replace temporary SF Symbols with custom template SVG icons in Assets.xcassets
-            Image(systemName: coordinator.isPaused ? "pause.circle" : "doc.on.clipboard")
-                .accessibilityLabel("ClipFlow")
+            Image(coordinator.isPaused ? "MenuBarIconPaused" : "MenuBarIcon")
+                .renderingMode(.template)
+                .accessibilityLabel(coordinator.isPaused ? String(localized: "ClipFlow (pausado)") : "ClipFlow")
         }
 
         Settings {
