@@ -32,6 +32,9 @@ final class AppCoordinator {
     var defaultViewMode: ViewMode {
         didSet {
             userDefaults.set(defaultViewMode.rawValue, forKey: AppConstants.UserDefaultsKeys.defaultViewMode)
+            if viewModel.viewMode != defaultViewMode {
+                viewModel.setViewMode(defaultViewMode, availableItems: cachedItems)
+            }
         }
     }
 
@@ -225,7 +228,7 @@ final class AppCoordinator {
     }
 
     func openPanel(mode: ViewMode? = nil) {
-        let targetMode = mode ?? defaultViewMode
+        let targetMode = mode ?? viewModel.viewMode
         refreshCachedItems()
         viewModel.refreshAccessibilityStatus()
         viewModel.setViewMode(targetMode, availableItems: cachedItems)
@@ -237,7 +240,7 @@ final class AppCoordinator {
         if panelController.isVisible {
             panelController.hide()
         } else {
-            openPanel(mode: defaultViewMode)
+            openPanel(mode: viewModel.viewMode)
         }
     }
 
@@ -274,6 +277,9 @@ final class AppCoordinator {
     private func configurePanel() {
         viewModel.onViewModeChanged = { [weak self] newMode in
             guard let self else { return }
+            if self.defaultViewMode != newMode {
+                self.defaultViewMode = newMode
+            }
             self.focusTrigger = UUID()
             self.panelController.resize(for: newMode, animated: true)
         }
