@@ -27,7 +27,7 @@ enum AppConstants {
 
     /// Ed25519 public key (Base64) used to verify release archives before installation.
     /// Generated offline via `Scripts/sign_release.swift keygen`.
-    static let updateSigningPublicKeyBase64 = ""
+    static let updateSigningPublicKeyBase64 = "6KOFUY5sZHh3CVixHa5sH0u30kMxqX0ea5ErH49Vvu8="
 
     static let allowedUpdateHosts: Set<String> = [
         "github.com",

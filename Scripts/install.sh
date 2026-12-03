@@ -9,13 +9,22 @@ GITHUB_REPO="Alexgmatosc/ClipFlow"
 BUNDLE_ID="dev.alexmatos.clipflow"
 APP_NAME="ClipFlow.app"
 INSTALL_DIR="/Applications"
-DOWNLOAD_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/ClipFlow.zip"
+RELEASE_BASE_URL="https://github.com/${GITHUB_REPO}/releases/latest/download"
+DOWNLOAD_URL="${RELEASE_BASE_URL}/ClipFlow.zip"
+CHECKSUM_URL="${RELEASE_BASE_URL}/ClipFlow.zip.sha256"
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
-echo "==> Descargando la última versión de ClipFlow..."
+echo "==> Descargando la última versión de ClipFlow y su checksum SHA-256..."
 curl -fsSL "${DOWNLOAD_URL}" -o "${TMP_DIR}/ClipFlow.zip"
+curl -fsSL "${CHECKSUM_URL}" -o "${TMP_DIR}/ClipFlow.zip.sha256"
+
+echo "==> Verificando integridad SHA-256..."
+if ! (cd "${TMP_DIR}" && shasum -a 256 -c ClipFlow.zip.sha256); then
+  echo "Error: La verificación SHA-256 de ClipFlow.zip falló. Instalación abortada." >&2
+  exit 1
+fi
 
 echo "==> Cerrando instancia previa de ClipFlow (si existe)..."
 pkill -x ClipFlow || true

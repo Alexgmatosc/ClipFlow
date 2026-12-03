@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 import Foundation
 import Observation
 import os
@@ -7,6 +8,29 @@ struct AppReleaseInfo: Sendable, Equatable {
     let version: String
     let releasePageURL: URL
     let downloadURL: URL?
+    let signatureURL: URL?
+
+    init(
+        version: String,
+        releasePageURL: URL,
+        downloadURL: URL?,
+        signatureURL: URL? = nil
+    ) {
+        self.version = version
+        self.releasePageURL = releasePageURL
+        self.downloadURL = downloadURL
+        self.signatureURL = signatureURL
+    }
+}
+
+enum UpdateURLValidator: Sendable {
+    static func isAllowed(_ url: URL) -> Bool {
+        guard let scheme = url.scheme?.lowercased(), scheme == "https",
+              let host = url.host?.lowercased() else {
+            return false
+        }
+        return AppConstants.allowedUpdateHosts.contains(host)
+    }
 }
 
 enum VersionComparator: Sendable {
@@ -37,6 +61,32 @@ enum VersionComparator: Sendable {
     private static func numericComponents(of version: String) -> [Int] {
         let core = normalize(version).split(separator: "-", maxSplits: 1).first.map(String.init) ?? ""
         return core.split(separator: ".").compactMap { Int($0) }
+    }
+}
+
+protocol ReleaseSignatureVerifying: Sendable {
+    func verify(archiveData: Data, signatureBase64: String) -> Bool
+}
+
+struct Ed25519SignatureVerifier: ReleaseSignatureVerifying {
+    let publicKeyBase64: String
+
+    init(publicKeyBase64: String = AppConstants.updateSigningPublicKeyBase64) {
+        self.publicKeyBase64 = publicKeyBase64
+    }
+
+    func verify(archiveData: Data, signatureBase64: String) -> Bool {
+        let trimmedKey = publicKeyBase64.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedSig = signatureBase64.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedKey.isEmpty,
+              let keyData = Data(base64Encoded: trimmedKey),
+              let sigData = Data(base64Encoded: trimmedSig),
+              let publicKey = try? Curve25519.Signing.PublicKey(rawRepresentation: keyData) else {
+            return false
+        }
+
+        let digest = Data(SHA256.hash(data: archiveData))
+        return publicKey.isValidSignature(sigData, for: digest)
     }
 }
 
@@ -84,17 +134,23 @@ struct GitHubReleaseFetcher: ReleaseFetching {
         }
 
         let dto = try JSONDecoder().decode(GitHubReleaseDTO.self, from: data)
-        guard let pageURL = URL(string: dto.htmlURL) else {
-            throw URLError(.cannotParseResponse)
+        guard let pageURL = URL(string: dto.htmlURL), UpdateURLValidator.isAllowed(pageURL) else {
+            throw URLError(.unsupportedURL)
         }
 
         let zipAsset = dto.assets.first(where: { $0.name.lowercased().hasSuffix(".zip") })
-        let downloadURL = zipAsset.flatMap { URL(string: $0.browserDownloadURL) }
+        let rawDownloadURL = zipAsset.flatMap { URL(string: $0.browserDownloadURL) }
+        let validatedDownloadURL = rawDownloadURL.flatMap { UpdateURLValidator.isAllowed($0) ? $0 : nil }
+
+        let sigAsset = dto.assets.first(where: { $0.name.lowercased().hasSuffix(".zip.sig") })
+        let rawSignatureURL = sigAsset.flatMap { URL(string: $0.browserDownloadURL) }
+        let validatedSignatureURL = rawSignatureURL.flatMap { UpdateURLValidator.isAllowed($0) ? $0 : nil }
 
         return AppReleaseInfo(
             version: VersionComparator.normalize(dto.tagName),
             releasePageURL: pageURL,
-            downloadURL: downloadURL
+            downloadURL: validatedDownloadURL,
+            signatureURL: validatedSignatureURL
         )
     }
 }
@@ -107,12 +163,15 @@ final class UpdateService {
     private(set) var isUpdating: Bool = false
     var isDismissed: Bool = false
 
+    var onUpdateError: ((String) -> Void)?
+
     var shouldShowBanner: Bool {
         availableRelease != nil && !isDismissed
     }
 
     private let currentVersion: String
     private let fetcher: ReleaseFetching
+    private let signatureVerifier: ReleaseSignatureVerifying
     private let checkInterval: TimeInterval
     private let logger = Logger(subsystem: AppConstants.bundleID, category: "UpdateService")
 
@@ -122,10 +181,12 @@ final class UpdateService {
     init(
         currentVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0",
         fetcher: ReleaseFetching = GitHubReleaseFetcher(),
+        signatureVerifier: ReleaseSignatureVerifying = Ed25519SignatureVerifier(),
         checkInterval: TimeInterval = AppConstants.updateCheckInterval
     ) {
         self.currentVersion = currentVersion
         self.fetcher = fetcher
+        self.signatureVerifier = signatureVerifier
         self.checkInterval = checkInterval
     }
 
@@ -186,8 +247,12 @@ final class UpdateService {
 
     func installAvailableUpdate() async {
         guard let release = availableRelease, !isUpdating else { return }
-        guard let downloadURL = release.downloadURL else {
-            NSWorkspace.shared.open(release.releasePageURL)
+        guard let downloadURL = release.downloadURL,
+              let signatureURL = release.signatureURL,
+              UpdateURLValidator.isAllowed(downloadURL),
+              UpdateURLValidator.isAllowed(signatureURL) else {
+            logger.error("Update aborted: missing or untrusted download/signature URL")
+            onUpdateError?(String(localized: "Actualización bloqueada: firma criptográfica ausente o URL no autorizada."))
             return
         }
 
@@ -199,24 +264,55 @@ final class UpdateService {
             && FileManager.default.isWritableFile(atPath: targetAppURL.deletingLastPathComponent().path)
 
         guard canReplaceInPlace else {
-            NSWorkspace.shared.open(release.releasePageURL)
+            if UpdateURLValidator.isAllowed(release.releasePageURL) {
+                NSWorkspace.shared.open(release.releasePageURL)
+            }
             return
         }
 
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ClipFlowUpdate-\(UUID().uuidString)", isDirectory: true)
+        var shouldCleanupTempDir = true
+        defer {
+            if shouldCleanupTempDir {
+                try? FileManager.default.removeItem(at: tempDir)
+            }
+        }
+
         do {
-            let tempDir = FileManager.default.temporaryDirectory
-                .appendingPathComponent("ClipFlowUpdate-\(UUID().uuidString)", isDirectory: true)
             try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
 
             let zipURL = tempDir.appendingPathComponent("ClipFlow.zip")
             let extractedDir = tempDir.appendingPathComponent("extracted", isDirectory: true)
 
-            let (downloadedURL, response) = try await URLSession.shared.download(from: downloadURL)
-            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            // 1. Download archive and detached Ed25519 signature
+            let (downloadedZipURL, zipResponse) = try await URLSession.shared.download(from: downloadURL)
+            guard let zipHTTP = zipResponse as? HTTPURLResponse,
+                  (200...299).contains(zipHTTP.statusCode),
+                  let finalZipURL = zipHTTP.url,
+                  UpdateURLValidator.isAllowed(finalZipURL) else {
                 throw URLError(.badServerResponse)
             }
-            try FileManager.default.moveItem(at: downloadedURL, to: zipURL)
+            try FileManager.default.moveItem(at: downloadedZipURL, to: zipURL)
 
+            let (sigData, sigResponse) = try await URLSession.shared.data(from: signatureURL)
+            guard let sigHTTP = sigResponse as? HTTPURLResponse,
+                  (200...299).contains(sigHTTP.statusCode),
+                  let finalSigURL = sigHTTP.url,
+                  UpdateURLValidator.isAllowed(finalSigURL),
+                  let sigString = String(data: sigData, encoding: .utf8) else {
+                throw URLError(.badServerResponse)
+            }
+
+            // 2. Cryptographically verify archive BEFORE extracting or touching quarantine
+            let archiveData = try Data(contentsOf: zipURL)
+            guard signatureVerifier.verify(archiveData: archiveData, signatureBase64: sigString) else {
+                logger.error("Security alert: Ed25519 signature verification failed for downloaded update")
+                onUpdateError?(String(localized: "Actualización cancelada: la firma Ed25519 no es válida."))
+                return
+            }
+
+            // 3. Extract verified archive
             let unzipProcess = Process()
             unzipProcess.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
             unzipProcess.arguments = ["-x", "-k", zipURL.path, extractedDir.path]
@@ -231,26 +327,37 @@ final class UpdateService {
                 throw URLError(.fileDoesNotExist)
             }
 
+            // 4. Hand off replacement to detached shell script (all dynamic values passed as positional args)
             let currentPID = ProcessInfo.processInfo.processIdentifier
             let script = """
-            while kill -0 \(currentPID) 2>/dev/null; do sleep 0.2; done
+            while kill -0 "$5" 2>/dev/null; do sleep 0.2; done
             rm -rf "$1"
             mv "$2" "$1"
             xattr -dr com.apple.quarantine "$1" 2>/dev/null || true
-            tccutil reset Accessibility \(AppConstants.bundleID) 2>/dev/null || true
+            tccutil reset Accessibility "$4" 2>/dev/null || true
             rm -rf "$3"
             open "$1"
             """
 
             let updater = Process()
             updater.executableURL = URL(fileURLWithPath: "/bin/sh")
-            updater.arguments = ["-c", script, "--", targetAppURL.path, newAppURL.path, tempDir.path]
+            updater.arguments = [
+                "-c",
+                script,
+                "--",
+                targetAppURL.path,
+                newAppURL.path,
+                tempDir.path,
+                AppConstants.bundleID,
+                String(currentPID)
+            ]
             try updater.run()
+            shouldCleanupTempDir = false
 
             NSApplication.shared.terminate(nil)
         } catch {
-            logger.error("Automatic update installation failed; opening release page")
-            NSWorkspace.shared.open(release.releasePageURL)
+            logger.error("Automatic update installation failed")
+            onUpdateError?(String(localized: "No se pudo completar la actualización automática."))
         }
     }
 }

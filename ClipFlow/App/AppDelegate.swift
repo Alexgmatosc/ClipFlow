@@ -142,7 +142,11 @@ final class AppCoordinator {
         let panelController = FloatingPanelController(workspace: workspace)
         self.panelController = panelController
         self.hotkeyManager = HotkeyManager()
-        self.updateService = UpdateService()
+        let updateService = UpdateService()
+        updateService.onUpdateError = { [weak viewModel] message in
+            viewModel?.showToast(message, isWarning: true)
+        }
+        self.updateService = updateService
 
         configurePanel()
     }

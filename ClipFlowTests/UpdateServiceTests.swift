@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 @testable import ClipFlow
@@ -28,12 +29,13 @@ struct UpdateServiceTests {
     @Test("Shows banner when newer version is available, hides on dismiss, re-shows on manual check")
     func bannerLifecycle() async {
         let release = AppReleaseInfo(
-            version: "1.0.4",
-            releasePageURL: URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/tag/v1.0.4")!,
-            downloadURL: URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/download/v1.0.4/ClipFlow.zip")!
+            version: "0.6.0",
+            releasePageURL: URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/tag/v0.6.0")!,
+            downloadURL: URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/download/v0.6.0/ClipFlow.zip")!,
+            signatureURL: URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/download/v0.6.0/ClipFlow.zip.sig")!
         )
         let service = UpdateService(
-            currentVersion: "1.0.3",
+            currentVersion: "0.5.0",
             fetcher: MockReleaseFetcher(result: .success(release))
         )
 
@@ -58,17 +60,77 @@ struct UpdateServiceTests {
     @Test("Does not show banner when current version is already up to date")
     func noBannerWhenUpToDate() async {
         let release = AppReleaseInfo(
-            version: "1.0.3",
-            releasePageURL: URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/tag/v1.0.3")!,
-            downloadURL: nil
+            version: "0.5.0",
+            releasePageURL: URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/tag/v0.5.0")!,
+            downloadURL: nil,
+            signatureURL: nil
         )
         let service = UpdateService(
-            currentVersion: "1.0.3",
+            currentVersion: "0.5.0",
             fetcher: MockReleaseFetcher(result: .success(release))
         )
 
         let found = await service.checkForUpdates(manual: true)
         #expect(found == nil)
         #expect(!service.shouldShowBanner)
+    }
+
+    @Test("Ed25519SignatureVerifier accepts valid signature and rejects tampered archive or corrupted signature")
+    func ed25519Verification() throws {
+        let privateKey = Curve25519.Signing.PrivateKey()
+        let publicKeyBase64 = privateKey.publicKey.rawRepresentation.base64EncodedString()
+        let verifier = Ed25519SignatureVerifier(publicKeyBase64: publicKeyBase64)
+
+        let payload = Data("ClipFlow release archive bytes".utf8)
+        let digest = Data(SHA256.hash(data: payload))
+        let signature = try privateKey.signature(for: digest)
+        let signatureBase64 = signature.base64EncodedString()
+
+        // Valid archive + signature
+        #expect(verifier.verify(archiveData: payload, signatureBase64: signatureBase64))
+
+        // Tampered by 1 byte
+        var tampered = payload
+        tampered[0] ^= 0xFF
+        #expect(!verifier.verify(archiveData: tampered, signatureBase64: signatureBase64))
+
+        // Corrupted signature
+        #expect(!verifier.verify(archiveData: payload, signatureBase64: "not-a-valid-signature"))
+        #expect(!verifier.verify(archiveData: payload, signatureBase64: Data(repeating: 0, count: 64).base64EncodedString()))
+    }
+
+    @Test("UpdateURLValidator enforces HTTPS and allowed GitHub hosts only")
+    func updateURLValidatorWhitelist() {
+        #expect(UpdateURLValidator.isAllowed(URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/download/v0.6.0/ClipFlow.zip")!))
+        #expect(UpdateURLValidator.isAllowed(URL(string: "https://objects.githubusercontent.com/some/asset.zip")!))
+        #expect(UpdateURLValidator.isAllowed(URL(string: "https://release-assets.githubusercontent.com/some/asset.zip")!))
+
+        // Reject HTTP
+        #expect(!UpdateURLValidator.isAllowed(URL(string: "http://github.com/Alexgmatosc/ClipFlow/releases/download/v0.6.0/ClipFlow.zip")!))
+        // Reject unauthorized host
+        #expect(!UpdateURLValidator.isAllowed(URL(string: "https://evil.example.com/ClipFlow.zip")!))
+        #expect(!UpdateURLValidator.isAllowed(URL(string: "https://github.com.evil.example/ClipFlow.zip")!))
+    }
+
+    @Test("installAvailableUpdate aborts and reports security error when signatureURL is missing")
+    func installAbortsWithoutSignature() async {
+        let unsignedRelease = AppReleaseInfo(
+            version: "0.6.0",
+            releasePageURL: URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/tag/v0.6.0")!,
+            downloadURL: URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/download/v0.6.0/ClipFlow.zip")!,
+            signatureURL: nil
+        )
+        let service = UpdateService(
+            currentVersion: "0.5.0",
+            fetcher: MockReleaseFetcher(result: .success(unsignedRelease))
+        )
+
+        var reportedError: String?
+        service.onUpdateError = { reportedError = $0 }
+
+        _ = await service.checkForUpdates(manual: true)
+        await service.installAvailableUpdate()
+
+        #expect(reportedError != nil)
     }
 }

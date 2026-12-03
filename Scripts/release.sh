@@ -2,32 +2,58 @@
 set -euo pipefail
 
 # =============================================================================
-# ClipFlow — Release Automation Script (Universal Binary + Ad-Hoc Signing)
+# ClipFlow — Release Automation Script (Universal Binary + Ad-Hoc + Ed25519)
 # =============================================================================
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCHEME="ClipFlow"
 BUNDLE_ID="dev.alexmatos.clipflow"
-VERSION="${1:-0.6.0}"
-BUILD_NUMBER="${2:-$(git -C "${ROOT_DIR}" rev-list --count HEAD 2>/dev/null || echo 1)}"
 GITHUB_REPO="${GITHUB_REPO:-Alexgmatosc/ClipFlow}"
+
+UNSIGNED_DEV=false
+POSITIONAL=()
+for arg in "$@"; do
+  case "$arg" in
+    --unsigned-dev)
+      UNSIGNED_DEV=true
+      ;;
+    *)
+      POSITIONAL+=("$arg")
+      ;;
+  esac
+done
+
+VERSION="${POSITIONAL[0]:-0.6.0}"
+BUILD_NUMBER="${POSITIONAL[1]:-$(git -C "${ROOT_DIR}" rev-list --count HEAD 2>/dev/null || echo 1)}"
 
 DIST_DIR="${ROOT_DIR}/dist"
 BUILD_DIR="${ROOT_DIR}/build/release"
 APP_PATH="${DIST_DIR}/ClipFlow.app"
 ZIP_PATH="${DIST_DIR}/ClipFlow.zip"
+SIG_PATH="${ZIP_PATH}.sig"
+SHA_PATH="${ZIP_PATH}.sha256"
 CASK_DIR="${DIST_DIR}/Casks"
 CASK_PATH="${CASK_DIR}/clipflow.rb"
+SIGN_TOOL="${ROOT_DIR}/Scripts/sign_release.swift"
+DEFAULT_KEY_FILE="${HOME}/.config/clipflow/ed25519.key"
 
 cd "${ROOT_DIR}"
 
-echo "==> [1/7] Running full test suite..."
+if [[ "${UNSIGNED_DEV}" == "false" ]]; then
+  if [[ -z "${CLIPFLOW_ED25519_PRIVATE_KEY:-}" && ! -f "${DEFAULT_KEY_FILE}" ]]; then
+    echo "Error: Ed25519 private key not found (set CLIPFLOW_ED25519_PRIVATE_KEY or run Scripts/sign_release.swift keygen)." >&2
+    echo "       Pass --unsigned-dev only for local unsigned development builds." >&2
+    exit 1
+  fi
+fi
+
+echo "==> [1/8] Running full test suite..."
 xcodebuild test \
   -scheme "${SCHEME}" \
   -destination 'platform=macOS' \
   -quiet
 
-echo "==> [2/7] Building Universal Release binary (arm64 + x86_64)..."
+echo "==> [2/8] Building Universal Release binary (arm64 + x86_64) v${VERSION} (${BUILD_NUMBER})..."
 rm -rf "${DIST_DIR}" "${BUILD_DIR}"
 mkdir -p "${DIST_DIR}" "${CASK_DIR}"
 
@@ -52,18 +78,32 @@ fi
 cp -R "${BUILT_APP}" "${APP_PATH}"
 rm -rf "${BUILD_DIR}"
 
-echo "==> [3/7] Signing ClipFlow.app (ad-hoc)..."
+echo "==> [3/8] Signing ClipFlow.app (ad-hoc)..."
 codesign --force --deep --sign - "${APP_PATH}"
 
-echo "==> [4/7] Verifying code signature..."
+echo "==> [4/8] Verifying code signature..."
 codesign --verify --deep --strict --verbose=2 "${APP_PATH}"
 
-echo "==> [5/7] Packaging ClipFlow.zip and calculating SHA-256..."
+echo "==> [5/8] Packaging ClipFlow.zip and calculating SHA-256..."
 ditto -c -k --sequesterRsrc --keepParent "${APP_PATH}" "${ZIP_PATH}"
 SHA256="$(shasum -a 256 "${ZIP_PATH}" | awk '{print $1}')"
+echo "${SHA256}  ClipFlow.zip" > "${SHA_PATH}"
 echo "    SHA-256: ${SHA256}"
 
-echo "==> [6/7] Generating Homebrew Cask at ${CASK_PATH}..."
+echo "==> [6/8] Signing release archive with Ed25519..."
+if [[ "${UNSIGNED_DEV}" == "false" ]]; then
+  "${SIGN_TOOL}" sign "${ZIP_PATH}"
+  PUB_KEY="$(grep -E 'updateSigningPublicKeyBase64\s*=' "${ROOT_DIR}/ClipFlow/App/AppConstants.swift" | sed -E 's/.*"([^"]+)".*/\1/')"
+  if [[ -z "${PUB_KEY}" ]]; then
+    echo "Error: updateSigningPublicKeyBase64 is empty in AppConstants.swift" >&2
+    exit 1
+  fi
+  "${SIGN_TOOL}" verify "${ZIP_PATH}" "${SIG_PATH}" "${PUB_KEY}"
+else
+  echo "    [WARN] Skipping Ed25519 signature (--unsigned-dev)"
+fi
+
+echo "==> [7/8] Generating Homebrew Cask at ${CASK_PATH}..."
 cat > "${CASK_PATH}" <<EOF
 cask "clipflow" do
   version "${VERSION}"
@@ -71,7 +111,7 @@ cask "clipflow" do
 
   url "https://github.com/${GITHUB_REPO}/releases/download/v#{version}/ClipFlow.zip"
   name "ClipFlow"
-  desc "Gestor nativo de historial de portapapeles para macOS"
+  desc "Native macOS clipboard history manager"
   homepage "https://github.com/${GITHUB_REPO}"
 
   depends_on macos: :sonoma
@@ -95,12 +135,17 @@ cask "clipflow" do
 end
 EOF
 
-echo "==> [7/7] Validating generated Cask and script syntax..."
+echo "==> [8/8] Validating generated Cask and script syntax..."
 ruby -c "${CASK_PATH}"
 bash -n "${ROOT_DIR}/Scripts/release.sh"
+bash -n "${ROOT_DIR}/Scripts/install.sh"
 
 echo ""
-echo "Release v${VERSION} ready:"
-echo "  - App:  ${APP_PATH}"
-echo "  - Zip:  ${ZIP_PATH}"
-echo "  - Cask: ${CASK_PATH}"
+echo "Release v${VERSION} (${BUILD_NUMBER}) ready:"
+echo "  - App:      ${APP_PATH}"
+echo "  - Zip:      ${ZIP_PATH}"
+echo "  - Checksum: ${SHA_PATH}"
+if [[ -f "${SIG_PATH}" ]]; then
+  echo "  - Sig:      ${SIG_PATH}"
+fi
+echo "  - Cask:     ${CASK_PATH}"
