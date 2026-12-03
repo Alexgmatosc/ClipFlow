@@ -1,6 +1,6 @@
 name: ClipFlow
 options:
-  bundleIdPrefix: com.clipflow
+  bundleIdPrefix: dev.alexmatos
   deploymentTarget:
     macOS: "14.0"
   xcodeVersion: "16.0"
@@ -20,7 +20,7 @@ settings:
     CODE_SIGN_STYLE: Manual
     DEVELOPMENT_TEAM: ""
     ENABLE_APP_SANDBOX: NO
-    MARKETING_VERSION: "0.4.1"
+    MARKETING_VERSION: "0.6.0"
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
@@ -39,7 +39,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.clipflow.app
+        PRODUCT_BUNDLE_IDENTIFIER: dev.alexmatos.clipflow
         INFOPLIST_FILE: ClipFlow/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         COMBINE_HIDPI_IMAGES: YES
@@ -55,7 +55,7 @@ targets:
       - path: ClipFlowTests
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.clipflow.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.alexmatos.clipflow.tests
         GENERATE_INFOPLIST_FILE: YES
         ENABLE_APP_SANDBOX: NO
     dependencies:

@@ -74,10 +74,9 @@ struct GitHubReleaseFetcher: ReleaseFetching {
     }
 
     func fetchLatestRelease() async throws -> AppReleaseInfo {
-        var request = URLRequest(url: endpointURL)
+        var request = URLRequest(url: endpointURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("ClipFlow-macOS", forHTTPHeaderField: "User-Agent")
-        request.timeoutInterval = 15
 
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {

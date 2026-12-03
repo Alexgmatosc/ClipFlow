@@ -18,6 +18,17 @@ final class ClipboardMonitor {
             userDefaults.set(Array(ignoredBundleIDs).sorted(), forKey: AppConstants.UserDefaultsKeys.ignoredBundleIDs)
         }
     }
+    var ignoreRemoteClipboard: Bool {
+        didSet {
+            userDefaults.set(ignoreRemoteClipboard, forKey: AppConstants.UserDefaultsKeys.ignoreRemoteClipboard)
+        }
+    }
+    var retentionPolicy: HistoryRetentionPolicy {
+        didSet {
+            userDefaults.set(retentionPolicy.rawValue, forKey: AppConstants.UserDefaultsKeys.retentionPolicy)
+            pruneExpiredItems()
+        }
+    }
 
     var onHistoryChanged: (() -> Void)?
 
@@ -54,6 +65,19 @@ final class ClipboardMonitor {
             self.ignoredBundleIDs = Set(storedIgnored)
         } else {
             self.ignoredBundleIDs = AppConstants.defaultIgnoredBundleIDs
+        }
+
+        if userDefaults.object(forKey: AppConstants.UserDefaultsKeys.ignoreRemoteClipboard) != nil {
+            self.ignoreRemoteClipboard = userDefaults.bool(forKey: AppConstants.UserDefaultsKeys.ignoreRemoteClipboard)
+        } else {
+            self.ignoreRemoteClipboard = true
+        }
+
+        if let storedPolicyRaw = userDefaults.string(forKey: AppConstants.UserDefaultsKeys.retentionPolicy),
+           let storedPolicy = HistoryRetentionPolicy(rawValue: storedPolicyRaw) {
+            self.retentionPolicy = storedPolicy
+        } else {
+            self.retentionPolicy = .sevenDays
         }
     }
 
@@ -103,6 +127,11 @@ final class ClipboardMonitor {
         // 1. Privacy filter: reject sensitive pasteboard types (password managers, concealed/transient).
         let typeStrings = Set(types.map(\.rawValue))
         if !typeStrings.isDisjoint(with: AppConstants.sensitivePasteboardTypes) {
+            return
+        }
+
+        // 1b. Universal Clipboard filter (optional, enabled by default).
+        if ignoreRemoteClipboard && typeStrings.contains(AppConstants.remoteClipboardPasteboardType) {
             return
         }
 
@@ -223,7 +252,33 @@ final class ClipboardMonitor {
         }
     }
 
+    func pruneExpiredItems(now: Date = Date()) {
+        guard let maxAge = retentionPolicy.timeInterval else { return }
+        let cutoff = now.addingTimeInterval(-maxAge)
+
+        let descriptor = FetchDescriptor<ClipboardItem>(
+            predicate: #Predicate<ClipboardItem> { $0.isPinned == false && $0.lastUsedAt < cutoff }
+        )
+
+        do {
+            let expired = try modelContext.fetch(descriptor)
+            guard !expired.isEmpty else { return }
+            for item in expired {
+                if let filename = item.imageFilename {
+                    imageStorage.deleteImage(filename: filename)
+                }
+                modelContext.delete(item)
+            }
+            try modelContext.save()
+            onHistoryChanged?()
+        } catch {
+            logger.error("Failed to prune expired clipboard items")
+        }
+    }
+
     func pruneIfNeeded() {
+        pruneExpiredItems()
+
         let descriptor = FetchDescriptor<ClipboardItem>(
             predicate: #Predicate<ClipboardItem> { $0.isPinned == false },
             sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]

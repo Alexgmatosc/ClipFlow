@@ -13,11 +13,7 @@ enum ImageStorageError: Error, Sendable, Equatable {
 
 final class ImageStorageManager: @unchecked Sendable {
     static var defaultDirectoryURL: URL {
-        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support", isDirectory: true)
-        return appSupport
-            .appendingPathComponent(AppConstants.appName, isDirectory: true)
-            .appendingPathComponent("Images", isDirectory: true)
+        AppStoragePaths.imagesDirectoryURL
     }
 
     let directoryURL: URL

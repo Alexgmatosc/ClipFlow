@@ -31,7 +31,7 @@ struct SecurityAndPrivacyTests {
                 .appendingPathComponent("ClipFlowTests-\(UUID().uuidString)", isDirectory: true)
             imageStorage = ImageStorageManager(directoryURL: tempDir)
 
-            suiteName = "com.clipflow.tests.\(UUID().uuidString)"
+            suiteName = "dev.alexmatos.clipflow.tests.\(UUID().uuidString)"
             userDefaults = UserDefaults(suiteName: suiteName)!
             monitor = ClipboardMonitor(
                 pasteboard: pasteboard,
@@ -221,5 +221,134 @@ struct SecurityAndPrivacyTests {
         items = try harness.fetchAllItems()
         #expect(items.isEmpty)
         #expect(harness.diskImageFiles().isEmpty)
+    }
+
+    @Test("Rejects copies from Apple Passwords and KeePassXC official bundle IDs")
+    func rejectsModernPasswordManagers() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        for bundleID in ["com.apple.Passwords", "org.keepassxc.keepassxc", "com.nordpass.macos.NordPass"] {
+            harness.workspace.frontmostAppInfo = RunningAppInfo(
+                name: "Password Manager",
+                bundleID: bundleID,
+                pid: 200
+            )
+            harness.pasteboard.simulateCopy(strings: [.string: "secret-\(bundleID)"])
+            await harness.monitor.pollOnce()
+        }
+
+        #expect(try harness.fetchAllItems().isEmpty)
+    }
+
+    @Test("Blocks or allows Universal Clipboard (com.apple.is-remote-clipboard) based on preference")
+    func universalClipboardFilterRespectsPreference() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        // Default: ignoreRemoteClipboard == true
+        #expect(harness.monitor.ignoreRemoteClipboard)
+        harness.pasteboard.simulateCopy(
+            strings: [.string: "from-iphone-blocked"],
+            extraTypes: [NSPasteboard.PasteboardType(AppConstants.remoteClipboardPasteboardType)]
+        )
+        await harness.monitor.pollOnce()
+        #expect(try harness.fetchAllItems().isEmpty)
+
+        // Allow remote clipboard
+        harness.monitor.ignoreRemoteClipboard = false
+        harness.pasteboard.simulateCopy(
+            strings: [.string: "from-iphone-allowed"],
+            extraTypes: [NSPasteboard.PasteboardType(AppConstants.remoteClipboardPasteboardType)]
+        )
+        await harness.monitor.pollOnce()
+        let items = try harness.fetchAllItems()
+        #expect(items.count == 1)
+        #expect(items[0].textContent == "from-iphone-allowed")
+    }
+
+    @Test("Retention policy prunes expired unpinned items and their disk images while keeping pinned items")
+    func retentionPolicyPrunesExpiredUnpinnedAndKeepsPinned() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        harness.monitor.retentionPolicy = .oneDay
+
+        let savedExpired = try harness.imageStorage.saveImage(data: Self.makeValidPNGData(width: 10, height: 10))
+        let savedPinned = try harness.imageStorage.saveImage(data: Self.makeValidPNGData(width: 12, height: 12))
+
+        let oldDate = Date().addingTimeInterval(-(48 * 60 * 60)) // 2 days ago
+        let recentDate = Date().addingTimeInterval(-60)
+
+        let expiredUnpinned = ClipboardItem(
+            contentHash: "old-unpinned",
+            type: .image,
+            imageFilename: savedExpired.filename,
+            imageDimensions: savedExpired.dimensions,
+            isPinned: false,
+            createdAt: oldDate,
+            lastUsedAt: oldDate
+        )
+        let expiredPinned = ClipboardItem(
+            contentHash: "old-pinned",
+            type: .image,
+            imageFilename: savedPinned.filename,
+            imageDimensions: savedPinned.dimensions,
+            isPinned: true,
+            createdAt: oldDate,
+            lastUsedAt: oldDate
+        )
+        let freshUnpinned = ClipboardItem(
+            contentHash: "fresh-unpinned",
+            type: .text,
+            textContent: "Fresh note",
+            isPinned: false,
+            createdAt: recentDate,
+            lastUsedAt: recentDate
+        )
+
+        harness.context.insert(expiredUnpinned)
+        harness.context.insert(expiredPinned)
+        harness.context.insert(freshUnpinned)
+        try harness.context.save()
+
+        harness.monitor.pruneExpiredItems(now: Date())
+
+        let remaining = try harness.fetchAllItems()
+        let remainingHashes = Set(remaining.map(\.contentHash))
+        #expect(remainingHashes == Set(["old-pinned", "fresh-unpinned"]))
+        #expect(!FileManager.default.fileExists(atPath: harness.imageStorage.fileURL(for: savedExpired.filename).path))
+        #expect(FileManager.default.fileExists(atPath: harness.imageStorage.fileURL(for: savedPinned.filename).path))
+    }
+
+    @Test("AppStoragePaths places store under ClipFlow/ClipFlow.store with 0o700 permissions and VersionedSchema works")
+    func storagePathsAndVersionedSchema() throws {
+        let storeURL = AppStoragePaths.storeURL
+        #expect(storeURL.lastPathComponent == "ClipFlow.store")
+        #expect(storeURL.deletingLastPathComponent().lastPathComponent == "ClipFlow")
+
+        let tempBase = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ClipFlowSecureDir-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempBase) }
+
+        try AppStoragePaths.ensureSecureDirectory(at: tempBase)
+        let attrs = try FileManager.default.attributesOfItem(atPath: tempBase.path)
+        let posix = attrs[.posixPermissions] as? NSNumber
+        #expect(posix?.intValue == 0o700)
+
+        let schema = Schema(versionedSchema: ClipFlowSchemaV1.self)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let container = try ModelContainer(
+            for: schema,
+            migrationPlan: ClipFlowMigrationPlan.self,
+            configurations: [config]
+        )
+        let context = ModelContext(container)
+        context.insert(ClipboardItem(contentHash: "schema-v1", type: .text, textContent: "Verified"))
+        try context.save()
+
+        let fetched = try context.fetch(FetchDescriptor<ClipboardItem>())
+        #expect(fetched.count == 1)
+        #expect(fetched[0].textContent == "Verified")
     }
 }

@@ -125,7 +125,7 @@ struct PanelViewModelTests {
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
         let storage = ImageStorageManager(directoryURL: tempDir)
-        let suiteName = "com.clipflow.vm.tests.\(UUID().uuidString)"
+        let suiteName = "dev.alexmatos.clipflow.vm.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
@@ -173,7 +173,7 @@ struct PanelViewModelTests {
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
         let storage = ImageStorageManager(directoryURL: tempDir)
-        let suiteName = "com.clipflow.compact.tests.\(UUID().uuidString)"
+        let suiteName = "dev.alexmatos.clipflow.compact.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
@@ -245,7 +245,7 @@ struct PanelViewModelTests {
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
         let storage = ImageStorageManager(directoryURL: tempDir)
-        let suiteName = "com.clipflow.plainpaste.tests.\(UUID().uuidString)"
+        let suiteName = "dev.alexmatos.clipflow.plainpaste.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 

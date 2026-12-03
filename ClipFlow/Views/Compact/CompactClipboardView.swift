@@ -5,6 +5,7 @@ struct CompactClipboardView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Bindable var viewModel: PanelViewModel
     var updateService: UpdateService?
+    var storageRecoveryWarning: String?
     let items: [ClipboardItem]
     let focusTrigger: UUID
     let onToggleViewMode: () -> Void
@@ -24,6 +25,10 @@ struct CompactClipboardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if let storageRecoveryWarning {
+                StorageWarningBannerView(message: storageRecoveryWarning)
+            }
+
             if !viewModel.hasAccessibilityPermission {
                 AccessibilityBannerView(onOpenSettings: onOpenAccessibilitySettings)
             }

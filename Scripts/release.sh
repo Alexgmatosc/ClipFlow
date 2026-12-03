@@ -7,8 +7,9 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCHEME="ClipFlow"
-BUNDLE_ID="com.clipflow.app"
-VERSION="${1:-0.4.1}"
+BUNDLE_ID="dev.alexmatos.clipflow"
+VERSION="${1:-0.6.0}"
+BUILD_NUMBER="${2:-$(git -C "${ROOT_DIR}" rev-list --count HEAD 2>/dev/null || echo 1)}"
 GITHUB_REPO="${GITHUB_REPO:-Alexgmatosc/ClipFlow}"
 
 DIST_DIR="${ROOT_DIR}/dist"
@@ -39,6 +40,7 @@ xcodebuild build \
   CODE_SIGN_IDENTITY="-" \
   CODE_SIGNING_REQUIRED=NO \
   MARKETING_VERSION="${VERSION}" \
+  CURRENT_PROJECT_VERSION="${BUILD_NUMBER}" \
   -quiet
 
 BUILT_APP="${BUILD_DIR}/Build/Products/Release/ClipFlow.app"

@@ -28,7 +28,7 @@ struct PasteServiceTests {
             tempDir = FileManager.default.temporaryDirectory
                 .appendingPathComponent("ClipFlowPasteTests-\(UUID().uuidString)", isDirectory: true)
             imageStorage = ImageStorageManager(directoryURL: tempDir)
-            suiteName = "com.clipflow.paste.tests.\(UUID().uuidString)"
+            suiteName = "dev.alexmatos.clipflow.paste.tests.\(UUID().uuidString)"
             userDefaults = UserDefaults(suiteName: suiteName)!
             service = PasteService(
                 pasteboard: pasteboard,

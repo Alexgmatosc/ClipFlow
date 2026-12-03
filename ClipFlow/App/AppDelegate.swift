@@ -41,6 +41,31 @@ final class AppCoordinator {
         }
     }
 
+    var ignoreRemoteClipboard: Bool {
+        didSet {
+            monitor.ignoreRemoteClipboard = ignoreRemoteClipboard
+        }
+    }
+
+    var retentionPolicy: HistoryRetentionPolicy {
+        didSet {
+            monitor.retentionPolicy = retentionPolicy
+        }
+    }
+
+    var autoCheckUpdates: Bool {
+        didSet {
+            userDefaults.set(autoCheckUpdates, forKey: AppConstants.UserDefaultsKeys.autoCheckUpdates)
+            guard isStarted else { return }
+            if autoCheckUpdates {
+                updateService.startPeriodicChecks()
+            } else {
+                updateService.stop()
+            }
+        }
+    }
+
+    private(set) var storageRecoveryWarning: String?
     var focusTrigger: UUID = UUID()
 
     private let userDefaults: UserDefaults
@@ -52,24 +77,15 @@ final class AppCoordinator {
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
 
-        let schema = Schema([ClipboardItem.self])
         let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
-        let container: ModelContainer
-        var usingPersistentStore = !isRunningTests
-        do {
-            let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: isRunningTests)
-            container = try ModelContainer(for: schema, configurations: [config])
-        } catch {
-            usingPersistentStore = false
-            let fallbackConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-            container = try! ModelContainer(for: schema, configurations: [fallbackConfig])
-        }
-        self.modelContainer = container
-        self.isUsingPersistentStore = usingPersistentStore
+        let storageSetup = Self.makeModelContainer(isRunningTests: isRunningTests, logger: logger)
+        self.modelContainer = storageSetup.container
+        self.isUsingPersistentStore = storageSetup.isPersistent
+        self.storageRecoveryWarning = storageSetup.warning
 
         let storageDirectory = isRunningTests
             ? FileManager.default.temporaryDirectory.appendingPathComponent("ClipFlowTestHostImages", isDirectory: true)
-            : ImageStorageManager.defaultDirectoryURL
+            : AppStoragePaths.imagesDirectoryURL
         let storage = ImageStorageManager(directoryURL: storageDirectory)
         self.imageStorage = storage
 
@@ -81,7 +97,7 @@ final class AppCoordinator {
         let monitor = ClipboardMonitor(
             pasteboard: pasteboard,
             workspace: workspace,
-            modelContext: container.mainContext,
+            modelContext: storageSetup.container.mainContext,
             imageStorage: storage,
             userDefaults: userDefaults
         )
@@ -107,6 +123,13 @@ final class AppCoordinator {
         self.isPaused = monitor.isPaused
         self.historyLimit = monitor.historyLimit
         self.ignoredBundleIDs = monitor.ignoredBundleIDs
+        self.ignoreRemoteClipboard = monitor.ignoreRemoteClipboard
+        self.retentionPolicy = monitor.retentionPolicy
+        if userDefaults.object(forKey: AppConstants.UserDefaultsKeys.autoCheckUpdates) != nil {
+            self.autoCheckUpdates = userDefaults.bool(forKey: AppConstants.UserDefaultsKeys.autoCheckUpdates)
+        } else {
+            self.autoCheckUpdates = true
+        }
 
         let viewModel = PanelViewModel(
             monitor: monitor,
@@ -132,13 +155,16 @@ final class AppCoordinator {
 
         if !isRunningTests {
             if isUsingPersistentStore {
+                monitor.pruneExpiredItems()
                 monitor.cleanupOrphanedImagesOnLaunch()
             }
             pasteService.requestAccessibilityOnFirstLaunchIfNeeded()
             viewModel.refreshAccessibilityStatus()
             observeAccessibilityChanges()
             monitor.start()
-            updateService.startPeriodicChecks()
+            if autoCheckUpdates {
+                updateService.startPeriodicChecks()
+            }
             hotkeyManager.register { [weak self] in
                 self?.togglePanel()
             }
@@ -256,6 +282,74 @@ final class AppCoordinator {
         panelController.setContentView(rootView)
     }
 
+    private static func makeModelContainer(
+        isRunningTests: Bool,
+        logger: Logger
+    ) -> (container: ModelContainer, isPersistent: Bool, warning: String?) {
+        let schema = Schema(versionedSchema: ClipFlowSchemaV1.self)
+
+        if isRunningTests {
+            let memConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+            do {
+                let container = try ModelContainer(
+                    for: schema,
+                    migrationPlan: ClipFlowMigrationPlan.self,
+                    configurations: [memConfig]
+                )
+                return (container, false, nil)
+            } catch {
+                preconditionFailure("Unable to create in-memory test ModelContainer: \(error.localizedDescription)")
+            }
+        }
+
+        let storeURL = AppStoragePaths.storeURL
+        do {
+            try AppStoragePaths.ensureSecureDirectory(at: AppStoragePaths.baseDirectoryURL)
+            let diskConfig = ModelConfiguration(schema: schema, url: storeURL)
+            let container = try ModelContainer(
+                for: schema,
+                migrationPlan: ClipFlowMigrationPlan.self,
+                configurations: [diskConfig]
+            )
+            return (container, true, nil)
+        } catch {
+            logger.error("Primary persistent store failed to open; quarantining and retrying")
+            AppStoragePaths.quarantineCorruptedStore(at: storeURL)
+
+            do {
+                try AppStoragePaths.ensureSecureDirectory(at: AppStoragePaths.baseDirectoryURL)
+                let cleanDiskConfig = ModelConfiguration(schema: schema, url: storeURL)
+                let container = try ModelContainer(
+                    for: schema,
+                    migrationPlan: ClipFlowMigrationPlan.self,
+                    configurations: [cleanDiskConfig]
+                )
+                return (
+                    container,
+                    true,
+                    "La base de datos anterior estaba dañada y se reinició limpiamente."
+                )
+            } catch {
+                logger.error("Persistent store retry failed; falling back to in-memory storage")
+                let fallbackConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+                do {
+                    let container = try ModelContainer(
+                        for: schema,
+                        migrationPlan: ClipFlowMigrationPlan.self,
+                        configurations: [fallbackConfig]
+                    )
+                    return (
+                        container,
+                        false,
+                        "No se pudo abrir el almacenamiento en disco. El historial es temporal en esta sesión."
+                    )
+                } catch {
+                    preconditionFailure("Unable to create fallback in-memory ModelContainer: \(error.localizedDescription)")
+                }
+            }
+        }
+    }
+
     private func fetchCurrentItems() -> [ClipboardItem] {
         let descriptor = FetchDescriptor<ClipboardItem>(
             sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]
@@ -344,6 +438,7 @@ private struct PanelHostContainerView: View {
         PanelRootView(
             viewModel: coordinator.viewModel,
             updateService: coordinator.updateService,
+            storageRecoveryWarning: coordinator.storageRecoveryWarning,
             focusTrigger: coordinator.focusTrigger,
             onClose: {
                 coordinator.panelController.hide()

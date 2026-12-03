@@ -31,7 +31,7 @@ struct ClipboardMonitorTests {
                 .appendingPathComponent("ClipFlowMonitorTests-\(UUID().uuidString)", isDirectory: true)
             imageStorage = ImageStorageManager(directoryURL: tempDir)
 
-            suiteName = "com.clipflow.monitor.tests.\(UUID().uuidString)"
+            suiteName = "dev.alexmatos.clipflow.monitor.tests.\(UUID().uuidString)"
             userDefaults = UserDefaults(suiteName: suiteName)!
             monitor = ClipboardMonitor(
                 pasteboard: pasteboard,

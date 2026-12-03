@@ -1,13 +1,41 @@
 import Foundation
 
+enum HistoryRetentionPolicy: String, Codable, Sendable, CaseIterable, Identifiable {
+    case oneDay
+    case sevenDays
+    case thirtyDays
+    case forever
+
+    var id: String { rawValue }
+
+    var timeInterval: TimeInterval? {
+        switch self {
+        case .oneDay: return 24 * 60 * 60
+        case .sevenDays: return 7 * 24 * 60 * 60
+        case .thirtyDays: return 30 * 24 * 60 * 60
+        case .forever: return nil
+        }
+    }
+}
+
 enum AppConstants {
-    static let bundleID = "com.clipflow.app"
+    static let bundleID = "dev.alexmatos.clipflow"
     static let appName = "ClipFlow"
     static let githubRepo = "Alexgmatosc/ClipFlow"
     static let latestReleaseAPIURL = URL(string: "https://api.github.com/repos/Alexgmatosc/ClipFlow/releases/latest")!
     static let updateCheckInterval: TimeInterval = 4 * 60 * 60 // 4 hours
 
-    /// 5 MB limit for text clipboard entries.
+    /// Ed25519 public key (Base64) used to verify release archives before installation.
+    /// Generated offline via `Scripts/sign_release.swift keygen`.
+    static let updateSigningPublicKeyBase64 = ""
+
+    static let allowedUpdateHosts: Set<String> = [
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com"
+    ]
+
+    /// 5 MB limit for text clipboard entries (including optional RTF/HTML representations).
     static let maxTextBytes = 5 * 1024 * 1024
 
     /// 25 MB limit for image clipboard entries.
@@ -18,6 +46,9 @@ enum AppConstants {
 
     static let pollingInterval: TimeInterval = 0.5
     static let pollingTolerance: TimeInterval = 0.1
+
+    /// Pasteboard type emitted by macOS Universal Clipboard (Handoff from iPhone/iPad).
+    static let remoteClipboardPasteboardType = "com.apple.is-remote-clipboard"
 
     /// Pasteboard types emitted by password managers and security-sensitive apps.
     static let sensitivePasteboardTypes: Set<String> = [
@@ -31,9 +62,17 @@ enum AppConstants {
     /// Bundle identifiers ignored by default for privacy.
     static let defaultIgnoredBundleIDs: Set<String> = [
         "com.apple.keychainaccess",
+        "com.apple.Passwords",
         "com.1password.1password",
+        "com.agilebits.onepassword7",
         "com.bitwarden.desktop",
-        "com.keepassxc.keepassxc"
+        "org.keepassxc.keepassxc",
+        "com.keepassxc.keepassxc",
+        "ch.protonmail.pass.desktop",
+        "me.proton.pass.electron",
+        "com.dashlane.Dashlane",
+        "in.sinew.Enpass-Desktop",
+        "com.nordpass.macos.NordPass"
     ]
 
     enum UserDefaultsKeys {
@@ -41,5 +80,8 @@ enum AppConstants {
         static let historyLimit = "clipflow.historyLimit"
         static let defaultViewMode = "clipflow.defaultViewMode"
         static let hasPromptedAccessibility = "clipflow.hasPromptedAccessibility"
+        static let ignoreRemoteClipboard = "clipflow.ignoreRemoteClipboard"
+        static let retentionPolicy = "clipflow.retentionPolicy"
+        static let autoCheckUpdates = "clipflow.autoCheckUpdates"
     }
 }

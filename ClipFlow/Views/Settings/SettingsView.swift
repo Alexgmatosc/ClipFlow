@@ -22,7 +22,7 @@ struct SettingsView: View {
                     Label("Privacidad", systemImage: "hand.raised")
                 }
         }
-        .frame(width: 480, height: 340)
+        .frame(width: 500, height: 420)
         .onAppear {
             launchAtLogin = SMAppService.mainApp.status == .enabled
             coordinator.viewModel.refreshAccessibilityStatus()
@@ -42,6 +42,8 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(DesignTokens.Colors.destructive)
                 }
+
+                Toggle("Buscar actualizaciones automáticamente", isOn: $coordinator.autoCheckUpdates)
             }
 
             Section {
@@ -103,6 +105,20 @@ struct SettingsView: View {
                     Button("Abrir Ajustes") {
                         coordinator.openAccessibilitySettings()
                     }
+                }
+            }
+
+            Section("Retención y Portapapeles Universal") {
+                Toggle(
+                    "Ignorar Portapapeles Universal (iPhone / iPad)",
+                    isOn: $coordinator.ignoreRemoteClipboard
+                )
+
+                Picker("Conservar historial no fijado", selection: $coordinator.retentionPolicy) {
+                    Text("24 horas").tag(HistoryRetentionPolicy.oneDay)
+                    Text("7 días").tag(HistoryRetentionPolicy.sevenDays)
+                    Text("30 días").tag(HistoryRetentionPolicy.thirtyDays)
+                    Text("Siempre").tag(HistoryRetentionPolicy.forever)
                 }
             }
 

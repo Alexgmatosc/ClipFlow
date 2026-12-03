@@ -9,6 +9,7 @@ struct PanelRootView: View {
 
     @Bindable var viewModel: PanelViewModel
     var updateService: UpdateService?
+    var storageRecoveryWarning: String?
     @Query(sort: [SortDescriptor(\ClipboardItem.lastUsedAt, order: .reverse)])
     private var items: [ClipboardItem]
 
@@ -36,6 +37,7 @@ struct PanelRootView: View {
                     FullClipboardView(
                         viewModel: viewModel,
                         updateService: updateService,
+                        storageRecoveryWarning: storageRecoveryWarning,
                         items: items,
                         onToggleViewMode: {
                             viewModel.toggleViewMode(availableItems: items)
@@ -50,6 +52,7 @@ struct PanelRootView: View {
                     CompactClipboardView(
                         viewModel: viewModel,
                         updateService: updateService,
+                        storageRecoveryWarning: storageRecoveryWarning,
                         items: items,
                         focusTrigger: focusTrigger,
                         onToggleViewMode: {

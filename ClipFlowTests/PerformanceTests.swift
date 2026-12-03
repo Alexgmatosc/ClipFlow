@@ -18,7 +18,7 @@ final class PerformanceTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: tempDir) }
 
         let storage = ImageStorageManager(directoryURL: tempDir)
-        let suiteName = "com.clipflow.perf.tests.\(UUID().uuidString)"
+        let suiteName = "dev.alexmatos.clipflow.perf.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
 

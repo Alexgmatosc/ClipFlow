@@ -6,7 +6,7 @@ set -euo pipefail
 # =============================================================================
 
 GITHUB_REPO="Alexgmatosc/ClipFlow"
-BUNDLE_ID="com.clipflow.app"
+BUNDLE_ID="dev.alexmatos.clipflow"
 APP_NAME="ClipFlow.app"
 INSTALL_DIR="/Applications"
 DOWNLOAD_URL="https://github.com/${GITHUB_REPO}/releases/latest/download/ClipFlow.zip"
