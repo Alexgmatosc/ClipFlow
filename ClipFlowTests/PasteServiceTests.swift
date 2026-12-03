@@ -139,6 +139,46 @@ struct PasteServiceTests {
         #expect(harness.pasteboard.string(forType: .string) == "Plain only")
     }
 
+    @Test("Rich text paste restores RTF and HTML when asPlainText is false, and strips them when true")
+    func richTextPasteRestoresOrStripsFormatting() async {
+        let harness = Harness(isTrusted: true)
+        defer { harness.cleanup() }
+
+        let rtfPayload = Data("{\\rtf1\\ansi Hello \\b Bold\\b0}".utf8)
+        let htmlPayload = Data("<p>Hello <b>Bold</b></p>".utf8)
+        let richItem = ClipboardItem(
+            contentHash: "hash-rich",
+            type: .text,
+            textContent: "Hello Bold",
+            rtfData: rtfPayload,
+            htmlData: htmlPayload
+        )
+
+        // Normal paste preserves RTF and HTML
+        let richResult = await harness.service.paste(
+            item: richItem,
+            asPlainText: false,
+            previousApp: nil,
+            hidePanel: {}
+        )
+        #expect(richResult == .pasted)
+        #expect(harness.pasteboard.string(forType: .string) == "Hello Bold")
+        #expect(harness.pasteboard.data(forType: .rtf) == rtfPayload)
+        #expect(harness.pasteboard.data(forType: .html) == htmlPayload)
+
+        // Plain text paste strips RTF and HTML
+        let plainResult = await harness.service.paste(
+            item: richItem,
+            asPlainText: true,
+            previousApp: nil,
+            hidePanel: {}
+        )
+        #expect(plainResult == .pasted)
+        #expect(harness.pasteboard.types == [.string])
+        #expect(harness.pasteboard.data(forType: .rtf) == nil)
+        #expect(harness.pasteboard.data(forType: .html) == nil)
+    }
+
     @Test("First-launch accessibility prompt is triggered only once")
     func accessibilityPromptOnlyTriggersOnce() {
         let harness = Harness(isTrusted: false)

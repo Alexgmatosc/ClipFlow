@@ -73,6 +73,7 @@ final class AppCoordinator {
     private let isUsingPersistentStore: Bool
     private var isStarted = false
     private var accessibilityObserver: NSObjectProtocol?
+    private var cachedItems: [ClipboardItem] = []
 
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
@@ -148,7 +149,12 @@ final class AppCoordinator {
         }
         self.updateService = updateService
 
+        monitor.onHistoryChanged = { [weak self] in
+            self?.refreshCachedItems()
+        }
+
         configurePanel()
+        refreshCachedItems()
     }
 
     func start() {
@@ -220,8 +226,9 @@ final class AppCoordinator {
 
     func openPanel(mode: ViewMode? = nil) {
         let targetMode = mode ?? defaultViewMode
+        refreshCachedItems()
         viewModel.refreshAccessibilityStatus()
-        viewModel.setViewMode(targetMode, availableItems: fetchCurrentItems())
+        viewModel.setViewMode(targetMode, availableItems: cachedItems)
         focusTrigger = UUID()
         panelController.show(mode: targetMode)
     }
@@ -235,8 +242,8 @@ final class AppCoordinator {
     }
 
     func toggleViewModeFromMenu() {
-        let items = fetchCurrentItems()
-        viewModel.toggleViewMode(availableItems: items)
+        refreshCachedItems()
+        viewModel.toggleViewMode(availableItems: cachedItems)
         if !panelController.isVisible {
             openPanel(mode: viewModel.viewMode)
         } else {
@@ -354,11 +361,11 @@ final class AppCoordinator {
         }
     }
 
-    private func fetchCurrentItems() -> [ClipboardItem] {
+    private func refreshCachedItems() {
         let descriptor = FetchDescriptor<ClipboardItem>(
             sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)]
         )
-        return (try? modelContainer.mainContext.fetch(descriptor)) ?? []
+        cachedItems = (try? modelContainer.mainContext.fetch(descriptor)) ?? []
     }
 
     private func handleKeyEvent(_ event: NSEvent) -> Bool {
@@ -372,7 +379,7 @@ final class AppCoordinator {
             return false
         }
 
-        let items = fetchCurrentItems()
+        let items = cachedItems
         let count = viewModel.activeSelectableCount(from: items)
 
         switch action {

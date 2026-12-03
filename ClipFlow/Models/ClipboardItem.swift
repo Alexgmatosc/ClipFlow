@@ -7,6 +7,9 @@ final class ClipboardItem {
     var contentHash: String
     var typeRaw: String
     var textContent: String?
+    var rtfData: Data?
+    var htmlData: Data?
+    var searchableText: String = ""
     var imageFilename: String?
     var imageDimensions: String?
     var sourceAppName: String?
@@ -34,7 +37,7 @@ final class ClipboardItem {
             return textContent
         }
         if type == .image {
-            return imageFilename ?? "Imagen"
+            return imageFilename ?? String(localized: "Imagen")
         }
         return ""
     }
@@ -48,12 +51,35 @@ final class ClipboardItem {
 
     func relativeTimeLabel(now: Date = Date()) -> String {
         let diffSec = max(0, Int(now.timeIntervalSince(lastUsedAt)))
-        if diffSec < 45 { return "ahora mismo" }
-        let mins = diffSec / 60
-        if mins < 60 { return "hace \(mins) min" }
-        let hours = mins / 60
-        if hours < 24 { return "hace \(hours) h" }
-        return "hace \(hours / 24) d"
+        if diffSec < 45 {
+            return String(localized: "ahora mismo")
+        }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        return formatter.localizedString(for: lastUsedAt, relativeTo: now)
+    }
+
+    nonisolated static func buildSearchableText(
+        textContent: String?,
+        sourceAppName: String?,
+        typeRaw: String,
+        imageFilename: String?,
+        maxCharacters: Int = 4096
+    ) -> String {
+        let textPrefix: String
+        if let textContent {
+            textPrefix = String(textContent.prefix(maxCharacters))
+        } else {
+            textPrefix = ""
+        }
+
+        let combined = [textPrefix, sourceAppName ?? "", typeRaw, imageFilename ?? ""]
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+
+        return combined
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     init(
@@ -61,6 +87,9 @@ final class ClipboardItem {
         contentHash: String,
         type: ClipboardItemType,
         textContent: String? = nil,
+        rtfData: Data? = nil,
+        htmlData: Data? = nil,
+        searchableText: String? = nil,
         imageFilename: String? = nil,
         imageDimensions: String? = nil,
         sourceAppName: String? = nil,
@@ -73,6 +102,14 @@ final class ClipboardItem {
         self.contentHash = contentHash
         self.typeRaw = type.rawValue
         self.textContent = textContent
+        self.rtfData = rtfData
+        self.htmlData = htmlData
+        self.searchableText = searchableText ?? Self.buildSearchableText(
+            textContent: textContent,
+            sourceAppName: sourceAppName,
+            typeRaw: type.rawValue,
+            imageFilename: imageFilename
+        )
         self.imageFilename = imageFilename
         self.imageDimensions = imageDimensions
         self.sourceAppName = sourceAppName

@@ -75,7 +75,21 @@ final class PasteService {
             guard let text = item.textContent else {
                 return .failed
             }
-            return await pasteString(text, previousApp: previousApp, hidePanel: hidePanel)
+            if asPlainText || (item.rtfData == nil && item.htmlData == nil) {
+                return await pasteString(text, previousApp: previousApp, hidePanel: hidePanel)
+            }
+            pasteboard.clearContents()
+            guard pasteboard.setString(text, forType: .string) else {
+                return .failed
+            }
+            if let rtfData = item.rtfData {
+                pasteboard.setData(rtfData, forType: .rtf)
+            }
+            if let htmlData = item.htmlData {
+                pasteboard.setData(htmlData, forType: .html)
+            }
+            onDidWritePasteboard?(pasteboard.changeCount)
+            return await finishPasteFlow(previousApp: previousApp, hidePanel: hidePanel)
         }
     }
 

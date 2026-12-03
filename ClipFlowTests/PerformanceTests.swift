@@ -87,6 +87,31 @@ final class PerformanceTests: XCTestCase {
         XCTAssertLessThan(perQueryMs, 10.0, "Search query over 500 items should complete in <10ms (got \(perQueryMs)ms)")
     }
 
+    func testLargePayloadsSearchPerformance() {
+        let vm = PanelViewModel(defaultViewMode: .full)
+        let now = Date()
+        let filler = String(repeating: "lorem ipsum dolor sit amet ", count: 7400) // ~200 KB each
+        let items: [ClipboardItem] = (0..<50).map { index in
+            ClipboardItem(
+                contentHash: "big-\(index)",
+                type: .text,
+                textContent: "Documento grande #\(index) SwiftData \(filler)",
+                sourceAppName: "Notes",
+                lastUsedAt: now.addingTimeInterval(Double(-index))
+            )
+        }
+
+        let start = ContinuousClock.now
+        vm.searchQuery = "swiftdata"
+        let results = vm.filteredItems(from: items)
+        let elapsed = ContinuousClock.now - start
+        let elapsedMs = Double(elapsed.components.seconds) * 1000.0
+            + (Double(elapsed.components.attoseconds) / 1e15)
+
+        XCTAssertEqual(results.count, 50)
+        XCTAssertLessThan(elapsedMs, 10.0, "Search over 50 x 200KB items should complete in <10ms (got \(elapsedMs)ms)")
+    }
+
     func testPanelOpenCloseNoRetainCycles() {
         let workspace = MockWorkspace()
         weak var weakController: FloatingPanelController?

@@ -53,7 +53,7 @@ struct SettingsView: View {
                     KeyboardShortcuts.Recorder(for: .toggleClipFlow)
                 }
 
-                Text("Por defecto usa ⌥V. Puedes cambiarlo por cualquier combinación que prefieras.")
+                Text("Por defecto usa ⌥⌘V. Puedes cambiarlo por cualquier combinación que prefieras.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

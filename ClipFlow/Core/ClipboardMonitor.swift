@@ -149,6 +149,8 @@ final class ClipboardMonitor {
         // 4. Extract raw candidate on MainActor, then hash & process off MainActor.
         let textCandidate = pasteboard.string(forType: .string)
         let hasUsableText = textCandidate.map { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? false
+        let rtfCandidate: Data? = hasUsableText ? pasteboard.data(forType: .rtf) : nil
+        let htmlCandidate: Data? = hasUsableText ? pasteboard.data(forType: .html) : nil
         let imageCandidate: Data? = hasUsableText
             ? nil
             : (pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff))
@@ -168,12 +170,25 @@ final class ClipboardMonitor {
                 guard utf8Data.count <= AppConstants.maxTextBytes else {
                     return nil
                 }
+                let combinedRichBytes = utf8Data.count + (rtfCandidate?.count ?? 0) + (htmlCandidate?.count ?? 0)
+                let keptRTF = combinedRichBytes <= AppConstants.maxTextBytes ? rtfCandidate : nil
+                let keptHTML = combinedRichBytes <= AppConstants.maxTextBytes ? htmlCandidate : nil
+
                 let hash = Self.sha256Hex(of: utf8Data)
                 let type = ClipboardClassifier.classify(text: text)
+                let searchable = ClipboardItem.buildSearchableText(
+                    textContent: text,
+                    sourceAppName: sourceName,
+                    typeRaw: type.rawValue,
+                    imageFilename: nil
+                )
                 return CapturedClipboardPayload(
                     contentHash: hash,
                     type: type,
                     textContent: text,
+                    rtfData: keptRTF,
+                    htmlData: keptHTML,
+                    searchableText: searchable,
                     imageFilename: nil,
                     imageDimensions: nil,
                     sourceAppName: sourceName,
@@ -189,10 +204,19 @@ final class ClipboardMonitor {
                 let hash = Self.sha256Hex(of: imageData)
                 do {
                     let saved = try storage.saveImage(data: imageData)
+                    let searchable = ClipboardItem.buildSearchableText(
+                        textContent: nil,
+                        sourceAppName: sourceName,
+                        typeRaw: ClipboardItemType.image.rawValue,
+                        imageFilename: saved.filename
+                    )
                     return CapturedClipboardPayload(
                         contentHash: hash,
                         type: .image,
                         textContent: nil,
+                        rtfData: nil,
+                        htmlData: nil,
+                        searchableText: searchable,
                         imageFilename: saved.filename,
                         imageDimensions: saved.dimensions,
                         sourceAppName: sourceName,
@@ -221,6 +245,9 @@ final class ClipboardMonitor {
             let existing = try modelContext.fetch(descriptor)
             if let match = existing.first {
                 match.lastUsedAt = payload.capturedAt
+                if payload.rtfData != nil { match.rtfData = payload.rtfData }
+                if payload.htmlData != nil { match.htmlData = payload.htmlData }
+                if match.searchableText.isEmpty { match.searchableText = payload.searchableText }
                 // If an image duplicate was saved temporarily, remove the extra file.
                 if let tempFilename = payload.imageFilename, tempFilename != match.imageFilename {
                     imageStorage.deleteImage(filename: tempFilename)
@@ -230,6 +257,9 @@ final class ClipboardMonitor {
                     contentHash: payload.contentHash,
                     type: payload.type,
                     textContent: payload.textContent,
+                    rtfData: payload.rtfData,
+                    htmlData: payload.htmlData,
+                    searchableText: payload.searchableText,
                     imageFilename: payload.imageFilename,
                     imageDimensions: payload.imageDimensions,
                     sourceAppName: payload.sourceAppName,
@@ -348,6 +378,16 @@ final class ClipboardMonitor {
             onHistoryChanged?()
         } catch {
             logger.error("Failed to delete clipboard item")
+        }
+    }
+
+    func markItemUsed(_ item: ClipboardItem, at date: Date = Date()) {
+        item.lastUsedAt = date
+        do {
+            try modelContext.save()
+            onHistoryChanged?()
+        } catch {
+            logger.error("Failed to persist lastUsedAt update")
         }
     }
 

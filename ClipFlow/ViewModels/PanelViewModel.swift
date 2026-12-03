@@ -21,6 +21,7 @@ final class PanelViewModel {
         }
     }
     var selectedIndex: Int = 0
+    var keyboardScrollTrigger: Int = 0
     var hasAccessibilityPermission: Bool
     var toastMessage: String?
     var toastIsWarning: Bool = false
@@ -76,11 +77,18 @@ final class PanelViewModel {
 
             guard !query.isEmpty else { return true }
 
-            let matchesText = Self.normalize(item.textContent ?? "").contains(query)
-            let matchesApp = Self.normalize(item.sourceAppName ?? "").contains(query)
-            let matchesType = Self.normalize(item.typeRaw).contains(query)
-            let matchesFilename = Self.normalize(item.imageFilename ?? "").contains(query)
-            return matchesText || matchesApp || matchesType || matchesFilename
+            let haystack: String
+            if !item.searchableText.isEmpty {
+                haystack = item.searchableText
+            } else {
+                haystack = ClipboardItem.buildSearchableText(
+                    textContent: item.textContent,
+                    sourceAppName: item.sourceAppName,
+                    typeRaw: item.typeRaw,
+                    imageFilename: item.imageFilename
+                )
+            }
+            return haystack.contains(query)
         }
 
         if viewMode == .compact {
@@ -118,6 +126,7 @@ final class PanelViewModel {
             return
         }
         selectedIndex = (selectedIndex + delta % totalCount + totalCount) % totalCount
+        keyboardScrollTrigger &+= 1
     }
 
     func toggleViewMode(availableItems: [ClipboardItem] = []) {
@@ -179,7 +188,11 @@ final class PanelViewModel {
         previousApp: RunningAppInfo? = nil,
         hidePanel: () -> Void = {}
     ) async -> PasteResult {
-        item.lastUsedAt = Date()
+        if let monitor {
+            monitor.markItemUsed(item)
+        } else {
+            item.lastUsedAt = Date()
+        }
         guard let pasteService else { return .failed }
 
         let result = await pasteService.paste(

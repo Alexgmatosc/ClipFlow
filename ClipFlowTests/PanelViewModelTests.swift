@@ -330,4 +330,72 @@ struct PanelViewModelTests {
             ) == .deleteSelected
         )
     }
+
+    @Test("pasteItem persists updated lastUsedAt in ModelContext and promotes item to top on refetch")
+    func pasteItemPersistsLastUsedAt() async throws {
+        let schema = Schema(versionedSchema: ClipFlowSchemaV1.self)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: schema, configurations: [config])
+        let context = ModelContext(container)
+        let tempDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ClipFlowPersistLastUsed-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+
+        let storage = ImageStorageManager(directoryURL: tempDir)
+        let suiteName = "dev.alexmatos.clipflow.persistlastused.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let pasteboard = MockPasteboard()
+        let workspace = MockWorkspace()
+        let monitor = ClipboardMonitor(
+            pasteboard: pasteboard,
+            workspace: workspace,
+            modelContext: context,
+            imageStorage: storage,
+            userDefaults: defaults
+        )
+        let pasteService = PasteService(
+            pasteboard: pasteboard,
+            workspace: workspace,
+            accessibilityChecker: MockAccessibilityChecker(isTrusted: true),
+            keyEventPoster: MockKeyEventPoster(),
+            imageStorage: storage,
+            userDefaults: defaults,
+            pasteDelay: .zero
+        )
+
+        let older = ClipboardItem(
+            contentHash: "older",
+            type: .text,
+            textContent: "Older item",
+            lastUsedAt: Date().addingTimeInterval(-3600)
+        )
+        let newer = ClipboardItem(
+            contentHash: "newer",
+            type: .text,
+            textContent: "Newer item",
+            lastUsedAt: Date().addingTimeInterval(-60)
+        )
+        context.insert(older)
+        context.insert(newer)
+        try context.save()
+
+        let vm = PanelViewModel(monitor: monitor, pasteService: pasteService, imageStorage: storage)
+        let result = await vm.pasteItem(older)
+        #expect(result == .pasted)
+
+        let refetched = try context.fetch(
+            FetchDescriptor<ClipboardItem>(sortBy: [SortDescriptor(\.lastUsedAt, order: .reverse)])
+        )
+        #expect(refetched.first?.contentHash == "older")
+    }
+
+    @Test("moveSelection increments keyboardScrollTrigger for keyboard-only scrolling")
+    func keyboardScrollTriggerIncrementsOnMove() {
+        let vm = PanelViewModel()
+        let initial = vm.keyboardScrollTrigger
+        vm.moveSelection(delta: 1, totalCount: 5)
+        #expect(vm.keyboardScrollTrigger == initial + 1)
+    }
 }

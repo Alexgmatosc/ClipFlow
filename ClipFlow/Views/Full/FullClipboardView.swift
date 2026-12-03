@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FullClipboardView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var viewModel: PanelViewModel
     var updateService: UpdateService?
     var storageRecoveryWarning: String?
@@ -209,60 +210,76 @@ struct FullClipboardView: View {
     }
 
     private var scrollContent: some View {
-        ScrollView {
-            Group {
-                if viewModel.activeTab == .emojis {
-                    EmojiPickerView(
-                        entries: viewModel.filteredPickerEntries(),
-                        selectedIndex: viewModel.selectedIndex,
-                        onHoverIndex: { viewModel.selectedIndex = $0 },
-                        onSelect: { onPasteCharacter($0) }
-                    )
-                } else if viewModel.activeTab == .symbols {
-                    SymbolPickerView(
-                        entries: viewModel.filteredPickerEntries(),
-                        selectedIndex: viewModel.selectedIndex,
-                        onHoverIndex: { viewModel.selectedIndex = $0 },
-                        onSelect: { onPasteCharacter($0) }
-                    )
-                } else if visibleItems.isEmpty {
-                    EmptyStateView(
-                        title: emptyTitle,
-                        subtitle: emptySubtitle
-                    )
-                } else {
-                    LazyVStack(spacing: 8) {
-                        ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
-                            ClipboardCardView(
-                                item: item,
-                                isSelected: index == viewModel.selectedIndex,
-                                imageStorage: viewModel.imageStorage,
-                                onPaste: { onPasteItem(item, false) },
-                                onPastePlainText: { onPasteItem(item, true) },
-                                onTogglePin: {
-                                    let nextCount = viewModel.activeTab == .pinned
-                                        ? max(0, visibleItems.count - 1)
-                                        : visibleItems.count
-                                    viewModel.togglePin(item, totalCountAfter: nextCount)
-                                },
-                                onDelete: {
-                                    viewModel.deleteItem(item, totalCountAfter: max(0, visibleItems.count - 1))
-                                }
-                            )
-                            .onHover { hovering in
-                                if hovering {
-                                    viewModel.selectedIndex = index
+        ScrollViewReader { proxy in
+            ScrollView {
+                Group {
+                    if viewModel.activeTab == .emojis {
+                        EmojiPickerView(
+                            entries: viewModel.filteredPickerEntries(),
+                            selectedIndex: viewModel.selectedIndex,
+                            onHoverIndex: { viewModel.selectedIndex = $0 },
+                            onSelect: { onPasteCharacter($0) }
+                        )
+                    } else if viewModel.activeTab == .symbols {
+                        SymbolPickerView(
+                            entries: viewModel.filteredPickerEntries(),
+                            selectedIndex: viewModel.selectedIndex,
+                            onHoverIndex: { viewModel.selectedIndex = $0 },
+                            onSelect: { onPasteCharacter($0) }
+                        )
+                    } else if visibleItems.isEmpty {
+                        EmptyStateView(
+                            title: emptyTitle,
+                            subtitle: emptySubtitle
+                        )
+                    } else {
+                        LazyVStack(spacing: 8) {
+                            ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
+                                ClipboardCardView(
+                                    item: item,
+                                    isSelected: index == viewModel.selectedIndex,
+                                    imageStorage: viewModel.imageStorage,
+                                    onPaste: { onPasteItem(item, false) },
+                                    onPastePlainText: { onPasteItem(item, true) },
+                                    onTogglePin: {
+                                        let nextCount = viewModel.activeTab == .pinned
+                                            ? max(0, visibleItems.count - 1)
+                                            : visibleItems.count
+                                        viewModel.togglePin(item, totalCountAfter: nextCount)
+                                    },
+                                    onDelete: {
+                                        viewModel.deleteItem(item, totalCountAfter: max(0, visibleItems.count - 1))
+                                    }
+                                )
+                                .id(item.id)
+                                .onHover { hovering in
+                                    if hovering {
+                                        viewModel.selectedIndex = index
+                                    }
                                 }
                             }
                         }
                     }
                 }
+                .padding(.horizontal, 12)
+                .padding(.top, 2)
+                .padding(.bottom, 12)
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 2)
-            .padding(.bottom, 12)
+            .scrollIndicators(.automatic)
+            .onChange(of: viewModel.keyboardScrollTrigger) { _, _ in
+                guard !viewModel.isPickerTab, visibleItems.indices.contains(viewModel.selectedIndex) else {
+                    return
+                }
+                let targetID = visibleItems[viewModel.selectedIndex].id
+                if reduceMotion {
+                    proxy.scrollTo(targetID, anchor: .center)
+                } else {
+                    withAnimation(.easeOut(duration: 0.14)) {
+                        proxy.scrollTo(targetID, anchor: .center)
+                    }
+                }
+            }
         }
-        .scrollIndicators(.automatic)
     }
 
     private var emptyTitle: String {
