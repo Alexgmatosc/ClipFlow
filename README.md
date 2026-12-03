@@ -77,7 +77,7 @@ ClipFlow is a free, open-source indie macOS app distributed without a paid Apple
 
 ```bash
 git clone https://github.com/Alexgmatosc/ClipFlow.git && cd ClipFlow
-./Scripts/release.sh 0.8.2 --unsigned-dev && open dist/ClipFlow.app
+./Scripts/release.sh 0.8.3 --unsigned-dev && open dist/ClipFlow.app
 ```
 
 ## License
