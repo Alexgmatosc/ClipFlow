@@ -70,7 +70,7 @@ final class ClipboardItem {
         sourceAppName: String?,
         typeRaw: String,
         imageFilename: String?,
-        maxCharacters: Int = 4096
+        maxCharacters: Int = 16_384
     ) -> String {
         let textPrefix: String
         if let textContent {

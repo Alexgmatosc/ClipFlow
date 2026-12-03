@@ -16,23 +16,23 @@ struct ClipFlowApp: App {
 
             Button(
                 coordinator.viewModel.viewMode == .full
-                    ? "Cambiar a Vista Compacta"
-                    : "Cambiar a Vista Completa"
+                    ? String(localized: "Cambiar a Vista Compacta")
+                    : String(localized: "Cambiar a Vista Completa")
             ) {
                 coordinator.toggleViewModeFromMenu()
             }
 
             Divider()
 
-            Button(coordinator.isPaused ? "Reanudar historial" : "Pausar historial") {
+            Button(coordinator.isPaused ? String(localized: "Reanudar historial") : String(localized: "Pausar historial")) {
                 coordinator.togglePause()
             }
 
             Divider()
 
             Button(
-                coordinator.updateService.availableRelease.map { "Actualizar a v\($0.version)…" }
-                    ?? "Buscar actualizaciones…"
+                coordinator.updateService.availableRelease.map { String(localized: "Actualizar a v\($0.version)…") }
+                    ?? String(localized: "Buscar actualizaciones…")
             ) {
                 if coordinator.updateService.availableRelease != nil {
                     Task { @MainActor in
@@ -58,10 +58,6 @@ struct ClipFlowApp: App {
             Image(coordinator.isPaused ? "MenuBarIconPaused" : "MenuBarIcon")
                 .renderingMode(.template)
                 .accessibilityLabel(coordinator.isPaused ? String(localized: "ClipFlow (pausado)") : "ClipFlow")
-        }
-
-        Settings {
-            SettingsView(coordinator: coordinator)
         }
     }
 }

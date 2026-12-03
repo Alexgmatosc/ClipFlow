@@ -351,4 +351,32 @@ struct SecurityAndPrivacyTests {
         #expect(fetched.count == 1)
         #expect(fetched[0].textContent == "Verified")
     }
+
+    @Test("Prunes expired items on panel open / wake cycle even without new clipboard copies")
+    func prunesExpiredItemsWithoutNewCopy() throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        harness.monitor.retentionPolicy = .oneDay
+        var historyChangedCount = 0
+        harness.monitor.onHistoryChanged = { historyChangedCount += 1 }
+
+        let expiredDate = Date().addingTimeInterval(-(25 * 60 * 60))
+        let expiredItem = ClipboardItem(
+            contentHash: "expired-no-new-copy",
+            type: .text,
+            textContent: "Stale secret",
+            isPinned: false,
+            createdAt: expiredDate,
+            lastUsedAt: expiredDate
+        )
+        harness.context.insert(expiredItem)
+        try harness.context.save()
+
+        // Simulate waking from sleep / opening panel with zero new pasteboard changes
+        harness.monitor.pruneExpiredItems(now: Date())
+
+        #expect(try harness.fetchAllItems().isEmpty)
+        #expect(historyChangedCount == 1)
+    }
 }

@@ -43,24 +43,38 @@ enum VersionComparator: Sendable {
     }
 
     static func isNewer(_ candidate: String, than current: String) -> Bool {
-        let lhs = numericComponents(of: candidate)
-        let rhs = numericComponents(of: current)
-        guard !lhs.isEmpty, !rhs.isEmpty else { return false }
+        let lhs = parse(candidate)
+        let rhs = parse(current)
+        guard !lhs.numeric.isEmpty, !rhs.numeric.isEmpty else { return false }
 
-        let count = max(lhs.count, rhs.count)
+        let count = max(lhs.numeric.count, rhs.numeric.count)
         for index in 0..<count {
-            let lVal = index < lhs.count ? lhs[index] : 0
-            let rVal = index < rhs.count ? rhs[index] : 0
+            let lVal = index < lhs.numeric.count ? lhs.numeric[index] : 0
+            let rVal = index < rhs.numeric.count ? rhs.numeric[index] : 0
             if lVal != rVal {
                 return lVal > rVal
             }
         }
-        return false
+
+        switch (lhs.preRelease, rhs.preRelease) {
+        case (nil, nil):
+            return false
+        case (nil, .some):
+            return true
+        case (.some, nil):
+            return false
+        case let (.some(lhsPre), .some(rhsPre)):
+            return lhsPre.compare(rhsPre, options: .numeric) == .orderedDescending
+        }
     }
 
-    private static func numericComponents(of version: String) -> [Int] {
-        let core = normalize(version).split(separator: "-", maxSplits: 1).first.map(String.init) ?? ""
-        return core.split(separator: ".").compactMap { Int($0) }
+    private static func parse(_ version: String) -> (numeric: [Int], preRelease: String?) {
+        let normalized = normalize(version)
+        let parts = normalized.split(separator: "-", maxSplits: 1, omittingEmptySubsequences: false)
+        let core = parts.first.map(String.init) ?? ""
+        let numeric = core.split(separator: ".").compactMap { Int($0) }
+        let preRelease: String? = parts.count > 1 && !parts[1].isEmpty ? String(parts[1]) : nil
+        return (numeric, preRelease)
     }
 }
 
@@ -88,6 +102,30 @@ struct Ed25519SignatureVerifier: ReleaseSignatureVerifying {
         let digest = Data(SHA256.hash(data: archiveData))
         return publicKey.isValidSignature(sigData, for: digest)
     }
+}
+
+final class StrictHostRedirectDelegate: NSObject, URLSessionTaskDelegate, Sendable {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        guard let url = request.url, UpdateURLValidator.isAllowed(url) else {
+            completionHandler(nil)
+            return
+        }
+        completionHandler(request)
+    }
+}
+
+private enum UpdateNetworkSession {
+    static let strict: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.waitsForConnectivity = false
+        return URLSession(configuration: config, delegate: StrictHostRedirectDelegate(), delegateQueue: nil)
+    }()
 }
 
 protocol ReleaseFetching: Sendable {
@@ -128,7 +166,7 @@ struct GitHubReleaseFetcher: ReleaseFetching {
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("ClipFlow-macOS", forHTTPHeaderField: "User-Agent")
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await UpdateNetworkSession.strict.data(for: request)
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
             throw URLError(.badServerResponse)
         }
@@ -285,8 +323,8 @@ final class UpdateService {
             let zipURL = tempDir.appendingPathComponent("ClipFlow.zip")
             let extractedDir = tempDir.appendingPathComponent("extracted", isDirectory: true)
 
-            // 1. Download archive and detached Ed25519 signature
-            let (downloadedZipURL, zipResponse) = try await URLSession.shared.download(from: downloadURL)
+            // 1. Download archive and detached Ed25519 signature (strict redirect host validation)
+            let (downloadedZipURL, zipResponse) = try await UpdateNetworkSession.strict.download(from: downloadURL)
             guard let zipHTTP = zipResponse as? HTTPURLResponse,
                   (200...299).contains(zipHTTP.statusCode),
                   let finalZipURL = zipHTTP.url,
@@ -295,7 +333,7 @@ final class UpdateService {
             }
             try FileManager.default.moveItem(at: downloadedZipURL, to: zipURL)
 
-            let (sigData, sigResponse) = try await URLSession.shared.data(from: signatureURL)
+            let (sigData, sigResponse) = try await UpdateNetworkSession.strict.data(from: signatureURL)
             guard let sigHTTP = sigResponse as? HTTPURLResponse,
                   (200...299).contains(sigHTTP.statusCode),
                   let finalSigURL = sigHTTP.url,
@@ -327,15 +365,26 @@ final class UpdateService {
                 throw URLError(.fileDoesNotExist)
             }
 
-            // 4. Hand off replacement to detached shell script (all dynamic values passed as positional args)
+            // 4. Hand off atomic replacement (with backup & rollback) to detached shell script
             let currentPID = ProcessInfo.processInfo.processIdentifier
             let script = """
+            set -eu
             while kill -0 "$5" 2>/dev/null; do sleep 0.2; done
-            rm -rf "$1"
-            mv "$2" "$1"
+            BACKUP="$1.backup"
+            rm -rf "$BACKUP"
+            if [ -e "$1" ]; then
+                mv "$1" "$BACKUP"
+            fi
+            if ! mv "$2" "$1"; then
+                if [ -e "$BACKUP" ]; then
+                    mv "$BACKUP" "$1" 2>/dev/null || true
+                fi
+                rm -rf "$3"
+                exit 1
+            fi
             xattr -dr com.apple.quarantine "$1" 2>/dev/null || true
             tccutil reset Accessibility "$4" 2>/dev/null || true
-            rm -rf "$3"
+            rm -rf "$BACKUP" "$3"
             open "$1"
             """
 

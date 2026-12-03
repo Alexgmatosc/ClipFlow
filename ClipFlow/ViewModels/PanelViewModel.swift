@@ -60,6 +60,14 @@ final class PanelViewModel {
         viewMode == .full && (activeTab == .emojis || activeTab == .symbols)
     }
 
+    var pickerColumnCount: Int {
+        switch activeTab {
+        case .emojis: return 7
+        case .symbols: return 6
+        default: return 1
+        }
+    }
+
     func refreshAccessibilityStatus() {
         if let pasteService {
             hasAccessibilityPermission = pasteService.hasAccessibilityPermission
@@ -126,6 +134,20 @@ final class PanelViewModel {
             return
         }
         selectedIndex = (selectedIndex + delta % totalCount + totalCount) % totalCount
+        keyboardScrollTrigger &+= 1
+    }
+
+    func moveSelectionVertically(direction: Int, totalCount: Int) {
+        guard totalCount > 0 else {
+            selectedIndex = 0
+            return
+        }
+        guard isPickerTab else {
+            moveSelection(delta: direction, totalCount: totalCount)
+            return
+        }
+        let step = direction * pickerColumnCount
+        selectedIndex = max(0, min(totalCount - 1, selectedIndex + step))
         keyboardScrollTrigger &+= 1
     }
 

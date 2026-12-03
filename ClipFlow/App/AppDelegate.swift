@@ -70,6 +70,7 @@ final class AppCoordinator {
 
     private(set) var storageRecoveryWarning: String?
     var focusTrigger: UUID = UUID()
+    var searchFocusTrigger: UUID = UUID()
 
     private let userDefaults: UserDefaults
     private let logger = Logger(subsystem: AppConstants.bundleID, category: "AppCoordinator")
@@ -211,7 +212,7 @@ final class AppCoordinator {
                 if !self.panelController.isVisible {
                     self.openPanel(mode: self.defaultViewMode)
                 }
-                self.viewModel.showToast("ClipFlow está actualizado", isWarning: false)
+                self.viewModel.showToast(String(localized: "ClipFlow está actualizado"), isWarning: false)
             }
         }
     }
@@ -232,6 +233,7 @@ final class AppCoordinator {
 
     func openPanel(mode: ViewMode? = nil) {
         let targetMode = mode ?? viewModel.viewMode
+        monitor.pruneExpiredItems()
         refreshCachedItems()
         viewModel.refreshAccessibilityStatus()
         viewModel.setViewMode(targetMode, availableItems: cachedItems)
@@ -309,8 +311,12 @@ final class AppCoordinator {
         }
 
         panelController.onVisibilityChanged = { [weak self] isVisible in
-            guard isVisible else { return }
-            self?.viewModel.refreshAccessibilityStatus()
+            guard let self else { return }
+            if isVisible {
+                self.viewModel.refreshAccessibilityStatus()
+            } else {
+                self.viewModel.clearSearch()
+            }
         }
 
         panelController.onKeyEvent = { [weak self] event in
@@ -404,7 +410,8 @@ final class AppCoordinator {
             charactersIgnoringModifiers: event.charactersIgnoringModifiers,
             modifiers: event.modifierFlags,
             viewMode: viewModel.viewMode,
-            isPickerTab: viewModel.isPickerTab
+            isPickerTab: viewModel.isPickerTab,
+            isSearchQueryEmpty: viewModel.searchQuery.isEmpty
         ) else {
             return false
         }
@@ -414,10 +421,18 @@ final class AppCoordinator {
 
         switch action {
         case .moveUp:
-            viewModel.moveSelection(delta: -1, totalCount: count)
+            viewModel.moveSelectionVertically(direction: -1, totalCount: count)
             return true
 
         case .moveDown:
+            viewModel.moveSelectionVertically(direction: 1, totalCount: count)
+            return true
+
+        case .moveLeft:
+            viewModel.moveSelection(delta: -1, totalCount: count)
+            return true
+
+        case .moveRight:
             viewModel.moveSelection(delta: 1, totalCount: count)
             return true
 
@@ -461,6 +476,14 @@ final class AppCoordinator {
             viewModel.toggleViewMode(availableItems: items)
             return true
 
+        case .openSettings:
+            openSettings()
+            return true
+
+        case .focusSearch:
+            searchFocusTrigger = UUID()
+            return true
+
         case .escape:
             if !viewModel.searchQuery.isEmpty {
                 viewModel.clearSearch()
@@ -481,6 +504,7 @@ private struct PanelHostContainerView: View {
             updateService: coordinator.updateService,
             storageRecoveryWarning: coordinator.storageRecoveryWarning,
             focusTrigger: coordinator.focusTrigger,
+            searchFocusTrigger: coordinator.searchFocusTrigger,
             onClose: {
                 coordinator.panelController.hide()
             },

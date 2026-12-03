@@ -8,6 +8,7 @@ struct CompactClipboardView: View {
     var storageRecoveryWarning: String?
     let items: [ClipboardItem]
     let focusTrigger: UUID
+    let searchFocusTrigger: UUID
     let onToggleViewMode: () -> Void
     let onOpenSettings: () -> Void
     let onPasteItem: (ClipboardItem, Bool) -> Void
@@ -68,13 +69,18 @@ struct CompactClipboardView: View {
                 isSearchFocused = true
             }
         }
+        .onChange(of: searchFocusTrigger) { _, _ in
+            DispatchQueue.main.async {
+                isSearchFocused = true
+            }
+        }
     }
 
     private var compactHeader: some View {
         HStack(spacing: 8) {
             SearchFieldView(
                 text: $viewModel.searchQuery,
-                placeholder: "Buscar y pegar al instante...",
+                placeholder: String(localized: "Buscar y pegar al instante..."),
                 font: DesignTokens.Typography.searchCompact,
                 iconSize: 14.5,
                 isFramed: false,
@@ -135,10 +141,10 @@ struct CompactClipboardView: View {
         Group {
             if visibleItems.isEmpty {
                 EmptyStateView(
-                    title: "Sin resultados",
+                    title: String(localized: "Sin resultados"),
                     subtitle: viewModel.searchQuery.isEmpty
-                        ? "Copia texto, código o imágenes para verlos aquí."
-                        : "Prueba con otra búsqueda."
+                        ? String(localized: "Copia texto, código o imágenes para verlos aquí.")
+                        : String(localized: "Prueba con otra búsqueda.")
                 )
             } else {
                 LazyVStack(spacing: 2) {

@@ -398,4 +398,98 @@ struct PanelViewModelTests {
         vm.moveSelection(delta: 1, totalCount: 5)
         #expect(vm.keyboardScrollTrigger == initial + 1)
     }
+
+    @Test("PanelKeyboardRouter maps Cmd+, to openSettings and Cmd+F to focusSearch in both views")
+    func settingsAndSearchShortcuts() {
+        for mode in [ViewMode.full, ViewMode.compact] {
+            #expect(
+                PanelKeyboardRouter.action(
+                    keyCode: 43, // kVK_ANSI_Comma
+                    charactersIgnoringModifiers: ",",
+                    modifiers: [.command],
+                    viewMode: mode,
+                    isPickerTab: false
+                ) == .openSettings
+            )
+            #expect(
+                PanelKeyboardRouter.action(
+                    keyCode: 3, // kVK_ANSI_F
+                    charactersIgnoringModifiers: "f",
+                    modifiers: [.command],
+                    viewMode: mode,
+                    isPickerTab: false
+                ) == .focusSearch
+            )
+        }
+    }
+
+    @Test("2D picker navigation jumps by row count (7 emojis, 6 symbols) and left/right respects search")
+    func picker2DNavigation() {
+        // Left/Right arrows only intercepted in picker tab when search is empty
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 123, // kVK_LeftArrow
+                charactersIgnoringModifiers: nil,
+                modifiers: [],
+                viewMode: .full,
+                isPickerTab: true,
+                isSearchQueryEmpty: true
+            ) == .moveLeft
+        )
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 124, // kVK_RightArrow
+                charactersIgnoringModifiers: nil,
+                modifiers: [],
+                viewMode: .full,
+                isPickerTab: true,
+                isSearchQueryEmpty: true
+            ) == .moveRight
+        )
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 123,
+                charactersIgnoringModifiers: nil,
+                modifiers: [],
+                viewMode: .full,
+                isPickerTab: true,
+                isSearchQueryEmpty: false
+            ) == nil
+        )
+        #expect(
+            PanelKeyboardRouter.action(
+                keyCode: 124,
+                charactersIgnoringModifiers: nil,
+                modifiers: [],
+                viewMode: .full,
+                isPickerTab: false,
+                isSearchQueryEmpty: true
+            ) == nil
+        )
+
+        let vm = PanelViewModel(defaultViewMode: .full)
+        vm.selectTab(.emojis)
+        #expect(vm.pickerColumnCount == 7)
+        vm.moveSelectionVertically(direction: 1, totalCount: 20)
+        #expect(vm.selectedIndex == 7)
+        vm.moveSelectionVertically(direction: 1, totalCount: 20)
+        #expect(vm.selectedIndex == 14)
+        vm.moveSelectionVertically(direction: 1, totalCount: 20)
+        #expect(vm.selectedIndex == 19)
+        vm.moveSelectionVertically(direction: -1, totalCount: 20)
+        #expect(vm.selectedIndex == 12)
+        vm.selectedIndex = 2
+        vm.moveSelectionVertically(direction: -1, totalCount: 20)
+        #expect(vm.selectedIndex == 0)
+
+        vm.selectTab(.symbols)
+        #expect(vm.pickerColumnCount == 6)
+        vm.selectedIndex = 1
+        vm.moveSelectionVertically(direction: 1, totalCount: 15)
+        #expect(vm.selectedIndex == 7)
+        vm.moveSelectionVertically(direction: 1, totalCount: 15)
+        #expect(vm.selectedIndex == 13)
+        vm.moveSelectionVertically(direction: 1, totalCount: 15)
+        #expect(vm.selectedIndex == 14)
+    }
 }

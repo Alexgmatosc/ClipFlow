@@ -93,6 +93,20 @@ final class ImageStorageManager: @unchecked Sendable {
         try? Data(contentsOf: fileURL(for: filename))
     }
 
+    func cachedThumbnail(for filename: String, maxPixelSize: CGFloat = 320) -> NSImage? {
+        let cacheKey = "\(filename)-\(Int(maxPixelSize))"
+        return cache.object(forKey: cacheKey as NSString)
+    }
+
+    func loadThumbnail(for filename: String, maxPixelSize: CGFloat = 320) async -> NSImage? {
+        if let cached = cachedThumbnail(for: filename, maxPixelSize: maxPixelSize) {
+            return cached
+        }
+        return await Task.detached(priority: .userInitiated) { [self] in
+            self.thumbnail(for: filename, maxPixelSize: maxPixelSize)
+        }.value
+    }
+
     func thumbnail(for filename: String, maxPixelSize: CGFloat = 320) -> NSImage? {
         let cacheKey = "\(filename)-\(Int(maxPixelSize))"
         if let cached = cache.object(forKey: cacheKey as NSString) {

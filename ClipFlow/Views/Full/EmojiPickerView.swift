@@ -11,8 +11,8 @@ struct EmojiPickerView: View {
     var body: some View {
         if entries.isEmpty {
             EmptyStateView(
-                title: "Sin coincidencias",
-                subtitle: "Prueba con otro término de búsqueda."
+                title: String(localized: "Sin coincidencias"),
+                subtitle: String(localized: "Prueba con otro término de búsqueda.")
             )
         } else {
             LazyVGrid(columns: columns, spacing: 4) {
@@ -25,6 +25,7 @@ struct EmojiPickerView: View {
                         onHover: { onHoverIndex(index) },
                         onTap: { onSelect(entry.char) }
                     )
+                    .id(entry.id)
                 }
             }
         }

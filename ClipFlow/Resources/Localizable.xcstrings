@@ -1,480 +1,1718 @@
 {
-  "sourceLanguage" : "es",
-  "strings" : {
-    "Abrir Ajustes" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Settings" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abrir Ajustes" } }
-      }
-    },
-    "Abrir ClipFlow" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open ClipFlow" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abrir ClipFlow" } }
-      }
-    },
-    "Abrir ClipFlow al iniciar sesión" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Launch ClipFlow at login" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abrir ClipFlow al iniciar sesión" } }
-      }
-    },
-    "Accesibilidad activada (pegado automático con ⌘V)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accessibility enabled (auto-paste with ⌘V)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Accesibilidad activada (pegado automático con ⌘V)" } }
-      }
-    },
-    "Accesibilidad desactivada (solo copia manual)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accessibility disabled (manual copy only)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Accesibilidad desactivada (solo copia manual)" } }
-      }
-    },
-    "Activa Accesibilidad para pegar automáticamente con ⌘V." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enable Accessibility to paste automatically with ⌘V." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Activa Accesibilidad para pegar automáticamente con ⌘V." } }
-      }
-    },
-    "Actualización bloqueada: firma criptográfica ausente o URL no autorizada." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Update blocked: missing cryptographic signature or untrusted URL." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Actualización bloqueada: firma criptográfica ausente o URL no autorizada." } }
-      }
-    },
-    "Actualización cancelada: la firma Ed25519 no es válida." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Update cancelled: invalid Ed25519 signature." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Actualización cancelada: la firma Ed25519 no es válida." } }
-      }
-    },
-    "Actualizar" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Update" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Actualizar" } }
-      }
-    },
-    "ahora mismo" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "just now" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "ahora mismo" } }
-      }
-    },
-    "Ajustes" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes" } }
-      }
-    },
-    "Ajustes (⌘,)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings (⌘,)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes (⌘,)" } }
-      }
-    },
-    "Ajustes…" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings…" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes…" } }
-      }
-    },
-    "24 horas" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "24 hours" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "24 horas" } }
-      }
-    },
-    "7 días" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "7 days" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "7 días" } }
-      }
-    },
-    "30 días" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "30 days" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "30 días" } }
-      }
-    },
-    "Cerrar (Esc)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close (Esc)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cerrar (Esc)" } }
-      }
-    },
-    "Cerrar ventana" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close window" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cerrar ventana" } }
-      }
-    },
-    "La base de datos anterior estaba dañada y se reinició limpiamente." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The previous database was corrupted and has been cleanly reset." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "La base de datos anterior estaba dañada y se reinició limpiamente." } }
-      }
-    },
-    "la aplicación" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "the app" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "la aplicación" } }
-      }
-    },
-    "No se pudo abrir el almacenamiento en disco. El historial es temporal en esta sesión." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not open disk storage. History is temporary for this session." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo abrir el almacenamiento en disco. El historial es temporal en esta sesión." } }
-      }
-    },
-    "Ocultar aviso" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dismiss notice" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ocultar aviso" } }
-      }
-    },
-    "Ocultar aviso de actualización" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dismiss update notice" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ocultar aviso de actualización" } }
-      }
-    },
-    "Pegado como texto plano en %@" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pasted as plain text in %@" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pegado como texto plano en %@" } }
-      }
-    },
-    "Pegado en %@" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pasted in %@" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pegado en %@" } }
-      }
-    },
-    "Por defecto usa ⌥⌘V. Puedes cambiarlo por cualquier combinación que prefieras." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Defaults to ⌥⌘V. You can customize it to any shortcut you prefer." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Por defecto usa ⌥⌘V. Puedes cambiarlo por cualquier combinación que prefieras." } }
-      }
-    },
-    "Vista Compacta (Tab)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Compact View (Tab)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Vista Compacta (Tab)" } }
-      }
-    },
-    "Vista Completa (Tab)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Full View (Tab)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Vista Completa (Tab)" } }
-      }
-    },
-    "Añadir" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir" } }
-      }
-    },
-    "Aplicaciones ignoradas (Lista negra)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ignored Applications (Blacklist)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aplicaciones ignoradas (Lista negra)" } }
-      }
-    },
-    "Atajo global" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Global Shortcut" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Atajo global" } }
-      }
-    },
-    "Borrar todo" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear All" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Borrar todo" } }
-      }
-    },
-    "Borrar todo el historial (incluyendo fijados)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear all history (including pinned)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Borrar todo el historial (incluyendo fijados)" } }
-      }
-    },
-    "Buscar actualizaciones automáticamente" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check for updates automatically" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Buscar actualizaciones automáticamente" } }
-      }
-    },
-    "Buscar actualizaciones…" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check for Updates…" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Buscar actualizaciones…" } }
-      }
-    },
-    "Buscar emojis..." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search emojis..." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Buscar emojis..." } }
-      }
-    },
-    "Buscar en el portapapeles..." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search clipboard..." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Buscar en el portapapeles..." } }
-      }
-    },
-    "Buscar símbolos (cmd, flecha, euro)..." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search symbols (cmd, arrow, euro)..." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Buscar símbolos (cmd, flecha, euro)..." } }
-      }
-    },
-    "Buscar y pegar al instante..." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search and paste instantly..." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Buscar y pegar al instante..." } }
-      }
-    },
-    "Cambiar a Vista Compacta" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Switch to Compact View" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cambiar a Vista Compacta" } }
-      }
-    },
-    "Cambiar a Vista Completa" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Switch to Full View" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cambiar a Vista Completa" } }
-      }
-    },
-    "Cancelar" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cancelar" } }
-      }
-    },
-    "ClipFlow está actualizado" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "ClipFlow is up to date" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "ClipFlow está actualizado" } }
-      }
-    },
-    "ClipFlow (pausado)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "ClipFlow (paused)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "ClipFlow (pausado)" } }
-      }
-    },
-    "Comprobar" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Comprobar" } }
-      }
-    },
-    "Conservar historial no fijado" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep unpinned history" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Conservar historial no fijado" } }
-      }
-    },
-    "Copiado (sin permiso de Accesibilidad)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copied (Accessibility permission required)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Copiado (sin permiso de Accesibilidad)" } }
-      }
-    },
-    "Desfijar" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unpin" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Desfijar" } }
-      }
-    },
-    "Elemento desfijado" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Item unpinned" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Elemento desfijado" } }
-      }
-    },
-    "Elemento eliminado" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Item deleted" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Elemento eliminado" } }
-      }
-    },
-    "Elemento fijado (protegido al borrar)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Item pinned (protected from Clear All)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Elemento fijado (protegido al borrar)" } }
-      }
-    },
-    "Elementos fijados" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pinned Items" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Elementos fijados" } }
-      }
-    },
-    "Eliminar" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Eliminar" } }
-      }
-    },
-    "Emojis" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Emojis" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Emojis" } }
-      }
-    },
-    "Fijados" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pinned" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fijados" } }
-      }
-    },
-    "Fijar" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pin" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fijar" } }
-      }
-    },
-    "General" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "General" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "General" } }
-      }
-    },
-    "Historial" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "History" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Historial" } }
-      }
-    },
-    "Historial borrado (fijados conservados)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "History cleared (pinned kept)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Historial borrado (fijados conservados)" } }
-      }
-    },
-    "Ignorar Portapapeles Universal (iPhone / iPad)" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ignore Universal Clipboard (iPhone / iPad)" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ignorar Portapapeles Universal (iPhone / iPad)" } }
-      }
-    },
-    "Imagen" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Image" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Imagen" } }
-      }
-    },
-    "Imágenes" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Images" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Imágenes" } }
-      }
-    },
-    "Límite de historial" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "History Limit" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Límite de historial" } }
-      }
-    },
-    "Navegar" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Navigate" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Navegar" } }
-      }
-    },
-    "No se pudo completar la actualización automática." : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Automatic update failed." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo completar la actualización automática." } }
-      }
-    },
-    "No se pudo pegar el elemento" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not paste item" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo pegar el elemento" } }
-      }
-    },
-    "Pausar historial" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pause History" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pausar historial" } }
-      }
-    },
-    "Pegar" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pegar" } }
-      }
-    },
-    "Pegar como texto plano" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste as Plain Text" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pegar como texto plano" } }
-      }
-    },
-    "Permiso de Accesibilidad" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accessibility Permission" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Permiso de Accesibilidad" } }
-      }
-    },
-    "Portapapeles" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clipboard" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Portapapeles" } }
-      }
-    },
-    "Privacidad" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Privacidad" } }
-      }
-    },
-    "Reanudar historial" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Resume History" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reanudar historial" } }
-      }
-    },
-    "Restaurar valores por defecto" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Defaults" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Restaurar valores por defecto" } }
-      }
-    },
-    "Retención y Portapapeles Universal" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Retention & Universal Clipboard" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Retención y Portapapeles Universal" } }
-      }
-    },
-    "Salir" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quit" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Salir" } }
-      }
-    },
-    "Símbolos" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Symbols" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Símbolos" } }
-      }
-    },
-    "Siempre" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Forever" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Siempre" } }
-      }
-    },
-    "Vista por defecto al abrir" : {
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default View on Open" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Vista por defecto al abrir" } }
+  "sourceLanguage": "es",
+  "strings": {
+    "%lld elementos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld elementos"
+          }
+        }
+      }
+    },
+    "24 horas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24 hours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24 horas"
+          }
+        }
+      }
+    },
+    "30 días": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 días"
+          }
+        }
+      }
+    },
+    "7 días": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 días"
+          }
+        }
+      }
+    },
+    "Abrir Ajustes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        }
+      }
+    },
+    "Abrir ClipFlow": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open ClipFlow"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ClipFlow"
+          }
+        }
+      }
+    },
+    "Abrir ClipFlow al iniciar sesión": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Launch ClipFlow at login"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ClipFlow al iniciar sesión"
+          }
+        }
+      }
+    },
+    "Accesibilidad activada (pegado automático con ⌘V)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibility enabled (auto-paste with ⌘V)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesibilidad activada (pegado automático con ⌘V)"
+          }
+        }
+      }
+    },
+    "Accesibilidad desactivada (solo copia manual)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibility disabled (manual copy only)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesibilidad desactivada (solo copia manual)"
+          }
+        }
+      }
+    },
+    "Activa Accesibilidad para pegar automáticamente con ⌘V.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Accessibility to paste automatically with ⌘V."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa Accesibilidad para pegar automáticamente con ⌘V."
+          }
+        }
+      }
+    },
+    "Actualización bloqueada: firma criptográfica ausente o URL no autorizada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update blocked: missing cryptographic signature or untrusted URL."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización bloqueada: firma criptográfica ausente o URL no autorizada."
+          }
+        }
+      }
+    },
+    "Actualización cancelada: la firma Ed25519 no es válida.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update cancelled: invalid Ed25519 signature."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualización cancelada: la firma Ed25519 no es válida."
+          }
+        }
+      }
+    },
+    "Actualizar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar"
+          }
+        }
+      }
+    },
+    "Actualizar a v%@…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update to v%@…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar a v%@…"
+          }
+        }
+      }
+    },
+    "ahora mismo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "just now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ahora mismo"
+          }
+        }
+      }
+    },
+    "Ajustes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "Ajustes (⌘,)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings (⌘,)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes (⌘,)"
+          }
+        }
+      }
+    },
+    "Ajustes…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes…"
+          }
+        }
+      }
+    },
+    "Aplicaciones ignoradas (Lista negra)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignored Applications (Blacklist)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicaciones ignoradas (Lista negra)"
+          }
+        }
+      }
+    },
+    "Atajo global": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Global Shortcut"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atajo global"
+          }
+        }
+      }
+    },
+    "Añadir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir"
+          }
+        }
+      }
+    },
+    "Borrar todo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear All"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo"
+          }
+        }
+      }
+    },
+    "Borrar todo (incluyendo fijados)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear All (Including Pinned)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo (incluyendo fijados)"
+          }
+        }
+      }
+    },
+    "Borrar todo el historial (incluyendo fijados)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear all history (including pinned)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Borrar todo el historial (incluyendo fijados)"
+          }
+        }
+      }
+    },
+    "Bundle ID (ej. com.example.app)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle ID (e.g. com.example.app)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bundle ID (ej. com.example.app)"
+          }
+        }
+      }
+    },
+    "Buscar actualizaciones automáticamente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for updates automatically"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar actualizaciones automáticamente"
+          }
+        }
+      }
+    },
+    "Buscar actualizaciones…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for Updates…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar actualizaciones…"
+          }
+        }
+      }
+    },
+    "Buscar emojis...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search emojis..."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar emojis..."
+          }
+        }
+      }
+    },
+    "Buscar en el portapapeles...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search clipboard..."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar en el portapapeles..."
+          }
+        }
+      }
+    },
+    "Buscar símbolos (cmd, flecha, euro)...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search symbols (cmd, arrow, euro)..."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar símbolos (cmd, flecha, euro)..."
+          }
+        }
+      }
+    },
+    "Buscar y pegar al instante...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search and paste instantly..."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar y pegar al instante..."
+          }
+        }
+      }
+    },
+    "Cambiar a Vista Compacta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Compact View"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar a Vista Compacta"
+          }
+        }
+      }
+    },
+    "Cambiar a Vista Completa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Full View"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar a Vista Completa"
+          }
+        }
+      }
+    },
+    "Cancelar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        }
+      }
+    },
+    "Cerrar (Esc)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close (Esc)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar (Esc)"
+          }
+        }
+      }
+    },
+    "Cerrar ventana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar ventana"
+          }
+        }
+      }
+    },
+    "ClipFlow (pausado)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ClipFlow (paused)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ClipFlow (pausado)"
+          }
+        }
+      }
+    },
+    "ClipFlow está actualizado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ClipFlow is up to date"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ClipFlow está actualizado"
+          }
+        }
+      }
+    },
+    "Compacta (Spotlight)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact (Spotlight)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compacta (Spotlight)"
+          }
+        }
+      }
+    },
+    "Completa (360 × 480)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full (360 × 480)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completa (360 × 480)"
+          }
+        }
+      }
+    },
+    "Comprobar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar"
+          }
+        }
+      }
+    },
+    "Conservar historial no fijado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep unpinned history"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar historial no fijado"
+          }
+        }
+      }
+    },
+    "Copia texto, código o imágenes para verlos aquí.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy text, code, or images to see them here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia texto, código o imágenes para verlos aquí."
+          }
+        }
+      }
+    },
+    "Copiado (sin permiso de Accesibilidad)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied (Accessibility permission required)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiado (sin permiso de Accesibilidad)"
+          }
+        }
+      }
+    },
+    "Descargando v%@…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading v%@…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargando v%@…"
+          }
+        }
+      }
+    },
+    "Desfijar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unpin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfijar"
+          }
+        }
+      }
+    },
+    "Desfijar elemento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unpin item"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desfijar elemento"
+          }
+        }
+      }
+    },
+    "Elemento desfijado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item unpinned"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elemento desfijado"
+          }
+        }
+      }
+    },
+    "Elemento eliminado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item deleted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elemento eliminado"
+          }
+        }
+      }
+    },
+    "Elemento fijado (protegido al borrar)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Item pinned (protected from Clear All)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elemento fijado (protegido al borrar)"
+          }
+        }
+      }
+    },
+    "Elementos fijados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinned Items"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elementos fijados"
+          }
+        }
+      }
+    },
+    "Eliminar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        }
+      }
+    },
+    "Emojis": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emojis"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emojis"
+          }
+        }
+      }
+    },
+    "Esta acción eliminará permanentemente todos los textos e imágenes guardados, incluidos los elementos fijados.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This action will permanently delete all saved texts and images, including pinned items."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta acción eliminará permanentemente todos los textos e imágenes guardados, incluidos los elementos fijados."
+          }
+        }
+      }
+    },
+    "Fijado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinned"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fijado"
+          }
+        }
+      }
+    },
+    "Fijados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinned"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fijados"
+          }
+        }
+      }
+    },
+    "Fijar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fijar"
+          }
+        }
+      }
+    },
+    "Fijar elemento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin item"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fijar elemento"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "General"
+          }
+        }
+      }
+    },
+    "Hay una actualización disponible (v%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An update is available (v%@)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay una actualización disponible (v%@)."
+          }
+        }
+      }
+    },
+    "Historial": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial"
+          }
+        }
+      }
+    },
+    "Historial borrado (fijados conservados)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History cleared (pinned kept)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial borrado (fijados conservados)"
+          }
+        }
+      }
+    },
+    "Historial vacío": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty history"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial vacío"
+          }
+        }
+      }
+    },
+    "Ignorar Portapapeles Universal (iPhone / iPad)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore Universal Clipboard (iPhone / iPad)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorar Portapapeles Universal (iPhone / iPad)"
+          }
+        }
+      }
+    },
+    "Imagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imagen"
+          }
+        }
+      }
+    },
+    "Imágenes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Images"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imágenes"
+          }
+        }
+      }
+    },
+    "la aplicación": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la aplicación"
+          }
+        }
+      }
+    },
+    "La base de datos anterior estaba dañada y se reinició limpiamente.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The previous database was corrupted and has been cleanly reset."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La base de datos anterior estaba dañada y se reinició limpiamente."
+          }
+        }
+      }
+    },
+    "Limpiar búsqueda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear search"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limpiar búsqueda"
+          }
+        }
+      }
+    },
+    "Límite de historial": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History Limit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite de historial"
+          }
+        }
+      }
+    },
+    "Más opciones": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More options"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más opciones"
+          }
+        }
+      }
+    },
+    "Navegar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigate"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegar"
+          }
+        }
+      }
+    },
+    "No se encontraron coincidencias para tu filtro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matches found for your filter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron coincidencias para tu filtro."
+          }
+        }
+      }
+    },
+    "No se pudo abrir el almacenamiento en disco. El historial es temporal en esta sesión.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open disk storage. History is temporary for this session."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir el almacenamiento en disco. El historial es temporal en esta sesión."
+          }
+        }
+      }
+    },
+    "No se pudo actualizar el inicio automático: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not update launch at login: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo actualizar el inicio automático: %@"
+          }
+        }
+      }
+    },
+    "No se pudo completar la actualización automática.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic update failed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo completar la actualización automática."
+          }
+        }
+      }
+    },
+    "No se pudo pegar el elemento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not paste item"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo pegar el elemento"
+          }
+        }
+      }
+    },
+    "Ocultar aviso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss notice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar aviso"
+          }
+        }
+      }
+    },
+    "Ocultar aviso de actualización": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dismiss update notice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar aviso de actualización"
+          }
+        }
+      }
+    },
+    "Pausar historial": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause History"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausar historial"
+          }
+        }
+      }
+    },
+    "Pegado como texto plano en %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasted as plain text in %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegado como texto plano en %@"
+          }
+        }
+      }
+    },
+    "Pegado en %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasted in %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegado en %@"
+          }
+        }
+      }
+    },
+    "Pegar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar"
+          }
+        }
+      }
+    },
+    "Pegar como texto plano": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste as Plain Text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar como texto plano"
+          }
+        }
+      }
+    },
+    "Permiso de Accesibilidad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessibility Permission"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permiso de Accesibilidad"
+          }
+        }
+      }
+    },
+    "Por defecto usa ⌥⌘V. Puedes cambiarlo por cualquier combinación que prefieras.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defaults to ⌥⌘V. You can customize it to any shortcut you prefer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por defecto usa ⌥⌘V. Puedes cambiarlo por cualquier combinación que prefieras."
+          }
+        }
+      }
+    },
+    "Portapapeles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipboard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portapapeles"
+          }
+        }
+      }
+    },
+    "Privacidad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad"
+          }
+        }
+      }
+    },
+    "Prueba con otra búsqueda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different search."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba con otra búsqueda."
+          }
+        }
+      }
+    },
+    "Prueba con otro término de búsqueda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try a different search term."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba con otro término de búsqueda."
+          }
+        }
+      }
+    },
+    "Reanudar historial": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume History"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar historial"
+          }
+        }
+      }
+    },
+    "Restaurar valores por defecto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Defaults"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar valores por defecto"
+          }
+        }
+      }
+    },
+    "Retención y Portapapeles Universal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retention & Universal Clipboard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retención y Portapapeles Universal"
+          }
+        }
+      }
+    },
+    "Salir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir"
+          }
+        }
+      }
+    },
+    "Siempre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forever"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siempre"
+          }
+        }
+      }
+    },
+    "Sin coincidencias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matches"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin coincidencias"
+          }
+        }
+      }
+    },
+    "Sin elementos fijados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pinned items"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin elementos fijados"
+          }
+        }
+      }
+    },
+    "Sin imágenes guardadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saved images"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin imágenes guardadas"
+          }
+        }
+      }
+    },
+    "Sin resultados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin resultados"
+          }
+        }
+      }
+    },
+    "Símbolos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbols"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Símbolos"
+          }
+        }
+      }
+    },
+    "Tab Vista completa · Esc Cerrar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab Full view · Esc Close"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab Vista completa · Esc Cerrar"
+          }
+        }
+      }
+    },
+    "Vista Compacta (Tab)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact View (Tab)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista Compacta (Tab)"
+          }
+        }
+      }
+    },
+    "Vista Completa (Tab)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full View (Tab)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista Completa (Tab)"
+          }
+        }
+      }
+    },
+    "Vista por defecto al abrir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default View on Open"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista por defecto al abrir"
+          }
+        }
+      }
+    },
+    "¿Borrar todo el historial de ClipFlow?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear all ClipFlow history?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Borrar todo el historial de ClipFlow?"
+          }
+        }
+      }
+    },
+    "¿Seguro?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sure?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Seguro?"
+          }
+        }
+      }
+    },
+    "⌥↵ Texto plano": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌥↵ Plain text"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌥↵ Texto plano"
+          }
+        }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

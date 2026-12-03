@@ -14,8 +14,8 @@ struct UpdateBannerView: View {
 
             Text(
                 isUpdating
-                    ? "Descargando v\(version)…"
-                    : "Hay una actualización disponible (v\(version))."
+                    ? String(localized: "Descargando v\(version)…")
+                    : String(localized: "Hay una actualización disponible (v\(version)).")
             )
             .font(DesignTokens.Typography.banner)
             .foregroundStyle(DesignTokens.Colors.primary)

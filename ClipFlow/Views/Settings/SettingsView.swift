@@ -91,8 +91,8 @@ struct SettingsView: View {
 
                     Text(
                         coordinator.viewModel.hasAccessibilityPermission
-                            ? "Accesibilidad activada (pegado automático con ⌘V)"
-                            : "Accesibilidad desactivada (solo copia manual)"
+                            ? String(localized: "Accesibilidad activada (pegado automático con ⌘V)")
+                            : String(localized: "Accesibilidad desactivada (solo copia manual)")
                     )
                     .font(.callout)
 
@@ -191,7 +191,7 @@ struct SettingsView: View {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            launchAtLoginError = "No se pudo actualizar el inicio automático: \(error.localizedDescription)"
+            launchAtLoginError = String(localized: "No se pudo actualizar el inicio automático: \(error.localizedDescription)")
             launchAtLogin = SMAppService.mainApp.status == .enabled
         }
     }

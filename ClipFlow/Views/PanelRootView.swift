@@ -14,6 +14,7 @@ struct PanelRootView: View {
     private var items: [ClipboardItem]
 
     let focusTrigger: UUID
+    let searchFocusTrigger: UUID
     let onClose: () -> Void
     let onOpenSettings: () -> Void
     let onPasteItem: (ClipboardItem, Bool) -> Void
@@ -40,6 +41,7 @@ struct PanelRootView: View {
                         updateService: updateService,
                         storageRecoveryWarning: storageRecoveryWarning,
                         items: items,
+                        searchFocusTrigger: searchFocusTrigger,
                         onToggleViewMode: {
                             viewModel.toggleViewMode(availableItems: items)
                         },
@@ -57,6 +59,7 @@ struct PanelRootView: View {
                         storageRecoveryWarning: storageRecoveryWarning,
                         items: items,
                         focusTrigger: focusTrigger,
+                        searchFocusTrigger: searchFocusTrigger,
                         onToggleViewMode: {
                             viewModel.toggleViewMode(availableItems: items)
                         },

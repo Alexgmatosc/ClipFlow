@@ -223,4 +223,51 @@ struct ClipboardMonitorTests {
         #expect(items.count == 1)
         #expect(items[0].sourceAppName == "WhatsApp")
     }
+
+    @Test("Plain-text deduplication clears stale RTF and HTML payloads from previous rich copy")
+    func plainTextDeduplicationClearsStaleRichData() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        let rtfPayload = Data("{\\rtf1\\ansi Bold Text}".utf8)
+        let htmlPayload = Data("<b>Bold Text</b>".utf8)
+        harness.pasteboard.simulateCopy(
+            strings: [.string: "Bold Text"],
+            data: [.rtf: rtfPayload, .html: htmlPayload]
+        )
+        await harness.monitor.pollOnce()
+
+        var items = try harness.fetchSortedByLastUsed()
+        #expect(items.count == 1)
+        #expect(items[0].rtfData == rtfPayload)
+        #expect(items[0].htmlData == htmlPayload)
+
+        // Re-copy the same text as plain text only (e.g. from Terminal)
+        harness.pasteboard.simulateCopy(strings: [.string: "Bold Text"])
+        await harness.monitor.pollOnce()
+
+        items = try harness.fetchSortedByLastUsed()
+        #expect(items.count == 1)
+        #expect(items[0].rtfData == nil)
+        #expect(items[0].htmlData == nil)
+    }
+
+    @Test("Image pasteboard with PNG and auxiliary string metadata (no fileURL) is captured as image")
+    func pngWithAuxiliaryStringCapturedAsImage() async throws {
+        let harness = try TestHarness()
+        defer { harness.cleanup() }
+
+        let pngData = Self.makeValidPNGData(width: 24, height: 18)
+        harness.pasteboard.simulateCopy(
+            strings: [.string: "https://example.com/image.png"],
+            data: [.png: pngData]
+        )
+        await harness.monitor.pollOnce()
+
+        let items = try harness.fetchSortedByLastUsed()
+        #expect(items.count == 1)
+        #expect(items[0].type == .image)
+        #expect(items[0].imageFilename != nil)
+        #expect(items[0].imageDimensions == "24 × 18")
+    }
 }

@@ -24,6 +24,12 @@ struct UpdateServiceTests {
         #expect(!VersionComparator.isNewer("v1.0.3", than: "1.0.3"))
         #expect(!VersionComparator.isNewer("1.0.2", than: "1.0.3"))
         #expect(!VersionComparator.isNewer("0.9.9", than: "1.0.0"))
+
+        // SemVer pre-release ordering
+        #expect(VersionComparator.isNewer("1.0.0", than: "1.0.0-beta.1"))
+        #expect(VersionComparator.isNewer("1.0.0-beta.2", than: "1.0.0-beta.1"))
+        #expect(!VersionComparator.isNewer("1.0.0-beta.1", than: "1.0.0"))
+        #expect(!VersionComparator.isNewer("1.0.0-beta.1", than: "1.0.0-beta.1"))
     }
 
     @Test("Shows banner when newer version is available, hides on dismiss, re-shows on manual check")
@@ -132,5 +138,37 @@ struct UpdateServiceTests {
         await service.installAvailableUpdate()
 
         #expect(reportedError != nil)
+    }
+
+    @Test("StrictHostRedirectDelegate allows trusted GitHub hosts and cancels untrusted redirects")
+    func strictRedirectValidation() {
+        let delegate = StrictHostRedirectDelegate()
+        let originURL = URL(string: "https://github.com/Alexgmatosc/ClipFlow/releases/download/v0.8.0/ClipFlow.zip")!
+        let task = URLSession.shared.dataTask(with: originURL)
+        let response = HTTPURLResponse(url: originURL, statusCode: 302, httpVersion: nil, headerFields: nil)!
+
+        let allowedURL = URL(string: "https://objects.githubusercontent.com/clipflow/ClipFlow.zip")!
+        var allowedResult: URLRequest?
+        delegate.urlSession(
+            URLSession.shared,
+            task: task,
+            willPerformHTTPRedirection: response,
+            newRequest: URLRequest(url: allowedURL)
+        ) { req in
+            allowedResult = req
+        }
+        #expect(allowedResult?.url == allowedURL)
+
+        let untrustedURL = URL(string: "https://evil.example.com/ClipFlow.zip")!
+        var blockedResult: URLRequest? = URLRequest(url: untrustedURL)
+        delegate.urlSession(
+            URLSession.shared,
+            task: task,
+            willPerformHTTPRedirection: response,
+            newRequest: URLRequest(url: untrustedURL)
+        ) { req in
+            blockedResult = req
+        }
+        #expect(blockedResult == nil)
     }
 }

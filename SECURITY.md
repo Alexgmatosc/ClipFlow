@@ -20,7 +20,9 @@ Every official release publishes:
 - `ClipFlow.zip.sha256` — SHA-256 checksum
 - `ClipFlow.zip.sig` — Detached Ed25519 signature over the SHA-256 digest
 
-ClipFlow's in-app updater strictly restricts downloads to HTTPS on official GitHub release hosts and verifies the Ed25519 signature against the embedded public key in `AppConstants.updateSigningPublicKeyBase64` **before** extracting, clearing quarantine, or replacing the app bundle.
+ClipFlow's in-app updater strictly restricts downloads and HTTP redirects to HTTPS on official GitHub release hosts, verifies the Ed25519 signature against the embedded public key in `AppConstants.updateSigningPublicKeyBase64` **before** extracting or clearing quarantine, and performs an atomic app bundle swap with automatic backup/rollback.
+
+`Scripts/install.sh` also downloads `ClipFlow.zip.sig` alongside `ClipFlow.zip` and `ClipFlow.zip.sha256`, verifies SHA-256, and verifies the Ed25519 signature against the embedded public key using `CryptoKit` via `swift` (when Xcode / Command Line Tools are installed) or `OpenSSL 3` (if available). On stock macOS installations without Command Line Tools or OpenSSL 3, `install.sh` logs a warning and falls back to SHA-256 verification unless `CLIPFLOW_REQUIRE_ED25519=1` is set in the environment.
 
 You can manually verify a downloaded release:
 

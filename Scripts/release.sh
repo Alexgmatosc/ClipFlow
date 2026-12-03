@@ -23,7 +23,7 @@ for arg in "$@"; do
   esac
 done
 
-VERSION="${POSITIONAL[0]:-0.7.0}"
+VERSION="${POSITIONAL[0]:-0.8.0}"
 BUILD_NUMBER="${POSITIONAL[1]:-$(git -C "${ROOT_DIR}" rev-list --count HEAD 2>/dev/null || echo 1)}"
 
 DIST_DIR="${ROOT_DIR}/dist"

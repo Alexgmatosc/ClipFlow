@@ -12,6 +12,7 @@ struct ClipboardCardView: View {
     let onDelete: () -> Void
 
     @State private var isHovered = false
+    @State private var loadedThumbnail: NSImage?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -32,7 +33,7 @@ struct ClipboardCardView: View {
                         onTogglePin()
                     } label: {
                         Label(
-                            item.isPinned ? "Desfijar" : "Fijar",
+                            item.isPinned ? String(localized: "Desfijar") : String(localized: "Fijar"),
                             systemImage: item.isPinned ? "pin.fill" : "pin"
                         )
                     }
@@ -91,7 +92,7 @@ struct ClipboardCardView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .help(item.isPinned ? "Desfijar elemento" : "Fijar elemento")
+                .help(item.isPinned ? String(localized: "Desfijar elemento") : String(localized: "Fijar elemento"))
             }
         }
         .padding(.horizontal, 11)
@@ -161,10 +162,11 @@ struct ClipboardCardView: View {
             }
 
         case .image:
+            let displayImage = loadedThumbnail
+                ?? item.imageFilename.flatMap { imageStorage?.cachedThumbnail(for: $0, maxPixelSize: 640) }
             VStack(alignment: .leading, spacing: 4) {
                 ZStack(alignment: .bottomTrailing) {
-                    if let filename = item.imageFilename,
-                       let nsImage = imageStorage?.thumbnail(for: filename, maxPixelSize: 640) {
+                    if let nsImage = displayImage {
                         Image(nsImage: nsImage)
                             .resizable()
                             .scaledToFill()
@@ -205,6 +207,17 @@ struct ClipboardCardView: View {
                         .foregroundStyle(DesignTokens.Colors.secondary)
                         .lineLimit(1)
                 }
+            }
+            .task(id: item.imageFilename) {
+                guard let filename = item.imageFilename, let storage = imageStorage else {
+                    loadedThumbnail = nil
+                    return
+                }
+                if let cached = storage.cachedThumbnail(for: filename, maxPixelSize: 640) {
+                    loadedThumbnail = cached
+                    return
+                }
+                loadedThumbnail = await storage.loadThumbnail(for: filename, maxPixelSize: 640)
             }
 
         case .text:

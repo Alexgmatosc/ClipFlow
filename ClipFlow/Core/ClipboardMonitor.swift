@@ -43,6 +43,7 @@ final class ClipboardMonitor {
     private var ignoredChangeCount: Int?
     private var timer: Timer?
     private var deactivationObserver: NSObjectProtocol?
+    private var wakeObserver: NSObjectProtocol?
 
     init(
         pasteboard: PasteboardProviding,
@@ -115,6 +116,17 @@ final class ClipboardMonitor {
                 await self?.pollOnce(overrideSourceApp: deactivatedInfo)
             }
         }
+
+        // Purge expired items immediately when the Mac wakes from sleep.
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.pruneExpiredItems()
+            }
+        }
     }
 
     func stop() {
@@ -123,6 +135,10 @@ final class ClipboardMonitor {
         if let deactivationObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(deactivationObserver)
             self.deactivationObserver = nil
+        }
+        if let wakeObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
+            self.wakeObserver = nil
         }
     }
 
@@ -174,13 +190,22 @@ final class ClipboardMonitor {
         // 4. Extract raw candidate on MainActor, then hash & process off MainActor.
         let textCandidate = pasteboard.string(forType: .string)
         let hasUsableText = textCandidate.map { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? false
-        let rtfCandidate: Data? = hasUsableText ? pasteboard.data(forType: .rtf) : nil
-        let htmlCandidate: Data? = hasUsableText ? pasteboard.data(forType: .html) : nil
-        let imageCandidate: Data? = hasUsableText
-            ? nil
-            : (pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff))
+        let hasRichText = types.contains(.rtf) || types.contains(.html)
+        let pngIndex = types.firstIndex(of: .png)
+        let stringIndex = types.firstIndex(of: .string)
+        let pngBeforeString = pngIndex.map { idx in
+            stringIndex.map { idx < $0 } ?? true
+        } ?? false
+        let shouldPreferImage = !hasUsableText || (types.contains(.png) && (!hasRichText || pngBeforeString))
 
-        guard hasUsableText || imageCandidate != nil else {
+        let imageCandidate: Data? = shouldPreferImage
+            ? (pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff))
+            : nil
+        let useImage = imageCandidate != nil
+        let rtfCandidate: Data? = (!useImage && hasUsableText) ? pasteboard.data(forType: .rtf) : nil
+        let htmlCandidate: Data? = (!useImage && hasUsableText) ? pasteboard.data(forType: .html) : nil
+
+        guard useImage || hasUsableText else {
             return
         }
 
@@ -190,6 +215,37 @@ final class ClipboardMonitor {
         let capturedAt = Date()
 
         let payload: CapturedClipboardPayload? = await Task.detached(priority: .utility) {
+            if let imageData = imageCandidate {
+                guard imageData.count <= AppConstants.maxImageBytes else {
+                    return nil
+                }
+                let hash = Self.sha256Hex(of: imageData)
+                do {
+                    let saved = try storage.saveImage(data: imageData)
+                    let searchable = ClipboardItem.buildSearchableText(
+                        textContent: nil,
+                        sourceAppName: sourceName,
+                        typeRaw: ClipboardItemType.image.rawValue,
+                        imageFilename: saved.filename
+                    )
+                    return CapturedClipboardPayload(
+                        contentHash: hash,
+                        type: .image,
+                        textContent: nil,
+                        rtfData: nil,
+                        htmlData: nil,
+                        searchableText: searchable,
+                        imageFilename: saved.filename,
+                        imageDimensions: saved.dimensions,
+                        sourceAppName: sourceName,
+                        sourceAppBundleID: sourceBundleID,
+                        capturedAt: capturedAt
+                    )
+                } catch {
+                    return nil
+                }
+            }
+
             if let text = textCandidate, hasUsableText {
                 let utf8Data = Data(text.utf8)
                 guard utf8Data.count <= AppConstants.maxTextBytes else {
@@ -222,37 +278,6 @@ final class ClipboardMonitor {
                 )
             }
 
-            if let imageData = imageCandidate {
-                guard imageData.count <= AppConstants.maxImageBytes else {
-                    return nil
-                }
-                let hash = Self.sha256Hex(of: imageData)
-                do {
-                    let saved = try storage.saveImage(data: imageData)
-                    let searchable = ClipboardItem.buildSearchableText(
-                        textContent: nil,
-                        sourceAppName: sourceName,
-                        typeRaw: ClipboardItemType.image.rawValue,
-                        imageFilename: saved.filename
-                    )
-                    return CapturedClipboardPayload(
-                        contentHash: hash,
-                        type: .image,
-                        textContent: nil,
-                        rtfData: nil,
-                        htmlData: nil,
-                        searchableText: searchable,
-                        imageFilename: saved.filename,
-                        imageDimensions: saved.dimensions,
-                        sourceAppName: sourceName,
-                        sourceAppBundleID: sourceBundleID,
-                        capturedAt: capturedAt
-                    )
-                } catch {
-                    return nil
-                }
-            }
-
             return nil
         }.value
 
@@ -273,8 +298,10 @@ final class ClipboardMonitor {
                 match.sourceAppName = payload.sourceAppName
                 match.sourceAppBundleID = payload.sourceAppBundleID
                 match.searchableText = payload.searchableText
-                if payload.rtfData != nil { match.rtfData = payload.rtfData }
-                if payload.htmlData != nil { match.htmlData = payload.htmlData }
+                if match.type != .image {
+                    match.rtfData = payload.rtfData
+                    match.htmlData = payload.htmlData
+                }
                 // If an image duplicate was saved temporarily, remove the extra file.
                 if let tempFilename = payload.imageFilename, tempFilename != match.imageFilename {
                     imageStorage.deleteImage(filename: tempFilename)

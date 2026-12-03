@@ -13,6 +13,7 @@ struct CompactRowView: View {
 
     @State private var isHovered = false
     @State private var isDeleteHovered = false
+    @State private var loadedThumbnail: NSImage?
 
     var body: some View {
         HStack(spacing: 9) {
@@ -47,7 +48,7 @@ struct CompactRowView: View {
                             )
                     }
                     .buttonStyle(.plain)
-                    .help(item.isPinned ? "Desfijar" : "Fijar")
+                    .help(item.isPinned ? String(localized: "Desfijar") : String(localized: "Fijar"))
 
                     Button(action: onDelete) {
                         Image(systemName: "trash")
@@ -113,30 +114,44 @@ struct CompactRowView: View {
 
     @ViewBuilder
     private var leadingVisual: some View {
-        if item.type == .image,
-           let filename = item.imageFilename,
-           let nsImage = imageStorage?.thumbnail(for: filename, maxPixelSize: 96) {
-            Image(nsImage: nsImage)
-                .resizable()
-                .scaledToFill()
-                .frame(
-                    width: DesignTokens.Dimensions.compactMiniThumbWidth,
-                    height: DesignTokens.Dimensions.compactMiniThumbHeight
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .strokeBorder(DesignTokens.Colors.separator, lineWidth: 0.5)
-                )
-        } else {
-            Image(systemName: item.sfSymbolName)
-                .font(.system(size: 12))
-                .foregroundStyle(isSelected ? .white : DesignTokens.Colors.secondary)
-                .frame(width: 22, height: 22)
-                .background(
-                    isSelected ? DesignTokens.Colors.accent : DesignTokens.Colors.cardHover,
-                    in: RoundedRectangle(cornerRadius: 5, style: .continuous)
-                )
+        let displayImage = item.type == .image
+            ? (loadedThumbnail ?? item.imageFilename.flatMap { imageStorage?.cachedThumbnail(for: $0, maxPixelSize: 96) })
+            : nil
+        Group {
+            if let nsImage = displayImage {
+                Image(nsImage: nsImage)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(
+                        width: DesignTokens.Dimensions.compactMiniThumbWidth,
+                        height: DesignTokens.Dimensions.compactMiniThumbHeight
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .strokeBorder(DesignTokens.Colors.separator, lineWidth: 0.5)
+                    )
+            } else {
+                Image(systemName: item.sfSymbolName)
+                    .font(.system(size: 12))
+                    .foregroundStyle(isSelected ? .white : DesignTokens.Colors.secondary)
+                    .frame(width: 22, height: 22)
+                    .background(
+                        isSelected ? DesignTokens.Colors.accent : DesignTokens.Colors.cardHover,
+                        in: RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    )
+            }
+        }
+        .task(id: item.imageFilename) {
+            guard item.type == .image, let filename = item.imageFilename, let storage = imageStorage else {
+                loadedThumbnail = nil
+                return
+            }
+            if let cached = storage.cachedThumbnail(for: filename, maxPixelSize: 96) {
+                loadedThumbnail = cached
+                return
+            }
+            loadedThumbnail = await storage.loadThumbnail(for: filename, maxPixelSize: 96)
         }
     }
 }
