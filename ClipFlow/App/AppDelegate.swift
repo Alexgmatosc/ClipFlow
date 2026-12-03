@@ -482,6 +482,9 @@ private struct PanelHostContainerView: View {
             onClose: {
                 coordinator.panelController.hide()
             },
+            onOpenSettings: {
+                coordinator.openSettings()
+            },
             onPasteItem: { item, asPlainText in
                 let previousApp = coordinator.panelController.previousApp
                 Task { @MainActor in

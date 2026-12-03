@@ -8,6 +8,7 @@ struct FullClipboardView: View {
     var storageRecoveryWarning: String?
     let items: [ClipboardItem]
     let onToggleViewMode: () -> Void
+    let onOpenSettings: () -> Void
     let onClose: () -> Void
     let onPasteItem: (ClipboardItem, Bool) -> Void
     let onPasteCharacter: (String) -> Void
@@ -16,6 +17,7 @@ struct FullClipboardView: View {
     @FocusState private var isSearchFocused: Bool
     @State private var isClearAllHovered = false
     @State private var isCompactBtnHovered = false
+    @State private var isSettingsBtnHovered = false
     @State private var isCloseBtnHovered = false
 
     private var visibleItems: [ClipboardItem] {
@@ -96,21 +98,39 @@ struct FullClipboardView: View {
 
                 Spacer()
 
-                Button(action: onToggleViewMode) {
-                    Image(systemName: "rectangle.compress.vertical")
-                        .font(.system(size: 12.5, weight: .medium))
-                        .foregroundStyle(isCompactBtnHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
-                        .frame(width: 24, height: 24)
-                        .background(
-                            isCompactBtnHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        )
-                        .contentShape(Rectangle())
+                HStack(spacing: 2) {
+                    Button(action: onOpenSettings) {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(isSettingsBtnHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
+                            .frame(width: 24, height: 24)
+                            .background(
+                                isSettingsBtnHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            )
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Ajustes")
+                    .help("Ajustes (⌘,)")
+                    .onHover { isSettingsBtnHovered = $0 }
+
+                    Button(action: onToggleViewMode) {
+                        Image(systemName: "rectangle.compress.vertical")
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundStyle(isCompactBtnHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
+                            .frame(width: 24, height: 24)
+                            .background(
+                                isCompactBtnHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            )
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Cambiar a Vista Compacta")
+                    .help("Vista Compacta (Tab)")
+                    .onHover { isCompactBtnHovered = $0 }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Cambiar a Vista Compacta")
-                .help("Vista Compacta (Tab)")
-                .onHover { isCompactBtnHovered = $0 }
             }
             .padding(.horizontal, 8)
         }

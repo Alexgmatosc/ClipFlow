@@ -9,11 +9,13 @@ struct CompactClipboardView: View {
     let items: [ClipboardItem]
     let focusTrigger: UUID
     let onToggleViewMode: () -> Void
+    let onOpenSettings: () -> Void
     let onPasteItem: (ClipboardItem, Bool) -> Void
     let onOpenAccessibilitySettings: () -> Void
 
     @FocusState private var isSearchFocused: Bool
     @State private var isExpandHovered = false
+    @State private var isSettingsHovered = false
 
     private var visibleItems: [ClipboardItem] {
         viewModel.filteredItems(from: items)
@@ -93,6 +95,22 @@ struct CompactClipboardView: View {
                     RoundedRectangle(cornerRadius: DesignTokens.Radius.badge, style: .continuous)
                         .strokeBorder(DesignTokens.Colors.separator, lineWidth: 0.5)
                 )
+
+            Button(action: onOpenSettings) {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(isSettingsHovered ? DesignTokens.Colors.primary : DesignTokens.Colors.secondary)
+                    .frame(width: 26, height: 26)
+                    .background(
+                        isSettingsHovered ? DesignTokens.Colors.controlSubtleFill(for: colorScheme) : Color.clear,
+                        in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    )
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Ajustes")
+            .help("Ajustes (⌘,)")
+            .onHover { isSettingsHovered = $0 }
 
             Button(action: onToggleViewMode) {
                 Image(systemName: "rectangle.expand.vertical")
