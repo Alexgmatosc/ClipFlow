@@ -43,8 +43,8 @@ struct ClipFlowApp: App {
                 }
             }
 
-            SettingsLink {
-                Text("Ajustes…")
+            Button("Ajustes…") {
+                coordinator.openSettings()
             }
             .keyboardShortcut(",", modifiers: .command)
 

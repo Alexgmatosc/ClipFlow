@@ -77,6 +77,7 @@ final class AppCoordinator {
     private var isStarted = false
     private var accessibilityObserver: NSObjectProtocol?
     private var cachedItems: [ClipboardItem] = []
+    private var settingsWindow: NSWindow?
 
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
@@ -272,6 +273,27 @@ final class AppCoordinator {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
             NSWorkspace.shared.open(url)
         }
+    }
+
+    func openSettings() {
+        panelController.hide()
+        if let settingsWindow {
+            NSApp.activate(ignoringOtherApps: true)
+            settingsWindow.makeKeyAndOrderFront(nil)
+            return
+        }
+
+        let hostingController = NSHostingController(rootView: SettingsView(coordinator: self))
+        let window = NSWindow(contentViewController: hostingController)
+        window.title = String(localized: "Ajustes…").replacingOccurrences(of: "…", with: "")
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.setContentSize(NSSize(width: 500, height: 420))
+        window.center()
+        settingsWindow = window
+
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
     }
 
     private func configurePanel() {
