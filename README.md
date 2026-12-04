@@ -1,5 +1,7 @@
 # ClipFlow
 
+**English** | [Español](README.es.md)
+
 Native macOS clipboard history manager (macOS 14.0+ Sonoma / Sequoia), built with **Swift 6**, **SwiftUI**, **SwiftData**, and **AppKit** (`LSUIElement = true`, no Dock icon, ~0% idle CPU).
 
 ## Features
