@@ -41,7 +41,8 @@ const brewCommand = 'brew tap alexgmatosc/clipflow && brew trust alexgmatosc/cli
             href="https://github.com/Alexgmatosc/ClipFlow/releases/latest/download/ClipFlow.dmg"
             class="btn btn--primary"
           >
-            {t.dmgButton}
+            <span>{t.dmgButton}</span>
+            <span class="beta-pill beta-pill--on-primary">Beta</span>
           </a>
         </div>
         <p class="install-note">{t.dmgChecksumNote}</p>

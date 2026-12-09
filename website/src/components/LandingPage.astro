@@ -28,7 +28,8 @@ const { copy } = Astro.props;
             href="https://github.com/Alexgmatosc/ClipFlow/releases/latest/download/ClipFlow.dmg"
             class="btn btn--primary"
           >
-            {copy.hero.primaryCTA}
+            <span>{copy.hero.primaryCTA}</span>
+            <span class="beta-pill beta-pill--on-primary">Beta</span>
           </a>
           <a href="#install" class="btn btn--secondary">
             {copy.hero.secondaryCTA}
