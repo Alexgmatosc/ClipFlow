@@ -110,13 +110,13 @@ export const copyByLocale: Record<Locale, SiteCopy> = {
       toggleThemeLabel: 'Cambiar tema visual',
     },
     hero: {
-      eyebrow: 'v0.8.3 · macOS 14+ · Código abierto (MIT)',
+      eyebrow: 'v0.8.3 Beta pública · macOS 14+ · Código abierto (MIT)',
       title: 'Tu historial de portapapeles en macOS, sin peso ni ruido.',
       subtitle:
         'Hecho en Swift 6 y AppKit nativo. Vive en tu barra de menú con dos vistas instantáneas, filtros reales de privacidad para contraseñas y 0,0 % de CPU cuando no lo usas.',
       primaryCTA: 'Descargar ClipFlow.dmg',
       secondaryCTA: 'Ver instalación rápida',
-      meta: 'Universal (Apple Silicon + Intel) · ~2,2 MB · Firma Ed25519 · Sin telemetría',
+      meta: 'Versión en desarrollo (pre-1.0) · Universal (Apple Silicon + Intel) · Firma Ed25519 · Sin telemetría',
     },
     demo: {
       menuHint: 'Haz clic en las tarjetas, cambia de pestaña o pulsa Tab en el panel',
@@ -213,7 +213,7 @@ export const copyByLocale: Record<Locale, SiteCopy> = {
         'Ábrelo y arrastra ClipFlow.app a la carpeta Aplicaciones.',
         'Al abrirla por primera vez, el panel aparece automáticamente. Activa Accesibilidad si quieres auto-pegado con ⌘V.',
       ],
-      dmgButton: 'Descargar ClipFlow.dmg (v0.8.3)',
+      dmgButton: 'Descargar ClipFlow.dmg (v0.8.3 Beta)',
       dmgChecksumNote: 'Checksum en ClipFlow.dmg.sha256 · Si Gatekeeper avisa (app indie sin notarizar): clic derecho → Abrir.',
       curlDesc: 'Descarga la última release, valida SHA-256 + firma Ed25519 (si CLT/OpenSSL 3 está presente) y limpia la cuarentena automáticamente:',
       brewDesc: 'Si ya usas Homebrew en tu Mac:',
@@ -249,13 +249,13 @@ export const copyByLocale: Record<Locale, SiteCopy> = {
       toggleThemeLabel: 'Toggle color theme',
     },
     hero: {
-      eyebrow: 'v0.8.3 · macOS 14+ · Open Source (MIT)',
+      eyebrow: 'v0.8.3 Public Beta · macOS 14+ · Open Source (MIT)',
       title: 'A macOS clipboard manager that stays out of your way.',
       subtitle:
         'Built natively in Swift 6 and AppKit. Lives quietly in your menu bar with two instant views, built-in privacy filters for password managers, and 0.0% idle CPU.',
       primaryCTA: 'Download ClipFlow.dmg',
       secondaryCTA: 'Quick install',
-      meta: 'Universal (Apple Silicon + Intel) · ~2.2 MB · Ed25519 signed · Zero telemetry',
+      meta: 'Pre-1.0 beta · Universal (Apple Silicon + Intel) · Ed25519 signed · Zero telemetry',
     },
     demo: {
       menuHint: 'Click cards, switch tabs, or press Tab on the panel',
@@ -352,7 +352,7 @@ export const copyByLocale: Record<Locale, SiteCopy> = {
         'Open the disk image and drag ClipFlow.app to Applications.',
         'On first launch the panel opens automatically. Grant Accessibility when prompted for automatic ⌘V pasting.',
       ],
-      dmgButton: 'Download ClipFlow.dmg (v0.8.3)',
+      dmgButton: 'Download ClipFlow.dmg (v0.8.3 Beta)',
       dmgChecksumNote: 'Checksum in ClipFlow.dmg.sha256 · If Gatekeeper warns (indie ad-hoc signed app): right-click → Open.',
       curlDesc: 'Downloads the latest release, verifies SHA-256 + Ed25519 signature (when CLT/OpenSSL 3 is available), and clears quarantine cleanly:',
       brewDesc: 'Already using Homebrew on your Mac?',
