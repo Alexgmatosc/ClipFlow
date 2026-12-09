@@ -1,0 +1,352 @@
+---
+import type { SiteCopy } from '../i18n/copy';
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const t = copy.install;
+const curlCommand = 'curl -fsSL https://raw.githubusercontent.com/Alexgmatosc/ClipFlow/main/Scripts/install.sh | bash';
+const brewCommand = 'brew tap alexgmatosc/clipflow && brew trust alexgmatosc/clipflow && brew install --cask clipflow';
+---
+
+<section id="install" class="section section--bordered" aria-labelledby="install-heading">
+  <div class="container">
+    <div class="section__header">
+      <h2 id="install-heading" class="section__title">{t.title}</h2>
+      <p class="section__desc">{t.desc}</p>
+    </div>
+
+    <div class="install-box" data-install-tabs>
+      <div class="install-tabs" role="tablist" aria-label={t.title}>
+        <button type="button" role="tab" class="install-tab is-active" aria-selected="true" aria-controls="panel-dmg" id="tab-dmg" data-install-tab="dmg">
+          {t.tabs.dmg}
+        </button>
+        <button type="button" role="tab" class="install-tab" aria-selected="false" aria-controls="panel-curl" id="tab-curl" data-install-tab="curl">
+          {t.tabs.curl}
+        </button>
+        <button type="button" role="tab" class="install-tab" aria-selected="false" aria-controls="panel-brew" id="tab-brew" data-install-tab="brew">
+          {t.tabs.brew}
+        </button>
+      </div>
+
+      <div id="panel-dmg" role="tabpanel" aria-labelledby="tab-dmg" class="install-panel" data-install-panel="dmg">
+        <h3>{t.dmgTitle}</h3>
+        <ol class="dmg-steps">
+          {t.dmgSteps.map((step) => <li>{step}</li>)}
+        </ol>
+        <div class="dmg-cta-row">
+          <a
+            href="https://github.com/Alexgmatosc/ClipFlow/releases/latest/download/ClipFlow.dmg"
+            class="btn btn--primary"
+          >
+            {t.dmgButton}
+          </a>
+        </div>
+        <p class="install-note">{t.dmgChecksumNote}</p>
+      </div>
+
+      <div id="panel-curl" role="tabpanel" aria-labelledby="tab-curl" class="install-panel" data-install-panel="curl" hidden>
+        <p class="install-lead">{t.curlDesc}</p>
+        <div class="code-shell">
+          <pre tabindex="0"><code id="curl-snippet">{curlCommand}</code></pre>
+          <span class="copy-wrap">
+            <button
+              type="button"
+              class="copy-btn"
+              command="--copy"
+              commandfor="curl-snippet"
+              aria-label={`${t.copyAria}: curl`}
+            >
+              <span class="copy-icon-copy" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </span>
+              <span class="copy-icon-done" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+            </button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+        </div>
+      </div>
+
+      <div id="panel-brew" role="tabpanel" aria-labelledby="tab-brew" class="install-panel" data-install-panel="brew" hidden>
+        <p class="install-lead">{t.brewDesc}</p>
+        <div class="code-shell">
+          <pre tabindex="0"><code id="brew-snippet">{brewCommand}</code></pre>
+          <span class="copy-wrap">
+            <button
+              type="button"
+              class="copy-btn"
+              command="--copy"
+              commandfor="brew-snippet"
+              aria-label={`${t.copyAria}: Homebrew`}
+            >
+              <span class="copy-icon-copy" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </span>
+              <span class="copy-icon-done" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+            </button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+        </div>
+        <p class="install-note">{t.brewPostInstall}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .install-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--bg-elevated);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+    overflow: hidden;
+  }
+
+  .install-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.75rem 1rem;
+    border-block-end: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  .install-tab {
+    min-inline-size: 24px;
+    min-block-size: 34px;
+    padding: 0.38rem 0.85rem;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .install-tab:hover {
+    color: var(--ink-primary);
+  }
+
+  .install-tab.is-active {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    border-color: var(--border);
+  }
+
+  .install-panel {
+    padding: 1.5rem;
+  }
+
+  .install-panel h3 {
+    font-size: 1.05rem;
+    margin-block-end: 0.85rem;
+  }
+
+  .dmg-steps {
+    margin: 0 0 1.35rem;
+    padding-inline-start: 1.25rem;
+    color: var(--ink-secondary);
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.94rem;
+  }
+
+  .dmg-cta-row {
+    margin-block-end: 0.9rem;
+  }
+
+  .install-lead {
+    margin: 0 0 0.85rem;
+    color: var(--ink-secondary);
+    font-size: 0.94rem;
+  }
+
+  .install-note {
+    margin: 0.85rem 0 0;
+    font-size: 0.82rem;
+    color: var(--ink-tertiary);
+  }
+
+  .code-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+  }
+
+  .code-shell pre {
+    margin: 0;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    color: var(--ink-primary);
+    padding-inline-end: 0.5rem;
+  }
+
+  .copy-wrap {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 32px;
+    min-block-size: 32px;
+    padding: 0.3rem;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .copy-btn:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+
+  .copy-btn .copy-icon-done {
+    display: none;
+    color: var(--success);
+  }
+
+  .copy-btn[data-copied] .copy-icon-copy {
+    display: none;
+  }
+
+  .copy-btn[data-copied] .copy-icon-done {
+    display: inline-flex;
+  }
+
+  .copy-tip {
+    position: absolute;
+    inset-block-end: calc(100% + 6px);
+    inset-inline-end: 0;
+    padding: 0.22rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--ink-primary);
+    color: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+  }
+
+  .copy-btn[data-copied] + .copy-tip,
+  .copy-btn[data-failed] + .copy-tip {
+    opacity: 1;
+  }
+</style>
+
+<script define:vars={{ copiedText: t.copiedText, copyFailedText: t.copyFailedText }}>
+  // Install Tabs
+  const installRoot = document.querySelector('[data-install-tabs]');
+  if (installRoot) {
+    const tabBtns = installRoot.querySelectorAll('[data-install-tab]');
+    const panels = installRoot.querySelectorAll('[data-install-panel]');
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-install-tab');
+        tabBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          p.hidden = p.getAttribute('data-install-panel') !== key;
+        });
+      });
+    });
+  }
+
+  // Copy button following Modern Web Guidance (Invoker Commands + progressive fallback + live region)
+  const timers = new WeakMap();
+  let lastMessage = '';
+
+  function report(button, ok) {
+    const tip = button.nextElementSibling;
+    if (!tip) return;
+    clearTimeout(timers.get(button));
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    let message = ok ? copiedText : copyFailedText;
+    if (message === lastMessage) message += '\u00A0';
+    lastMessage = message;
+    tip.textContent = '';
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    requestAnimationFrame(() => {
+      tip.textContent = message;
+    });
+    timers.set(
+      button,
+      setTimeout(() => {
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        tip.textContent = '';
+      }, 2000)
+    );
+  }
+
+  async function copy(button, target) {
+    const text = target?.innerText?.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      report(button, true);
+    } catch {
+      report(button, false);
+    }
+  }
+
+  if ('CommandEvent' in window) {
+    document.addEventListener(
+      'command',
+      (event) => {
+        if (event.command === '--copy') {
+          copy(event.source, event.target);
+        }
+      },
+      true
+    );
+  } else {
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented) return;
+      const button = event.target?.closest?.('button[command="--copy"]');
+      if (!button) return;
+      const target = document.getElementById(button.getAttribute('commandfor') || '');
+      if (target) copy(button, target);
+    });
+  }
+</script>

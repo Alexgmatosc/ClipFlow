@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="clipflow-bgGrad" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#192030"/>
+      <stop offset="52%" stop-color="#0E121C"/>
+      <stop offset="100%" stop-color="#07090F"/>
+    </linearGradient>
+
+    <radialGradient id="clipflow-topGlow" cx="512" cy="180" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="clipflow-rimGrad" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(125,211,252,0.52)"/>
+      <stop offset="100%" stop-color="rgba(56,189,248,0.10)"/>
+    </linearGradient>
+
+    <linearGradient id="clipflow-cardFront" x1="512" y1="254" x2="512" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <linearGradient id="clipflow-glyphGrad" x1="512" y1="258" x2="512" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+
+    <linearGradient id="clipflow-accentGrad" x1="314" y1="392" x2="680" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+
+    <linearGradient id="clipflow-metalGrad" x1="512" y1="182" x2="512" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="48%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+
+    <filter id="clipflow-outerShadow" x="-10%" y="-10%" width="120%" height="126%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+
+    <filter id="clipflow-cardShadow" x="-15%" y="-15%" width="130%" height="136%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+
+    <filter id="clipflow-claspShadow" x="-18%" y="-18%" width="136%" height="145%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000000" flood-opacity="0.32"/>
+    </filter>
+
+    <clipPath id="clipflow-squircleClip">
+      <path d="M 316 100 L 708 100 C 852 100, 924 172, 924 316 L 924 708 C 924 852, 852 924, 708 924 L 316 924 C 172 924, 100 852, 100 708 L 100 316 C 100 172, 172 100, 316 100 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Base macOS Squircle with Ambient Drop Shadow -->
+  <g filter="url(#clipflow-outerShadow)">
+    <path d="M 316 100 L 708 100 C 852 100, 924 172, 924 316 L 924 708 C 924 852, 852 924, 708 924 L 316 924 C 172 924, 100 852, 100 708 L 100 316 C 100 172, 172 100, 316 100 Z" fill="url(#clipflow-bgGrad)"/>
+  </g>
+
+  <!-- Clipped Inner Artwork -->
+  <g clip-path="url(#clipflow-squircleClip)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#clipflow-topGlow)"/>
+    
+          <!-- Back Card 2 (deepest translucent sheet) -->
+          <rect x="306" y="346" width="412" height="442" rx="54" fill="#38BDF8" fill-opacity="0.2"/>
+
+          <!-- Back Card 1 (middle frosted sheet) -->
+          <rect x="278" y="302" width="468" height="446" rx="58" fill="#7DD3FC" fill-opacity="0.34" filter="url(#clipflow-cardShadow)"/>
+
+          <!-- Front Primary Card -->
+          <g filter="url(#clipflow-cardShadow)">
+            <rect x="250" y="254" width="524" height="446" rx="62" fill="url(#clipflow-cardFront)"/>
+            <rect x="251.5" y="255.5" width="521" height="443" rx="60.5" fill="none" stroke="rgba(125,211,252,0.45)" stroke-width="3"/>
+          </g>
+
+          <!-- Crisp Content Bars on Front Card (Clipboard History Rows) -->
+          <g>
+            <!-- Active / Pinned Accent Pill Row -->
+            <rect x="314" y="376" width="166" height="32" rx="16" fill="url(#clipflow-accentGrad)"/>
+            <circle cx="688" cy="392" r="16" fill="#38BDF8" fill-opacity="0.22"/>
+            <circle cx="688" cy="392" r="7" fill="#38BDF8"/>
+
+            <!-- Secondary History Lines -->
+            <rect x="314" y="454" width="396" height="28" rx="14" fill="#F1F5F9" fill-opacity="0.82"/>
+            <rect x="314" y="516" width="318" height="26" rx="13" fill="#94A3B8" fill-opacity="0.52"/>
+            <rect x="314" y="576" width="234" height="26" rx="13" fill="#94A3B8" fill-opacity="0.34"/>
+          </g>
+
+          <!-- Precision Machined Metallic Clipboard Clasp -->
+          <g filter="url(#clipflow-claspShadow)">
+            <!-- Top Clasp Ring -->
+            <rect x="444" y="182" width="136" height="68" rx="34" fill="url(#clipflow-metalGrad)"/>
+            <rect x="478" y="204" width="68" height="24" rx="12" fill="#475569" fill-opacity="0.72"/>
+            <!-- Main Horizontal Clasp Bridge -->
+            <rect x="366" y="216" width="292" height="92" rx="34" fill="url(#clipflow-metalGrad)"/>
+            <rect x="368" y="218" width="288" height="88" rx="32" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5"/>
+            <!-- Subtle Brushed Specular Highlight -->
+            <rect x="394" y="232" width="236" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.32"/>
+          </g>
+        
+  </g>
+
+  <!-- Top Hairline Specular Rim Light -->
+  <path d="M 316 100 L 708 100 C 852 100, 924 172, 924 316 L 924 708 C 924 852, 852 924, 708 924 L 316 924 C 172 924, 100 852, 100 708 L 100 316 C 100 172, 172 100, 316 100 Z" fill="none" stroke="url(#clipflow-rimGrad)" stroke-width="4"/>
+</svg>

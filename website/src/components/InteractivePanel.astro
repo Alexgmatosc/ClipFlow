@@ -1,0 +1,1045 @@
+---
+import type { SiteCopy } from '../i18n/copy';
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const d = copy.demo;
+
+const initialItems = copy.lang === 'es'
+  ? [
+      {
+        id: '1',
+        type: 'code',
+        preview: '@Attribute(.externalStorage) var rtfData: Data?\n@Attribute(.externalStorage) var htmlData: Data?',
+        app: 'Xcode',
+        time: 'ahora mismo',
+        pinned: true,
+      },
+      {
+        id: '2',
+        type: 'url',
+        preview: 'https://github.com/Alexgmatosc/ClipFlow/releases',
+        app: 'Safari',
+        time: 'hace 2 min',
+        pinned: false,
+      },
+      {
+        id: '3',
+        type: 'image',
+        preview: 'Screenshot 2026-12-09 09.42.png',
+        dimensions: '1440 × 900',
+        app: 'Captura',
+        time: 'hace 6 min',
+        pinned: false,
+      },
+      {
+        id: '4',
+        type: 'text',
+        preview: 'curl -fsSL https://raw.githubusercontent.com/Alexgmatosc/ClipFlow/main/Scripts/install.sh | bash',
+        app: 'Terminal',
+        time: 'hace 14 min',
+        pinned: true,
+      },
+      {
+        id: '5',
+        type: 'text',
+        preview: 'Reunión diseño Glassmorfismo · Revisar contraste Light/Dark y fallback de Reducir transparencia.',
+        app: 'Notas',
+        time: 'hace 28 min',
+        pinned: false,
+      },
+    ]
+  : [
+      {
+        id: '1',
+        type: 'code',
+        preview: '@Attribute(.externalStorage) var rtfData: Data?\n@Attribute(.externalStorage) var htmlData: Data?',
+        app: 'Xcode',
+        time: 'just now',
+        pinned: true,
+      },
+      {
+        id: '2',
+        type: 'url',
+        preview: 'https://github.com/Alexgmatosc/ClipFlow/releases',
+        app: 'Safari',
+        time: '2m ago',
+        pinned: false,
+      },
+      {
+        id: '3',
+        type: 'image',
+        preview: 'Screenshot 2026-12-09 09.42.png',
+        dimensions: '1440 × 900',
+        app: 'Preview',
+        time: '6m ago',
+        pinned: false,
+      },
+      {
+        id: '4',
+        type: 'text',
+        preview: 'curl -fsSL https://raw.githubusercontent.com/Alexgmatosc/ClipFlow/main/Scripts/install.sh | bash',
+        app: 'Terminal',
+        time: '14m ago',
+        pinned: true,
+      },
+      {
+        id: '5',
+        type: 'text',
+        preview: 'Glassmorphism review · Verify Light/Dark contrast and Reduce Transparency solid fallback.',
+        app: 'Notes',
+        time: '28m ago',
+        pinned: false,
+      },
+    ];
+
+const emojis = [
+  { c: '🚀', k: 'cohete rocket launch' },
+  { c: '✨', k: 'sparkles brillos' },
+  { c: '📋', k: 'clipboard portapapeles' },
+  { c: '⚡', k: 'lightning rapido fast' },
+  { c: '🔒', k: 'lock seguridad privacy' },
+  { c: '💻', k: 'mac laptop codigo' },
+  { c: '📌', k: 'pin fijar' },
+  { c: '🎯', k: 'target foco' },
+  { c: '🧩', k: 'componente plugin' },
+  { c: '🧠', k: 'idea note' },
+  { c: '🎨', k: 'design ui' },
+  { c: '🔍', k: 'search buscar' },
+  { c: '✅', k: 'check ok' },
+  { c: '📦', k: 'package dmg' },
+];
+
+const symbols = [
+  { c: '⌘', k: 'command cmd' },
+  { c: '⌥', k: 'option alt' },
+  { c: '⇧', k: 'shift' },
+  { c: '⌃', k: 'control ctrl' },
+  { c: '↵', k: 'return enter' },
+  { c: '⌫', k: 'delete backspace' },
+  { c: '→', k: 'arrow right flecha' },
+  { c: '←', k: 'arrow left flecha' },
+  { c: '↑', k: 'arrow up' },
+  { c: '↓', k: 'arrow down' },
+  { c: '€', k: 'euro currency' },
+  { c: '≈', k: 'approx' },
+];
+---
+
+<figure class="stage-wrap" data-clipflow-demo>
+  <div class="macos-stage">
+    <div class="macos-menubar" aria-hidden="true">
+      <div class="menubar-left">
+        <span class="menubar-dot"></span>
+        <span class="menubar-app">Finder</span>
+        <span class="menubar-extra">{copy.lang === 'es' ? 'Archivo' : 'File'}</span>
+        <span class="menubar-extra">{copy.lang === 'es' ? 'Edición' : 'Edit'}</span>
+        <span class="menubar-extra">{copy.lang === 'es' ? 'Visualización' : 'View'}</span>
+      </div>
+      <div class="menubar-right">
+        <span class="menubar-clipflow">
+          <svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3.5" width="10" height="12" rx="2.2" />
+            <path d="M7 3.5V2.8A1.3 1.3 0 0 1 8.3 1.5h1.4A1.3 1.3 0 0 1 11 2.8v.7" />
+          </svg>
+        </span>
+        <span>⌥⌘V</span>
+        <span>09:51</span>
+      </div>
+    </div>
+
+    <div class="stage-toolbar">
+      <p class="stage-hint">{d.menuHint}</p>
+      <div class="mode-pills" role="group" aria-label={copy.lang === 'es' ? 'Modo de vista del panel' : 'Panel view mode'}>
+        <button type="button" class="mode-pill is-active" data-set-mode="full" aria-pressed="true">
+          {copy.lang === 'es' ? 'Vista Completa' : 'Full View'}
+        </button>
+        <button type="button" class="mode-pill" data-set-mode="compact" aria-pressed="false">
+          {copy.lang === 'es' ? 'Compacta (Spotlight)' : 'Compact (Spotlight)'}
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Glass Panel -->
+    <div class="cf-panel cf-panel--full" data-panel tabindex="-1">
+      <div class="cf-specular" aria-hidden="true"></div>
+
+      <!-- FULL VIEW -->
+      <div class="cf-view-full" data-view-full>
+        <div class="cf-top-chrome">
+          <span class="cf-traffic-dot" aria-hidden="true"></span>
+          <span class="cf-drag-pill" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="cf-icon-btn"
+            data-toggle-mode
+            aria-label={d.switchCompact}
+            title={d.switchCompact}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="cf-tabs" role="tablist" aria-label={copy.lang === 'es' ? 'Secciones del portapapeles' : 'Clipboard sections'}>
+          <button type="button" role="tab" class="cf-tab is-active" aria-selected="true" data-tab="history" title={d.tabs.history}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span class="visually-hidden">{d.tabs.history}</span>
+          </button>
+          <button type="button" role="tab" class="cf-tab" aria-selected="false" data-tab="pinned" title={d.tabs.pinned}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+            </svg>
+            <span class="visually-hidden">{d.tabs.pinned}</span>
+          </button>
+          <button type="button" role="tab" class="cf-tab" aria-selected="false" data-tab="images" title={d.tabs.images}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2.5" />
+              <circle cx="8.5" cy="9.5" r="1.5" />
+              <path d="m21 16-5-5L5 20" />
+            </svg>
+            <span class="visually-hidden">{d.tabs.images}</span>
+          </button>
+          <button type="button" role="tab" class="cf-tab" aria-selected="false" data-tab="emojis" title={d.tabs.emojis}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01" />
+            </svg>
+            <span class="visually-hidden">{d.tabs.emojis}</span>
+          </button>
+          <button type="button" role="tab" class="cf-tab" aria-selected="false" data-tab="symbols" title={d.tabs.symbols}>
+            <span class="cf-tab-cmd" aria-hidden="true">⌘</span>
+            <span class="visually-hidden">{d.tabs.symbols}</span>
+          </button>
+        </div>
+
+        <div class="cf-divider" aria-hidden="true"></div>
+
+        <div class="cf-section-head">
+          <span class="cf-section-title" data-section-title>{d.sectionTitles.history}</span>
+          <span class="cf-clear-pill">{d.clearAll}</span>
+        </div>
+
+        <div class="cf-search-wrap">
+          <label class="visually-hidden" for="demo-search-full">{d.searchPlaceholder}</label>
+          <div class="cf-search-box">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="demo-search-full"
+              type="search"
+              placeholder={d.searchPlaceholder}
+              data-demo-search
+            />
+          </div>
+        </div>
+
+        <div class="cf-scroll" data-full-list></div>
+      </div>
+
+      <!-- COMPACT VIEW (SPOTLIGHT) -->
+      <div class="cf-view-compact" data-view-compact hidden>
+        <div class="cf-compact-head">
+          <label class="visually-hidden" for="demo-search-compact">{d.searchCompactPlaceholder}</label>
+          <div class="cf-compact-search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="demo-search-compact"
+              type="search"
+              placeholder={d.searchCompactPlaceholder}
+              data-demo-search-compact
+            />
+          </div>
+          <span class="cf-keycap">⌥⌘V</span>
+          <button
+            type="button"
+            class="cf-icon-btn"
+            data-toggle-mode
+            aria-label={d.switchFull}
+            title={d.switchFull}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="cf-divider" aria-hidden="true"></div>
+        <div class="cf-compact-list" data-compact-list></div>
+        <div class="cf-divider" aria-hidden="true"></div>
+
+        <div class="cf-compact-footer">
+          <span>↵ {d.compactFooterPaste}</span>
+          <span>{d.compactFooterPlain}</span>
+          <span>↑↓ {d.compactFooterNav}</span>
+          <span class="cf-compact-footer-right">{d.compactFooterTab}</span>
+        </div>
+      </div>
+
+      <!-- Bottom Toast -->
+      <div class="cf-toast" role="status" aria-live="polite" data-toast></div>
+    </div>
+  </div>
+  <figcaption class="stage-caption">{d.captionAccessibility}</figcaption>
+</figure>
+
+<style>
+  .stage-wrap {
+    margin: 2.25rem 0 0;
+  }
+
+  .macos-stage {
+    position: relative;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    padding: 0 1.25rem 2rem;
+    overflow: hidden;
+    background:
+      radial-gradient(640px 340px at 22% 18%, light-dark(rgba(56, 189, 248, 0.24), rgba(56, 189, 248, 0.22)), transparent 70%),
+      radial-gradient(560px 320px at 82% 76%, light-dark(rgba(99, 102, 241, 0.16), rgba(30, 64, 175, 0.26)), transparent 72%),
+      linear-gradient(155deg, light-dark(#e7eef6, #111827), light-dark(#dce4ee, #090d16));
+    box-shadow: inset 0 1px 0 var(--specular-top);
+  }
+
+  .macos-menubar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 -1.25rem 1rem;
+    padding: 0.35rem 1rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: light-dark(#1d1d1f, #e5e7eb);
+    background: light-dark(rgba(255, 255, 255, 0.52), rgba(15, 19, 28, 0.65));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-block-end: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
+  }
+
+  .menubar-left,
+  .menubar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .menubar-dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.75;
+  }
+
+  .menubar-app {
+    font-weight: 700;
+  }
+
+  .menubar-clipflow {
+    display: inline-flex;
+    align-items: center;
+    color: var(--accent);
+  }
+
+  .stage-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-end: 1.2rem;
+  }
+
+  .stage-hint {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+  }
+
+  .mode-pills {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 9px;
+    background: light-dark(rgba(255, 255, 255, 0.55), rgba(15, 20, 30, 0.62));
+    border: 1px solid var(--border);
+  }
+
+  .mode-pill {
+    min-block-size: 28px;
+    padding: 0.25rem 0.75rem;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .mode-pill.is-active {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Authentic ClipFlow Panel */
+  .cf-panel {
+    position: relative;
+    margin-inline: auto;
+    border-radius: var(--radius-panel);
+    background: var(--panel-bg);
+    backdrop-filter: blur(28px) saturate(185%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-panel);
+    overflow: hidden;
+    transition: inline-size 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cf-panel {
+      transition: none;
+    }
+  }
+
+  .cf-panel--full {
+    inline-size: min(360px, 100%);
+  }
+
+  .cf-panel--compact {
+    inline-size: min(580px, 100%);
+  }
+
+  .cf-specular {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 var(--specular-top);
+  }
+
+  .cf-top-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.65rem 0.25rem;
+  }
+
+  .cf-traffic-dot {
+    inline-size: 11px;
+    block-size: 11px;
+    border-radius: 50%;
+    background: #ff5f57;
+    border: 0.5px solid rgba(0, 0, 0, 0.18);
+  }
+
+  .cf-drag-pill {
+    inline-size: 36px;
+    block-size: 4px;
+    border-radius: 999px;
+    background: var(--ink-tertiary);
+    opacity: 0.55;
+  }
+
+  .cf-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 26px;
+    min-block-size: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .cf-icon-btn:hover {
+    background: var(--panel-card-hover);
+    color: var(--ink-primary);
+  }
+
+  .cf-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 0.2rem 0.65rem 0.45rem;
+  }
+
+  .cf-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 30px;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .cf-tab:hover {
+    color: var(--ink-primary);
+    background: var(--bg-subtle);
+  }
+
+  .cf-tab.is-active {
+    color: var(--accent);
+    background: var(--panel-selected);
+    border-color: var(--border);
+  }
+
+  .cf-tab.is-active::after {
+    content: '';
+    position: absolute;
+    inset-block-end: -4px;
+    inline-size: 20px;
+    block-size: 2.5px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .cf-tab-cmd {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .cf-divider {
+    block-size: 1px;
+    background: var(--panel-divider);
+  }
+
+  .cf-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem 0.35rem;
+  }
+
+  .cf-section-title {
+    font-size: 0.88rem;
+    font-weight: 650;
+    color: var(--ink-primary);
+  }
+
+  .cf-clear-pill {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: var(--panel-card);
+    border: 1px solid var(--border);
+  }
+
+  .cf-search-wrap {
+    padding: 0.15rem 0.75rem 0.55rem;
+  }
+
+  .cf-search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.36rem 0.6rem;
+    border-radius: var(--radius-control);
+    background: var(--panel-search);
+    border: 1px solid var(--border);
+    color: var(--ink-secondary);
+  }
+
+  .cf-search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-tint);
+  }
+
+  .cf-search-box input,
+  .cf-compact-search input {
+    inline-size: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: inherit;
+    font-size: 0.78rem;
+    outline: none;
+  }
+
+  .cf-search-box input::placeholder,
+  .cf-compact-search input::placeholder {
+    color: var(--ink-tertiary);
+  }
+
+  .cf-scroll {
+    padding: 0 0.75rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-block-size: 270px;
+    max-block-size: 300px;
+    overflow-y: auto;
+  }
+
+  :global(.cf-card) {
+    text-align: start;
+    inline-size: 100%;
+    padding: 0.6rem 0.7rem;
+    border-radius: var(--radius-card);
+    background: var(--panel-card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card), inset 0 1px 0 var(--specular-top);
+    cursor: pointer;
+    color: inherit;
+    font-family: inherit;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  :global(.cf-card:hover) {
+    background: var(--panel-card-hover);
+    border-color: var(--border-strong);
+  }
+
+  :global(.cf-card__code) {
+    margin: 0 0 0.45rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 6px;
+    background: var(--bg-code);
+    border: 0.5px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.4;
+    color: var(--ink-primary);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  :global(.cf-card__url) {
+    margin: 0 0 0.45rem;
+    font-size: 0.76rem;
+    color: var(--accent);
+    word-break: break-all;
+  }
+
+  :global(.cf-card__text) {
+    margin: 0 0 0.45rem;
+    font-size: 0.78rem;
+    line-height: 1.38;
+    color: var(--ink-primary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  :global(.cf-card__image) {
+    position: relative;
+    block-size: 62px;
+    margin-block-end: 0.45rem;
+    border-radius: 7px;
+    border: 0.5px solid var(--border);
+    overflow: hidden;
+    background:
+      linear-gradient(125deg, light-dark(#bae6fd, #0c4a6e), light-dark(#c7d2fe, #1e1b4b));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.65rem;
+    font-size: 0.72rem;
+    color: light-dark(#0f172a, #e0f2fe);
+  }
+
+  :global(.cf-dim-badge) {
+    font-size: 0.63rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.58);
+    padding: 0.14rem 0.42rem;
+    border-radius: 5px;
+  }
+
+  :global(.cf-card__meta) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--ink-secondary);
+  }
+
+  :global(.cf-pin-dot) {
+    font-size: 0.72rem;
+    color: var(--accent);
+  }
+
+  :global(.cf-picker-grid) {
+    display: grid;
+    gap: 4px;
+  }
+
+  :global(.cf-picker-grid--emoji) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  :global(.cf-picker-grid--symbol) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  :global(.cf-picker-cell) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 36px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border);
+    background: var(--panel-card);
+    color: var(--ink-primary);
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+
+  :global(.cf-picker-cell:hover) {
+    background: var(--panel-selected);
+    border-color: var(--accent);
+  }
+
+  :global(.cf-empty) {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--ink-secondary);
+    font-size: 0.8rem;
+  }
+
+  /* Compact View */
+  .cf-compact-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.62rem 0.75rem;
+  }
+
+  .cf-compact-search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-secondary);
+  }
+
+  .cf-compact-search input {
+    font-size: 0.86rem;
+  }
+
+  .cf-keycap {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    padding: 0.15rem 0.42rem;
+    border-radius: var(--radius-badge);
+    background: var(--panel-keycap);
+    border: 1px solid var(--border);
+  }
+
+  .cf-compact-list {
+    padding: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-block-size: 208px;
+  }
+
+  :global(.cf-row) {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    inline-size: 100%;
+    padding: 0.44rem 0.6rem;
+    border-radius: var(--radius-control);
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: inherit;
+    font-size: 0.79rem;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  :global(.cf-row:hover),
+  :global(.cf-row.is-first) {
+    background: var(--panel-selected);
+  }
+
+  :global(.cf-row__preview) {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.cf-row__app) {
+    font-size: 0.69rem;
+    color: var(--ink-tertiary);
+  }
+
+  .cf-compact-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.67rem;
+    color: var(--ink-secondary);
+  }
+
+  .cf-compact-footer-right {
+    margin-inline-start: auto;
+  }
+
+  .cf-toast {
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-start: 50%;
+    transform: translateX(-50%) translateY(8px);
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    background: var(--bg-elevated);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+
+  .cf-toast.is-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .stage-caption {
+    margin-block-start: 0.75rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-tertiary);
+  }
+
+  @media (max-width: 600px) {
+    .menubar-extra,
+    .cf-compact-footer-right {
+      display: none;
+    }
+  }
+</style>
+
+<script define:vars={{ initialItems, emojis, symbols, d }}>
+  const root = document.querySelector('[data-clipflow-demo]');
+  if (root) {
+    const panel = root.querySelector('[data-panel]');
+    const fullView = root.querySelector('[data-view-full]');
+    const compactView = root.querySelector('[data-view-compact]');
+    const fullList = root.querySelector('[data-full-list]');
+    const compactList = root.querySelector('[data-compact-list]');
+    const sectionTitle = root.querySelector('[data-section-title]');
+    const searchFull = root.querySelector('[data-demo-search]');
+    const searchCompact = root.querySelector('[data-demo-search-compact]');
+    const toastEl = root.querySelector('[data-toast]');
+    const modePills = root.querySelectorAll('[data-set-mode]');
+    const tabs = root.querySelectorAll('[data-tab]');
+
+    let mode = 'full';
+    let activeTab = 'history';
+    let query = '';
+    let toastTimer = null;
+
+    function showToast(appName) {
+      if (!toastEl) return;
+      clearTimeout(toastTimer);
+      toastEl.textContent = `${d.toastPrefix} ${appName}`;
+      toastEl.classList.add('is-visible');
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('is-visible');
+      }, 1900);
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function filteredItems() {
+      const q = query.trim().toLowerCase();
+      return initialItems.filter((item) => {
+        if (mode === 'full') {
+          if (activeTab === 'pinned' && !item.pinned) return false;
+          if (activeTab === 'images' && item.type !== 'image') return false;
+        }
+        if (!q) return true;
+        return item.preview.toLowerCase().includes(q) || item.app.toLowerCase().includes(q);
+      });
+    }
+
+    function renderFull() {
+      if (!fullList) return;
+      if (sectionTitle) {
+        sectionTitle.textContent = d.sectionTitles[activeTab] || d.sectionTitles.history;
+      }
+
+      if (activeTab === 'emojis' || activeTab === 'symbols') {
+        const source = activeTab === 'emojis' ? emojis : symbols;
+        const q = query.trim().toLowerCase();
+        const matches = q ? source.filter((e) => e.c.includes(q) || e.k.includes(q)) : source;
+        if (matches.length === 0) {
+          fullList.innerHTML = `<div class="cf-empty"><strong>${escapeHtml(d.emptyTitle)}</strong><div>${escapeHtml(d.emptySubtitle)}</div></div>`;
+          return;
+        }
+        const cls = activeTab === 'emojis' ? 'cf-picker-grid--emoji' : 'cf-picker-grid--symbol';
+        fullList.innerHTML = `<div class="cf-picker-grid ${cls}">${matches
+          .map(
+            (e) =>
+              `<button type="button" class="cf-picker-cell" data-paste-app="${activeTab === 'emojis' ? 'Messages' : 'Xcode'}" title="${escapeHtml(e.k)}">${escapeHtml(e.c)}</button>`
+          )
+          .join('')}</div>`;
+        return;
+      }
+
+      const items = filteredItems();
+      if (items.length === 0) {
+        fullList.innerHTML = `<div class="cf-empty"><strong>${escapeHtml(d.emptyTitle)}</strong><div>${escapeHtml(d.emptySubtitle)}</div></div>`;
+        return;
+      }
+
+      fullList.innerHTML = items
+        .map((item) => {
+          let body = '';
+          if (item.type === 'code') {
+            body = `<pre class="cf-card__code"><code>${escapeHtml(item.preview)}</code></pre>`;
+          } else if (item.type === 'url') {
+            body = `<p class="cf-card__url">${escapeHtml(item.preview)}</p>`;
+          } else if (item.type === 'image') {
+            body = `<div class="cf-card__image"><span>${escapeHtml(item.preview)}</span><span class="cf-dim-badge">${escapeHtml(item.dimensions || 'PNG')}</span></div>`;
+          } else {
+            body = `<p class="cf-card__text">${escapeHtml(item.preview)}</p>`;
+          }
+
+          return `<button type="button" class="cf-card" data-paste-app="${escapeHtml(item.app)}">
+            ${body}
+            <div class="cf-card__meta">
+              <span>${escapeHtml(item.app)} · ${escapeHtml(item.time)}</span>
+              ${item.pinned ? '<span class="cf-pin-dot" aria-label="Pinned">●</span>' : ''}
+            </div>
+          </button>`;
+        })
+        .join('');
+    }
+
+    function renderCompact() {
+      if (!compactList) return;
+      const items = filteredItems().slice(0, 6);
+      if (items.length === 0) {
+        compactList.innerHTML = `<div class="cf-empty"><strong>${escapeHtml(d.emptyTitle)}</strong></div>`;
+        return;
+      }
+      compactList.innerHTML = items
+        .map(
+          (item, index) => `<button type="button" class="cf-row ${index === 0 ? 'is-first' : ''}" data-paste-app="${escapeHtml(item.app)}">
+            <span class="cf-row__preview">${escapeHtml(item.preview.replace(/\s+/g, ' '))}</span>
+            <span class="cf-row__app">${escapeHtml(item.app)}</span>
+            <span class="cf-keycap">⌘${index + 1}</span>
+          </button>`
+        )
+        .join('');
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      panel?.classList.toggle('cf-panel--full', mode === 'full');
+      panel?.classList.toggle('cf-panel--compact', mode === 'compact');
+      if (fullView) fullView.hidden = mode !== 'full';
+      if (compactView) compactView.hidden = mode !== 'compact';
+      modePills.forEach((pill) => {
+        const active = pill.getAttribute('data-set-mode') === mode;
+        pill.classList.toggle('is-active', active);
+        pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (mode === 'full') renderFull();
+      else renderCompact();
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeTab = tab.getAttribute('data-tab') || 'history';
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        renderFull();
+      });
+    });
+
+    modePills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        setMode(pill.getAttribute('data-set-mode') || 'full');
+      });
+    });
+
+    root.querySelectorAll('[data-toggle-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setMode(mode === 'full' ? 'compact' : 'full');
+      });
+    });
+
+    [searchFull, searchCompact].forEach((input) => {
+      input?.addEventListener('input', (e) => {
+        query = e.target.value;
+        if (searchFull && e.target !== searchFull) searchFull.value = query;
+        if (searchCompact && e.target !== searchCompact) searchCompact.value = query;
+        renderFull();
+        renderCompact();
+      });
+    });
+
+    root.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-paste-app]');
+      if (!target) return;
+      showToast(target.getAttribute('data-paste-app') || 'Mac');
+    });
+
+    // Tab switches Full <-> Compact when focused inside the demo search input
+    [searchFull, searchCompact].forEach((input) => {
+      input?.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          const next = mode === 'full' ? 'compact' : 'full';
+          setMode(next);
+          const nextInput = next === 'full' ? searchFull : searchCompact;
+          nextInput?.focus();
+        }
+      });
+    });
+
+    renderFull();
+    renderCompact();
+  }
+</script>

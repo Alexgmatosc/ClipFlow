@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InteractivePanel from './InteractivePanel.astro';
+import InstallSection from './InstallSection.astro';
+import type { SiteCopy } from '../i18n/copy';
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+---
+
+<BaseLayout copy={copy}>
+  <section class="hero">
+    <div class="container">
+      <div class="hero__intro">
+        <span class="hero__eyebrow">
+          <span class="hero__dot" aria-hidden="true"></span>
+          {copy.hero.eyebrow}
+        </span>
+
+        <h1 class="hero__title">{copy.hero.title}</h1>
+        <p class="hero__subtitle">{copy.hero.subtitle}</p>
+
+        <div class="hero__actions">
+          <a
+            href="https://github.com/Alexgmatosc/ClipFlow/releases/latest/download/ClipFlow.dmg"
+            class="btn btn--primary"
+          >
+            {copy.hero.primaryCTA}
+          </a>
+          <a href="#install" class="btn btn--secondary">
+            {copy.hero.secondaryCTA}
+          </a>
+        </div>
+
+        <p class="hero__meta">{copy.hero.meta}</p>
+      </div>
+
+      <InteractivePanel copy={copy} />
+
+      <div class="specs-strip" aria-label={copy.lang === 'es' ? 'Métricas verificadas' : 'Verified metrics'}>
+        {copy.specs.map((spec) => (
+          <div class="spec-cell">
+            <span class="spec-cell__value">{spec.value}</span>
+            <span class="spec-cell__label">{spec.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section section--bordered" aria-labelledby="pillars-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="pillars-heading" class="section__title">{copy.pillars.title}</h2>
+        <p class="section__desc">{copy.pillars.desc}</p>
+      </div>
+
+      <div class="pillars-grid">
+        {copy.pillars.items.map((item) => (
+          <article class="pillar-card">
+            <span class="pillar-card__tag">{item.tag}</span>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="shortcuts" class="section section--bordered" aria-labelledby="shortcuts-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="shortcuts-heading" class="section__title">{copy.shortcuts.title}</h2>
+        <p class="section__desc">{copy.shortcuts.desc}</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="shortcuts-table">
+          <caption>{copy.shortcuts.caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{copy.shortcuts.colKey}</th>
+              <th scope="col">{copy.shortcuts.colAction}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {copy.shortcuts.rows.map((row) => (
+              <tr>
+                <th scope="row">
+                  {row.keys.map((k, idx) => (
+                    <>
+                      <kbd>{k}</kbd>
+                      {idx < row.keys.length - 1 ? ' ' : ''}
+                    </>
+                  ))}
+                </th>
+                <td>{row.action}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <InstallSection copy={copy} />
+</BaseLayout>

@@ -1,0 +1,161 @@
+---
+import '../styles/global.css';
+import type { SiteCopy } from '../i18n/copy';
+
+interface Props {
+  copy: SiteCopy;
+}
+
+const { copy } = Astro.props;
+const canonicalPath = copy.lang === 'en' ? '/en' : '/';
+const alternateLang = copy.lang === 'es' ? 'en' : 'es';
+const alternatePath = copy.lang === 'es' ? '/en' : '/';
+---
+
+<!doctype html>
+<html lang={copy.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem('color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+
+    <title>{copy.title}</title>
+    <meta name="description" content={copy.description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={`https://clipflow.alexmatos.dev${canonicalPath}`} />
+    <link rel="alternate" hreflang={copy.lang} href={`https://clipflow.alexmatos.dev${canonicalPath}`} />
+    <link rel="alternate" hreflang={alternateLang} href={`https://clipflow.alexmatos.dev${alternatePath}`} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={copy.title} />
+    <meta property="og:description" content={copy.description} />
+    <meta property="og:url" content={`https://clipflow.alexmatos.dev${canonicalPath}`} />
+    <meta property="og:site_name" content="ClipFlow" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={copy.title} />
+    <meta name="twitter:description" content={copy.description} />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">{copy.skipToContent}</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a href={canonicalPath} class="brand">
+          <img src="/clipflow-icon.svg" alt="" width="28" height="28" />
+          <span>ClipFlow</span>
+        </a>
+
+        <nav class="header-nav" aria-label={copy.lang === 'es' ? 'Navegación principal' : 'Primary'}>
+          <ul>
+            <li><a class="nav-link" href="#features">{copy.nav.features}</a></li>
+            <li><a class="nav-link" href="#shortcuts">{copy.nav.shortcuts}</a></li>
+            <li><a class="nav-link" href="#install">{copy.nav.install}</a></li>
+            <li>
+              <a
+                class="nav-link"
+                href="https://github.com/Alexgmatosc/ClipFlow"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {copy.nav.github}
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="header-controls">
+          <a class="lang-switch" href={copy.nav.switchLangHref} aria-label={copy.nav.switchLangAria}>
+            {copy.nav.switchLangLabel}
+          </a>
+
+          <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label={copy.nav.toggleThemeLabel}
+          >
+            <span class="icon-to-dark" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </span>
+            <span class="icon-to-light" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </span>
+            <span class="visually-hidden" id="theme-toggle-text">{copy.nav.toggleThemeLabel}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <span>{copy.footer.credit}</span>
+        <ul class="footer-links">
+          {copy.footer.links.map((link) => (
+            <li>
+              <a href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+
+    <script>
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+      const toggle = document.getElementById('theme-toggle');
+      const mql = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getSystemScheme(): 'light' | 'dark' {
+        return mql.matches ? 'dark' : 'light';
+      }
+
+      function getRenderedScheme(): 'light' | 'dark' {
+        const current = meta?.content;
+        if (current === 'light' || current === 'dark') return current;
+        return getSystemScheme();
+      }
+
+      function applyScheme(value: 'light' | 'dark' | null) {
+        if (!meta) return;
+        meta.content = value ?? 'light dark';
+      }
+
+      toggle?.addEventListener('click', () => {
+        const target = getRenderedScheme() === 'dark' ? 'light' : 'dark';
+        const nextValue = target === getSystemScheme() ? null : target;
+        try {
+          if (nextValue) {
+            localStorage.setItem('color-scheme', nextValue);
+          } else {
+            localStorage.removeItem('color-scheme');
+          }
+        } catch {}
+        applyScheme(nextValue);
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key !== 'color-scheme') return;
+        const val = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : null;
+        applyScheme(val);
+      });
+    </script>
+  </body>
+</html>
