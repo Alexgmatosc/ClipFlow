@@ -39,9 +39,15 @@ const alternatePath = copy.lang === 'es' ? '/en' : '/';
     <meta property="og:description" content={copy.description} />
     <meta property="og:url" content={`https://clipflow.alexmatos.dev${canonicalPath}`} />
     <meta property="og:site_name" content="ClipFlow" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://clipflow.alexmatos.dev/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={copy.title} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={copy.title} />
     <meta name="twitter:description" content={copy.description} />
+    <meta name="twitter:image" content="https://clipflow.alexmatos.dev/og-image.png" />
+    <meta name="twitter:image:alt" content={copy.title} />
   </head>
   <body>
     <a href="#main-content" class="skip-link">{copy.skipToContent}</a>
